@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFE066">
   <title>KotakHub — Personal Pixel Database</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +49,8 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -2068,6 +2072,14 @@
     .lazy-row { grid-template-columns: 62px minmax(0, 1fr) auto; font-size: 11px; }
     .btn { white-space: normal; text-align: center; }
     .btn-sm { white-space: nowrap; }
+    .form-hint code, .preview-pill code, .link-url-box { word-break: break-all; }
+    .badge { max-width: 100%; white-space: normal; }
+    .lock-box { width: 100%; max-width: 400px; }
+    .lock-screen { padding: 14px 10px; align-items: flex-start; padding-top: 24px; }
+    .conn-bar { gap: 6px; padding: 8px; }
+    .topbar-left { flex: 1 1 auto; }
+    .content { padding: 12px 10px 26px; }
+    .main-wrap { overflow-x: clip; width: 100%; }
   }
 </style>
 
@@ -3541,6 +3553,10 @@
 
       if (!parsed || !parsed.ok) {
         var errMsg = (parsed && parsed.error) ? String(parsed.error) : 'Terjadi kesalahan pada server Apps Script.';
+        if (errMsg.indexOf('INTEGRATION_DISCONNECTED') !== -1) {
+          forceLocalDisconnect('Integrasi server telah diputuskan oleh Admin untuk semua perangkat.');
+          return;
+        }
         if (errMsg.indexOf('UNAUTHORIZED') !== -1) {
           state.connStatus = 'connected';
           updateConnectionUi();
@@ -9263,12 +9279,104 @@
     }
   }
 
+  var syncWatchTimer = null;
+  var syncWatchBusy = false;
+  var lastGhPollMs = 0;
+
+  function forceLocalDisconnect(reasonText) {
+    closeModal();
+    if ($('moreDrawer')) $('moreDrawer').classList.add('hidden');
+    saveApiUrlStorage('');
+    state.editingServerUrl = false;
+    state.globalSyncState = 'disconnected';
+    state.connStatus = 'idle';
+    state.connLatencyMs = 0;
+    clearSession();
+    clearAllCache();
+    if ($('serverUrlInput')) $('serverUrlInput').value = '';
+    var prevNotice = $('lockPreviewNotice');
+    if (prevNotice) {
+      prevNotice.innerHTML = '<span>' + esc(reasonText || 'Integrasi server sedang diputuskan oleh Admin untuk semua perangkat.') + '</span>';
+    }
+    updateConnectionUi();
+    showLockScreen('preview');
+    showToast(reasonText || 'Integrasi server diputuskan dari perangkat lain.', 'info');
+  }
+
+  function checkLiveGlobalSync(forceGhCheck) {
+    if (isGas() || syncWatchBusy) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !forceGhCheck) return;
+
+    // Jika sedang tersambung: cek status langsung ke Apps Script (real-time 0 limit GitHub!)
+    if (state.apiUrl) {
+      syncWatchBusy = true;
+      var watchedUrl = state.apiUrl;
+      pingExternalUrl(watchedUrl, function(res) {
+        syncWatchBusy = false;
+        if (state.apiUrl !== watchedUrl) return;
+        if (res.ok && res.data) {
+          if (res.data.integrationActive === false) {
+            forceLocalDisconnect('Integrasi server telah diputuskan oleh Admin untuk semua perangkat.');
+            return;
+          }
+          if (res.data.webAppUrl && res.data.webAppUrl !== state.apiUrl && validateGasWebAppUrl(res.data.webAppUrl).ok) {
+            var nextUrl = res.data.webAppUrl;
+            saveApiUrlStorage(nextUrl);
+            clearSession();
+            clearAllCache();
+            updateConnectionUi();
+            showToast('Link server diperbarui otomatis dari perangkat lain.', 'info');
+            continueBootWithBackend();
+            return;
+          }
+          state.connStatus = 'connected';
+          state.connLatencyMs = res.ms;
+          updateConnectionUi();
+        }
+      });
+      return;
+    }
+
+    // Jika sedang terputus: cek ulang GitHub config saat tab aktif / fokus / tiap 45 detik
+    var now = Date.now();
+    if (!forceGhCheck && now - lastGhPollMs < 45000) return;
+    lastGhPollMs = now;
+    syncWatchBusy = true;
+    fetchGlobalGithubConfig(state.githubRepo || detectGithubRepo(), function(gCfg) {
+      syncWatchBusy = false;
+      if (state.apiUrl) return;
+      if (gCfg && gCfg.found && gCfg.active && gCfg.webAppUrl) {
+        state.globalSyncState = 'active';
+        state.hasGithubSync = true;
+        if (gCfg.repo) state.githubRepo = gCfg.repo;
+        saveApiUrlStorage(gCfg.webAppUrl);
+        updateConnectionUi();
+        showToast('Integrasi server tersambung kembali otomatis!', 'ok');
+        continueBootWithBackend();
+      }
+    });
+  }
+
+  function startGlobalSyncWatcher() {
+    if (isGas()) return;
+    if (syncWatchTimer) clearInterval(syncWatchTimer);
+    syncWatchTimer = setInterval(function() {
+      checkLiveGlobalSync(false);
+    }, 6000);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') checkLiveGlobalSync(true);
+    });
+    window.addEventListener('focus', function() { checkLiveGlobalSync(true); });
+    window.addEventListener('online', function() { checkLiveGlobalSync(true); });
+  }
+
   /* =====================================================================
      INIT
      ===================================================================== */
   bindAuthEvents();
   bindEvents();
   bootApp();
+  startGlobalSyncWatcher();
 })();
 </script>
 
