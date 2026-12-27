@@ -488,7 +488,8 @@
   .nav-btn.active[data-nav="akademik"] { background: var(--lilac); }
   .nav-btn.active[data-nav="tabungan"] { background: var(--mint); }
   .nav-btn.active[data-nav="kumpulanlink"] { background: var(--blue); }
-  .nav-btn.active[data-nav="catatan"] { background: var(--peach); }
+  .nav-btn.active[data-nav="pomodoro"] { background: var(--peach); }
+  .nav-btn.active[data-nav="catatan"] { background: var(--lilac); }
   .nav-btn.active[data-nav="pengaturan"] { background: var(--cream); }
 
   .side-footer {
@@ -2046,6 +2047,97 @@
   .budget-hist-pill.bh-debt { background: var(--peach); }
   .budget-hist-pill.bh-empty { background: var(--surface-alt); color: var(--ink-muted); }
 
+  .budget-hist-pill.bh-empty { background: var(--surface-alt); color: var(--ink-muted); }
+
+  /* V5.0: SHOLAT TERLAMBAT, POMODORO TIMER, TAGIHAN & PROYEK BELANJA */
+  .sholat-time-card.is-late, .dash-p-pill.is-late { background: #FFD8A8; }
+  .sholat-check-card.st-late { background: #FFD8A8; }
+  .sholat-check-card.st-late .sholat-tri-btn { background: #FFF4E6; color: #9A3412; }
+
+  .pomo-card {
+    border: var(--border-lg);
+    border-radius: var(--radius);
+    background: var(--yellow);
+    box-shadow: var(--shadow-lg);
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .pomo-card.mode-short { background: var(--mint); }
+  .pomo-card.mode-long { background: var(--blue); }
+  .pomo-clock {
+    font-family: var(--font-pixel);
+    font-size: clamp(36px, 9vw, 64px);
+    line-height: 1.25;
+    letter-spacing: 2px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    display: inline-block;
+    border: var(--border-lg);
+    border-radius: 8px;
+    background: #FFFFFF;
+    box-shadow: var(--shadow);
+  }
+  .pomo-modes {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .pomo-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .cat-mode-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .cat-mode-pill {
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    background: var(--surface);
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cat-mode-pill.active {
+    background: var(--yellow);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .folder-chip-bar {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .folder-chip-btn {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .folder-chip-btn.active {
+    background: var(--lilac);
+  }
+  .note-actions-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .lock-logo, .brand-mark, .mobile-logo,
     .lock-logo svg rect, .brand-mark svg rect, .mobile-logo svg rect,
@@ -2246,13 +2338,17 @@
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.8V8.2L10.4 9.8" stroke="currentColor" stroke-width="1.5"/></svg>
           <span>Rutinitas</span>
         </button>
+        <button type="button" class="nav-btn" data-nav="pomodoro">
+          <svg class="px-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="9" r="5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5"/><path d="M6 2H10M8 2V4M8 6.5V9.2L10 10.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Fokus Pomodoro</span>
+        </button>
         <button type="button" class="nav-btn" data-nav="kumpulanlink">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5H6L7.5 5H14.5V13H1.5V3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 9H9.8M8.5 7.5H10.3C11.1 7.5 11.7 8.2 11.7 9C11.7 9.8 11.1 10.5 10.3 10.5H8.5M7.5 7.5H5.7C4.9 7.5 4.3 8.2 4.3 9C4.3 9.8 4.9 10.5 5.7 10.5H7.5" stroke="currentColor" stroke-width="1.3"/></svg>
-          <span>Kumpulan Link</span>
+          <span>Link &amp; Bookmark</span>
         </button>
         <button type="button" class="nav-btn" data-nav="catatan">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path d="M5 6H11M5 9H11M5 12H8" stroke="currentColor" stroke-width="1.5"/></svg>
-          <span>Catatan &amp; Link</span>
+          <span>Catatan &amp; Proyek</span>
         </button>
         <button type="button" class="nav-btn" data-nav="pengaturan">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><rect x="6" y="6" width="4" height="4" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5"/><path d="M7 1H9V3H11V5H13V7H15V9H13V11H11V13H9V15H7V13H5V11H3V9H1V7H3V5H5V3H7V1Z" stroke="currentColor" stroke-width="1.2" opacity="0.7"/></svg>
@@ -2395,6 +2491,7 @@
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="dompet">DOMPET</button>
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="target">TARGET</button>
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="budget">BUDGET</button>
+              <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="tagihan">TAGIHAN</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" data-write="1">
               <button type="button" class="btn btn-primary btn-sm" data-action="open-receipt-modal">Scan Struk</button>
@@ -2402,6 +2499,7 @@
               <button type="button" class="btn btn-blue btn-sm" data-action="open-dompet-modal">+ Dompet</button>
               <button type="button" class="btn btn-lilac btn-sm" data-action="open-target-modal">+ Target</button>
               <button type="button" class="btn btn-sm tone-yellow" data-action="open-budget-modal">+ Budget</button>
+              <button type="button" class="btn btn-sm tone-peach" data-action="open-tagihan-modal">+ Tagihan</button>
             </div>
           </div>
 
@@ -2448,6 +2546,11 @@
               </p>
             </div>
             <div id="budgetList"></div>
+          </div>
+
+          <!-- Sub: Tagihan Bulanan -->
+          <div id="sub-tabungan-tagihan" class="mt-16 hidden">
+            <div id="tagihanContent"></div>
           </div>
         </section>
 
@@ -2526,54 +2629,71 @@
           </div>
         </section>
 
-        <!-- VIEW: KUMPULAN LINK BERFOLDER -->
-        <section id="view-kumpulanlink" class="view-section hidden">
-          <div class="card card-flat tone-blue mb-12" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            <div>
-              <h2 class="card-title">KUMPULAN LINK BERFOLDER</h2>
-              <p class="form-hint" style="color:var(--ink-soft);">Simpan dan kelompokkan tautan penting per folder khusus agar rapi dan tidak tercampur.</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;" data-write="1">
-              <button type="button" class="btn btn-primary btn-sm" id="btnAddLinkFolder" data-action="open-link-folder-modal">+ Folder Baru</button>
-            </div>
-          </div>
-
-          <div class="toolbar">
-            <input id="linkVaultSearch" class="input toolbar-search" type="search" placeholder="Cari nama folder, judul link, atau URL...">
-          </div>
-          <div id="linkVaultList"></div>
-          <div id="linkVaultPager"></div>
+        <!-- VIEW: FOKUS POMODORO -->
+        <section id="view-pomodoro" class="view-section hidden">
+          <div id="pomodoroContent"></div>
         </section>
 
-        <!-- VIEW: CATATAN & BOOKMARK -->
-        <section id="view-catatan" class="view-section hidden">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <!-- VIEW: LINK & BOOKMARK (GABUNGAN FOLDER LINK + BOOKMARK CEPAT) -->
+        <section id="view-kumpulanlink" class="view-section hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
             <div class="subtabs">
-              <button type="button" class="subtab-btn active" data-subtab-group="catatan" data-subtab="notes">CATATAN</button>
-              <button type="button" class="subtab-btn" data-subtab-group="catatan" data-subtab="links">BOOKMARK</button>
+              <button type="button" class="subtab-btn active" data-subtab-group="linkhub" data-subtab="folders">FOLDER LINK</button>
+              <button type="button" class="subtab-btn" data-subtab-group="linkhub" data-subtab="bookmarks">BOOKMARK CEPAT</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" data-write="1">
-              <button type="button" class="btn btn-primary btn-sm" id="btnAddCatatan" data-action="open-catatan-modal">+ Catatan</button>
-              <button type="button" class="btn btn-blue btn-sm hidden" id="btnAddBookmark" data-action="open-bookmark-modal">+ Link</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddLinkFolder" data-action="open-link-folder-modal">+ Folder Link</button>
+              <button type="button" class="btn btn-blue btn-sm hidden" id="btnAddBookmark" data-action="open-bookmark-modal">+ Bookmark</button>
             </div>
           </div>
 
-          <div id="sub-catatan-notes" class="mt-12">
+          <div id="sub-linkhub-folders">
             <div class="toolbar">
-              <input id="catatanSearch" class="input toolbar-search" type="search" placeholder="Cari judul atau isi catatan...">
-              <select id="catatanKatFilter" class="select toolbar-filter"><option value="">Semua Kategori</option></select>
+              <input id="linkVaultSearch" class="input toolbar-search" type="search" placeholder="Cari nama folder, judul link, atau URL...">
             </div>
-            <div id="catatanList"></div>
-            <div id="catatanPager"></div>
+            <div id="linkVaultList"></div>
+            <div id="linkVaultPager"></div>
           </div>
 
-          <div id="sub-catatan-links" class="mt-12 hidden">
+          <div id="sub-linkhub-bookmarks" class="hidden">
             <div class="toolbar">
               <input id="bookmarkSearch" class="input toolbar-search" type="search" placeholder="Cari judul link atau URL...">
               <select id="bookmarkKatFilter" class="select toolbar-filter"><option value="">Semua Kategori</option></select>
             </div>
             <div id="bookmarkList"></div>
             <div id="bookmarkPager"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: CATATAN & PROYEK BELANJA -->
+        <section id="view-catatan" class="view-section hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" data-subtab-group="catatan" data-subtab="notes">CATATAN &amp; FOLDER</button>
+              <button type="button" class="subtab-btn" data-subtab-group="catatan" data-subtab="belanja">CATATAN BELANJA / PROYEK</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" data-write="1">
+              <button type="button" class="btn btn-lilac btn-sm" id="btnAddFolderCatatan" data-action="open-folder-catatan-modal">+ Folder Catatan</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddCatatan" data-action="open-catatan-modal">+ Catatan</button>
+              <button type="button" class="btn btn-sm tone-peach hidden" id="btnAddFolderBelanja" data-action="open-folder-belanja-modal">+ Folder Proyek</button>
+            </div>
+          </div>
+
+          <div id="sub-catatan-notes" class="mt-12">
+            <div id="catatanFolderBar" class="folder-chip-bar"></div>
+            <div class="toolbar">
+              <input id="catatanSearch" class="input toolbar-search" type="search" placeholder="Cari judul, nomor, atau isi catatan...">
+              <select id="catatanKatFilter" class="select toolbar-filter"><option value="">Semua Kategori</option></select>
+            </div>
+            <div id="catatanList"></div>
+            <div id="catatanPager"></div>
+          </div>
+
+          <div id="sub-catatan-belanja" class="mt-12 hidden">
+            <div class="toolbar">
+              <input id="belanjaSearch" class="input toolbar-search" type="search" placeholder="Cari folder proyek (modif motor, dekor kos) atau nama barang...">
+            </div>
+            <div id="belanjaContent"></div>
           </div>
         </section>
 
@@ -2786,10 +2906,11 @@
       <div class="more-grid">
         <button type="button" class="btn tone-yellow" data-nav="xauusd">XAUUSD</button>
         <button type="button" class="btn tone-mint" data-nav="rutinitas">Rutinitas</button>
-        <button type="button" class="btn tone-blue" data-nav="kumpulanlink">Kumpulan Link</button>
-        <button type="button" class="btn tone-peach" data-nav="catatan">Catatan &amp; Link</button>
+        <button type="button" class="btn tone-peach" data-nav="pomodoro">Fokus Pomodoro</button>
+        <button type="button" class="btn tone-blue" data-nav="kumpulanlink">Link &amp; Bookmark</button>
+        <button type="button" class="btn tone-lilac" data-nav="catatan">Catatan &amp; Proyek</button>
         <button type="button" class="btn tone-cream" data-nav="pengaturan">Pengaturan</button>
-        <button type="button" class="btn" id="btnMoreRefresh">Refresh Data</button>
+        <button type="button" class="btn" id="btnMoreRefresh" style="grid-column:1 / -1;">Refresh Data</button>
         <button type="button" class="btn btn-danger" id="btnMoreLock" style="grid-column:1 / -1;">Kunci PIN</button>
       </div>
     </div>
@@ -2823,27 +2944,29 @@
   var IDB_NAME = 'KotakHubConfigVault';
   var IDB_STORE = 'kv';
   var EMBEDDED_WEBAPP_URL = /*__KH_EMBEDDED_URL_START__*/''/*__KH_EMBEDDED_URL_END__*/;
-  var ALL_MENUS = ['beranda', 'materi', 'akademik', 'tabungan', 'xauusd', 'rutinitas', 'kumpulanlink', 'catatan', 'pengaturan'];
+  var ALL_MENUS = ['beranda', 'materi', 'akademik', 'tabungan', 'xauusd', 'rutinitas', 'pomodoro', 'kumpulanlink', 'catatan', 'pengaturan'];
   var CUSTOM_MENU_DEFS = [
     { key: 'beranda', label: 'Beranda' },
     { key: 'materi', label: 'Materi & PPT' },
     { key: 'akademik', label: 'Tugas & Jadwal' },
-    { key: 'tabungan', label: 'Tabungan' },
+    { key: 'tabungan', label: 'Tabungan & Tagihan' },
     { key: 'xauusd', label: 'Trading XAUUSD' },
     { key: 'rutinitas', label: 'Rutinitas (Sholat, Olahraga & Puasa)' },
-    { key: 'kumpulanlink', label: 'Kumpulan Link (Folder)' },
-    { key: 'catatan', label: 'Catatan & Link' }
+    { key: 'pomodoro', label: 'Fokus Pomodoro' },
+    { key: 'kumpulanlink', label: 'Link & Bookmark' },
+    { key: 'catatan', label: 'Catatan & Proyek Belanja' }
   ];
 
   var NAV_META = {
-    beranda: { title: 'BERANDA', sub: 'Ringkasan sholat, puasa, olahraga, kuliah, dan tabungan hari ini' },
+    beranda: { title: 'BERANDA', sub: 'Ringkasan sholat, tagihan, puasa, olahraga, kuliah, dan tabungan hari ini' },
     materi: { title: 'MATERI & PPT', sub: 'Folder per mata kuliah, multi-kategori, pin file/folder' },
     akademik: { title: 'TUGAS & JADWAL', sub: 'Pantau deadline tugas dan input banyak jadwal kuliah sekaligus' },
-    tabungan: { title: 'TABUNGAN', sub: 'Multi-dompet, arus kas, scan struk, dan target nabung pixel' },
+    tabungan: { title: 'TABUNGAN & TAGIHAN', sub: 'Dompet, arus kas, scan struk, target, budget utang, & tagihan bulanan' },
     xauusd: { title: 'XAUUSD', sub: 'Jurnal profit/loss, win rate %, dan kalender harian trading' },
     rutinitas: { title: 'RUTINITAS', sub: 'Jadwal sholat Kemenag, olahraga Sen-Min, serta puasa wajib & harian' },
-    kumpulanlink: { title: 'KUMPULAN LINK', sub: 'Simpanan tautan penting terkelompok rapi di dalam folder khusus' },
-    catatan: { title: 'CATATAN & LINK', sub: 'Catatan cepat pastel dan bookmark tautan kampus' },
+    pomodoro: { title: 'FOKUS POMODORO', sub: 'Timer belajar fokus dengan laporan produktivitas & grafik mingguan' },
+    kumpulanlink: { title: 'LINK & BOOKMARK', sub: 'Kumpulan link berfolder & bookmark cepat dalam satu tempat' },
+    catatan: { title: 'CATATAN & PROYEK', sub: 'Catatan biasa/folder (salin 1-klik) & daftar belanja proyek' },
     pengaturan: { title: 'PENGATURAN', sub: 'Koneksi server Web App, profil, PIN custom, OCR struk, dan database' }
   };
 
@@ -2868,10 +2991,15 @@
     selectedMatkul: '',
     selectedLinkFolderId: '',
     selectedLinkFolderObj: null,
+    selectedCatatanFolderId: '__ALL__',
+    selectedBelanjaFolderId: '',
+    selectedBelanjaFolderObj: null,
+    tagihanBulan: '',
     subtabs: {
       akademik: 'tugas',
       tabungan: 'transaksi',
       rutinitas: 'sholat',
+      linkhub: 'folders',
       catatan: 'notes'
     },
     sholat: { bulan: '', selectedDate: '' },
@@ -2885,7 +3013,9 @@
       xauusd: { bulan: '', scope: 'month', search: '', arah: '', result: '', tanggal: '', page: 1, pageSize: 15 },
       linkFolders: { search: '', page: 1, pageSize: 15 },
       linkItems: { search: '', page: 1, pageSize: 30 },
-      catatan: { search: '', kategori: '', page: 1, pageSize: 12 },
+      belanjaFolders: { search: '' },
+      belanjaItems: { search: '', status: '' },
+      catatan: { search: '', kategori: '', folderId: '__ALL__', page: 1, pageSize: 12 },
       bookmark: { search: '', kategori: '', page: 1, pageSize: 12 }
     },
     // In-memory cache per modul/key (instant switch, auto-invalidate saat mutasi)
@@ -2896,12 +3026,17 @@
       tugas: {},
       jadwal: null,
       finance: {},
+      tagihan: {},
       xauusd: {},
       sholat: {},
       olahraga: {},
       puasa: {},
+      pomodoro: null,
       linkFolders: {},
       linkItems: {},
+      belanjaFolders: {},
+      belanjaItems: {},
+      catatanFolders: null,
       catatan: {},
       bookmark: {},
       settings: null,
@@ -2915,12 +3050,17 @@
       wallets: {},
       targets: {},
       budgets: {},
+      tagihan: {},
       trx: {},
       trades: {},
       olahragaLogs: {},
       jenisOlahraga: {},
+      pomodoroLogs: {},
       linkFolders: {},
       linkItems: {},
+      belanjaFolders: {},
+      belanjaItems: {},
+      catatanFolders: {},
       catatan: {},
       bookmark: {},
       aksesPin: {}
@@ -2928,6 +3068,7 @@
     latestWallets: [],
     latestTargets: [],
     latestBudgets: [],
+    latestTagihan: [],
     latestSaldoBebas: 0,
     receiptOcrMode: 'drive'
   };
@@ -3641,18 +3782,19 @@
     });
   }
 
-  function pingExternalUrl(targetUrl, callback) {
+  function pingExternalUrl(targetUrl, callback, passToken) {
     var check = validateGasWebAppUrl(targetUrl);
     if (!check.ok) {
       callback({ ok: false, error: check.error });
       return;
     }
     var t0 = Date.now();
+    var pArgs = passToken ? [passToken] : [];
     fetch(check.url, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'pingServer', args: [] })
+      body: JSON.stringify({ action: 'pingServer', args: pArgs })
     }).then(function(resp) {
       return resp.text();
     }).then(function(rawText) {
@@ -4151,13 +4293,16 @@
       else if (m === 'materi') { state.cache.materi = {}; state.cache.materiGroups = {}; }
       else if (m === 'tugas') state.cache.tugas = {};
       else if (m === 'jadwal') state.cache.jadwal = null;
-      else if (m === 'finance') state.cache.finance = {};
+      else if (m === 'finance') { state.cache.finance = {}; state.cache.tagihan = {}; }
+      else if (m === 'tagihan') state.cache.tagihan = {};
       else if (m === 'xauusd') state.cache.xauusd = {};
       else if (m === 'sholat') state.cache.sholat = {};
       else if (m === 'olahraga') state.cache.olahraga = {};
       else if (m === 'puasa') state.cache.puasa = {};
+      else if (m === 'pomodoro') state.cache.pomodoro = null;
       else if (m === 'kumpulanlink') { state.cache.linkFolders = {}; state.cache.linkItems = {}; }
-      else if (m === 'catatan') state.cache.catatan = {};
+      else if (m === 'belanja') { state.cache.belanjaFolders = {}; state.cache.belanjaItems = {}; }
+      else if (m === 'catatan') { state.cache.catatan = {}; state.cache.catatanFolders = null; }
       else if (m === 'bookmark') state.cache.bookmark = {};
       else if (m === 'settings') state.cache.settings = null;
       else if (m === 'aksesPin') state.cache.aksesPin = null;
@@ -4165,7 +4310,7 @@
   }
 
   function clearAllCache() {
-    invalidateModules(['dashboard', 'materi', 'tugas', 'jadwal', 'finance', 'xauusd', 'sholat', 'olahraga', 'puasa', 'kumpulanlink', 'catatan', 'bookmark', 'settings', 'aksesPin']);
+    invalidateModules(['dashboard', 'materi', 'tugas', 'jadwal', 'finance', 'tagihan', 'xauusd', 'sholat', 'olahraga', 'puasa', 'pomodoro', 'kumpulanlink', 'belanja', 'catatan', 'bookmark', 'settings', 'aksesPin']);
   }
 
   /* =====================================================================
@@ -4491,9 +4636,13 @@
       else if (state.subtabs.rutinitas === 'puasa') loadPuasa(false);
       else loadSholat(false);
     }
-    else if (nav === 'kumpulanlink') loadKumpulanLink(false);
+    else if (nav === 'pomodoro') loadPomodoro(false);
+    else if (nav === 'kumpulanlink') {
+      if (state.subtabs.linkhub === 'bookmarks') loadBookmark(false);
+      else loadKumpulanLink(false);
+    }
     else if (nav === 'catatan') {
-      if (state.subtabs.catatan === 'links') loadBookmark(false);
+      if (state.subtabs.catatan === 'belanja') loadBelanja(false);
       else loadCatatan(false);
     } else if (nav === 'pengaturan') loadSettings(false);
   }
@@ -4517,6 +4666,8 @@
       $('sub-tabungan-dompet').classList.toggle('hidden', tab !== 'dompet');
       $('sub-tabungan-target').classList.toggle('hidden', tab !== 'target');
       $('sub-tabungan-budget').classList.toggle('hidden', tab !== 'budget');
+      $('sub-tabungan-tagihan').classList.toggle('hidden', tab !== 'tagihan');
+      if (tab === 'tagihan') loadTagihan(false);
     } else if (group === 'rutinitas') {
       $('sub-rutinitas-sholat').classList.toggle('hidden', tab !== 'sholat');
       $('sub-rutinitas-olahraga').classList.toggle('hidden', tab !== 'olahraga');
@@ -4528,12 +4679,20 @@
       if (tab === 'olahraga') loadOlahraga(false);
       else if (tab === 'puasa') loadPuasa(false);
       else loadSholat(false);
+    } else if (group === 'linkhub') {
+      $('sub-linkhub-folders').classList.toggle('hidden', tab !== 'folders');
+      $('sub-linkhub-bookmarks').classList.toggle('hidden', tab !== 'bookmarks');
+      $('btnAddLinkFolder').classList.toggle('hidden', tab !== 'folders');
+      $('btnAddBookmark').classList.toggle('hidden', tab !== 'bookmarks');
+      if (tab === 'bookmarks') loadBookmark(false);
+      else loadKumpulanLink(false);
     } else if (group === 'catatan') {
       $('sub-catatan-notes').classList.toggle('hidden', tab !== 'notes');
-      $('sub-catatan-links').classList.toggle('hidden', tab !== 'links');
+      $('sub-catatan-belanja').classList.toggle('hidden', tab !== 'belanja');
+      $('btnAddFolderCatatan').classList.toggle('hidden', tab !== 'notes');
       $('btnAddCatatan').classList.toggle('hidden', tab !== 'notes');
-      $('btnAddBookmark').classList.toggle('hidden', tab !== 'links');
-      if (tab === 'links') loadBookmark(false);
+      $('btnAddFolderBelanja').classList.toggle('hidden', tab !== 'belanja');
+      if (tab === 'belanja') loadBelanja(false);
       else loadCatatan(false);
     }
   }
@@ -4547,16 +4706,22 @@
     else if (nav === 'akademik') {
       if (state.subtabs.akademik === 'jadwal') loadJadwal(true);
       else loadTugas(true);
-    } else if (nav === 'tabungan') loadFinance(true);
-    else if (nav === 'xauusd') loadTrading(true);
+    } else if (nav === 'tabungan') {
+      if (state.subtabs.tabungan === 'tagihan') loadTagihan(true);
+      loadFinance(true);
+    } else if (nav === 'xauusd') loadTrading(true);
     else if (nav === 'rutinitas') {
       if (state.subtabs.rutinitas === 'olahraga') loadOlahraga(true);
       else if (state.subtabs.rutinitas === 'puasa') loadPuasa(true);
       else loadSholat(true);
     }
-    else if (nav === 'kumpulanlink') loadKumpulanLink(true);
+    else if (nav === 'pomodoro') loadPomodoro(true);
+    else if (nav === 'kumpulanlink') {
+      if (state.subtabs.linkhub === 'bookmarks') loadBookmark(true);
+      else loadKumpulanLink(true);
+    }
     else if (nav === 'catatan') {
-      if (state.subtabs.catatan === 'links') loadBookmark(true);
+      if (state.subtabs.catatan === 'belanja') loadBelanja(true);
       else loadCatatan(true);
     } else if (nav === 'pengaturan') loadSettings(true);
     setTimeout(function() { state.isManualRefresh = false; }, 1200);
@@ -4775,10 +4940,12 @@
         var jam = (sh.todayJadwal && sh.todayJadwal[fk.k]) ? sh.todayJadwal[fk.k] : '-';
         var stv = shLog[fk.k] || '';
         var pCls = 'dash-p-pill';
+        var isLate = !!(shLog.lateFlags && shLog.lateFlags[fk.k]);
         if (pInfo.activeKey === fk.k) pCls += ' is-active';
         else if (stv === '1') pCls += ' is-done';
         else if (stv === '0') pCls += ' is-miss';
-        pillsHtml += '<div class="' + pCls + '" data-pkey="' + fk.k + '"><div class="dash-p-name">' + fk.n + '</div><div class="dash-p-time">' + esc(jam) + '</div></div>';
+        else if (isLate) pCls += ' is-late';
+        pillsHtml += '<div class="' + pCls + '" data-pkey="' + fk.k + '"><div class="dash-p-name">' + fk.n + '</div><div class="dash-p-time">' + esc(jam) + (isLate ? ' (Telat)' : '') + '</div></div>';
       }
 
       var ol = data.olahraga;
@@ -4840,6 +5007,29 @@
           '</div>';
       }
       startDashClock();
+    }
+
+    // PENGINGAT TAGIHAN BULANAN BELUM BAYAR DI BERANDA
+    if (aTab && data.tagihan && data.tagihan.activeCount > 0) {
+      var tgSum = data.tagihan;
+      if (tgSum.unpaidCount > 0) {
+        var tgNames = [];
+        var uList = tgSum.unpaidItems || [];
+        for (var ui = 0; ui < Math.min(3, uList.length); ui++) {
+          tgNames.push(uList[ui].namaTagihan + ' (tgl ' + uList[ui].jatuhTempoHari + ')');
+        }
+        html +=
+          '<div class="card card-flat tone-peach mb-16" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;">' +
+            '<div style="display:flex;flex-direction:column;gap:3px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<span class="badge badge-pixel" style="background:#FFF;">TAGIHAN BELUM BAYAR</span>' +
+                '<strong style="font-size:13px;">' + esc(tgSum.unpaidCount) + ' tagihan (' + esc(formatMoney(tgSum.totalUnpaid)) + ')</strong>' +
+              '</div>' +
+              (tgNames.length > 0 ? '<div class="form-hint" style="color:var(--ink);">' + esc(tgNames.join(' • ')) + (uList.length > 3 ? (' • +' + (uList.length - 3) + ' lainnya') : '') + '</div>' : '') +
+            '</div>' +
+            '<button type="button" class="btn btn-sm" data-action="dash-go-tagihan">Bayar / Rekap</button>' +
+          '</div>';
+      }
     }
 
     html += '<div class="stats-grid">';
@@ -5852,6 +6042,7 @@
     state.latestWallets = res.wallets || [];
     state.latestTargets = res.targets || [];
     state.latestBudgets = res.budgets || [];
+    state.latestTagihan = (res.tagihan && res.tagihan.items) ? res.tagihan.items : [];
     state.latestSaldoBebas = Number(s.saldoBebas) || 0;
     if (res.receiptOcrMode) state.receiptOcrMode = res.receiptOcrMode;
 
@@ -6204,6 +6395,7 @@
         state.latestWallets = res.wallets || [];
         state.latestTargets = res.targets || [];
         state.latestBudgets = res.budgets || [];
+        state.latestTagihan = (res.tagihan && res.tagihan.items) ? res.tagihan.items : [];
         state.latestSaldoBebas = (res.summary && res.summary.saldoBebas) || 0;
         openTrxModalInner(initJenis, presetTargetId, prefill);
       });
@@ -6230,6 +6422,16 @@
     var initCat = (pf && pf.catatan) ? pf.catatan : '';
     var initDiLuar = !!(pf && pf.diLuarBudget);
     var initBudgetId = (pf && pf.budgetId) ? pf.budgetId : '';
+    var initTagihanId = (pf && pf.tagihanId) ? pf.tagihanId : '';
+    var initKatMode = (initJenis === 'Pengeluaran' && initBudgetId && !initDiLuar) ? 'budget' : 'manual';
+
+    var tagOpts = '<option value="">(Bukan pembayaran tagihan bulanan)</option>';
+    var tgList = state.latestTagihan || [];
+    for (var ti = 0; ti < tgList.length; ti++) {
+      var tgItem = tgList[ti];
+      if (tgItem.status !== 'Aktif' && tgItem.id !== initTagihanId) continue;
+      tagOpts += '<option value="' + esc(tgItem.id) + '" data-nom="' + esc(tgItem.nominalBudget) + '" data-nama="' + esc(tgItem.namaTagihan) + '"' + (tgItem.id === initTagihanId ? ' selected' : '') + '>' + esc(tgItem.namaTagihan) + (tgItem.isPaid ? ' [SUDAH LUNAS]' : (' [Budget ' + esc(formatMoney(tgItem.nominalBudget)) + ']')) + '</option>';
+    }
 
     var body =
       '<form id="trxForm"><div class="form-grid">' +
@@ -6241,24 +6443,57 @@
         '<div class="field hidden" id="xDompetTujWrap"><label for="xDompetTuj">Dompet Tujuan</label><select id="xDompetTuj" class="select">' + wOpts + '</select></div>' +
         '<div class="field form-full hidden" id="xTargetWrap"><label for="xTarget">Target Tabungan</label><select id="xTarget" class="select">' + (tOpts || '<option value="">(Buat target dulu)</option>') + '</select><p class="form-hint">Saldo bebas saat ini: <strong>' + esc(formatMoney(state.latestSaldoBebas)) + '</strong></p></div>' +
         '<div class="field"><label for="xNominal">Nominal (Rp) *</label><input id="xNominal" class="input mono" type="number" min="1" required placeholder="50000" value="' + esc(initNom) + '"></div>' +
-        '<div class="field"><label for="xKategori">Kategori</label><input id="xKategori" class="input" value="' + esc(initKat) + '" placeholder="Uang Saku / Makan / Buku"></div>' +
+        '<div class="field">' +
+          '<label>Kategori</label>' +
+          '<div class="cat-mode-row hidden" id="xKatModeRow">' +
+            '<button type="button" class="cat-mode-pill' + (initKatMode === 'manual' ? ' active' : '') + '" data-kmode="manual">Tulis Manual</button>' +
+            '<button type="button" class="cat-mode-pill' + (initKatMode === 'budget' ? ' active' : '') + '" data-kmode="budget">Pilih dari Budget</button>' +
+          '</div>' +
+          '<input id="xKategori" class="input' + (initKatMode === 'budget' ? ' hidden' : '') + '" value="' + esc(initKat) + '" placeholder="Uang Saku / Makan / Buku">' +
+          '<select id="xKategoriBudgetSel" class="select' + (initKatMode === 'budget' ? '' : ' hidden') + '">' + buildBudgetOptionsHtml(initBudgetId) + '</select>' +
+        '</div>' +
         '<div class="field form-full hidden" id="xBudgetBoxWrap">' +
           '<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">' +
             '<input id="xDiLuarBudget" type="checkbox"' + (initDiLuar ? ' checked' : '') + '>' +
             '<span><strong>Di luar budget harian/rutin</strong> (beli peralatan, barang mendadak, dll.)</span>' +
           '</label>' +
-          '<div id="xBudgetSelectWrap">' +
-            '<label for="xBudgetId" style="font-size:11.5px;">Masukkan ke Pos Budget</label>' +
+          '<div id="xBudgetSelectWrap" class="mb-8">' +
+            '<label for="xBudgetId" style="font-size:11.5px;">Potong Pos Budget (Opsional)</label>' +
             '<select id="xBudgetId" class="select">' + buildBudgetOptionsHtml(initBudgetId) + '</select>' +
+          '</div>' +
+          '<div>' +
+            '<label for="xTagihanId" style="font-size:11.5px;">Sekalian Tandai Lunas Tagihan Bulanan (Opsional)</label>' +
+            '<select id="xTagihanId" class="select">' + tagOpts + '</select>' +
           '</div>' +
         '</div>' +
         '<div class="field form-full"><label for="xCatatan">Catatan</label><input id="xCatatan" class="input" value="' + esc(initCat) + '" placeholder="Opsional..."></div>' +
+        '<div class="field form-full">' +
+          '<label for="xBuktiFoto">Foto Bukti Makan / Struk (Opsional, maks 5 MB)</label>' +
+          '<input id="xBuktiFoto" class="input" type="file" accept="image/jpeg,image/png,image/webp">' +
+          '<p id="xBuktiFotoInfo" class="form-hint">' + ((pf && pf.receiptImageBase64) ? 'Foto dari Scan Struk siap ikut disimpan.' : 'Disimpan ke Drive. Tersembunyi di detail transaksi sampai Anda klik Lihat Bukti.') + '</p>' +
+        '</div>' +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="xCancelBtn">Batal</button>' +
       '<button type="submit" form="trxForm" class="btn btn-mint btn-sm" id="xSaveBtn">Simpan Transaksi</button>';
 
     openModal('CATAT TRANSAKSI', body, foot, false, function() {
+      var curKatMode = initKatMode;
+      var attachedFotoB64 = (pf && pf.receiptImageBase64) ? pf.receiptImageBase64 : '';
+      var attachedFotoMime = (pf && pf.receiptMimeType) ? pf.receiptMimeType : '';
+
+      function syncKatModeUi() {
+        var isExp = $('xJenis').value === 'Pengeluaran';
+        $('xKatModeRow').classList.toggle('hidden', !isExp);
+        var useBudgetMode = isExp && curKatMode === 'budget' && !$('xDiLuarBudget').checked;
+        $('xKategori').classList.toggle('hidden', useBudgetMode);
+        $('xKategoriBudgetSel').classList.toggle('hidden', !useBudgetMode);
+        var pills = $('xKatModeRow').querySelectorAll('.cat-mode-pill');
+        for (var i = 0; i < pills.length; i++) {
+          pills[i].classList.toggle('active', pills[i].getAttribute('data-kmode') === (useBudgetMode ? 'budget' : 'manual'));
+        }
+      }
+
       function syncFields() {
         var j = $('xJenis').value;
         var needDompet = (j === 'Pemasukan' || j === 'Pengeluaran' || j === 'Transfer');
@@ -6270,19 +6505,83 @@
         $('xTargetWrap').classList.toggle('hidden', !needTarget);
         $('xBudgetBoxWrap').classList.toggle('hidden', !isExpense);
         if (isExpense) {
-          $('xBudgetSelectWrap').classList.toggle('hidden', $('xDiLuarBudget').checked);
+          $('xBudgetSelectWrap').classList.toggle('hidden', $('xDiLuarBudget').checked || curKatMode === 'budget');
         }
+        syncKatModeUi();
       }
       syncFields();
+
+      $('xKatModeRow').addEventListener('click', function(ev) {
+        var b = ev.target.closest('.cat-mode-pill');
+        if (!b) return;
+        curKatMode = b.getAttribute('data-kmode') || 'manual';
+        if (curKatMode === 'budget') {
+          $('xDiLuarBudget').checked = false;
+          if ($('xBudgetId').value && !$('xKategoriBudgetSel').value) {
+            $('xKategoriBudgetSel').value = $('xBudgetId').value;
+          }
+        }
+        syncFields();
+      });
+      $('xKategoriBudgetSel').addEventListener('change', function() {
+        $('xBudgetId').value = this.value;
+        var selOpt = this.options[this.selectedIndex];
+        if (this.value && selOpt) {
+          $('xKategori').value = selOpt.textContent.split(' [')[0].trim();
+        }
+      });
+      $('xBudgetId').addEventListener('change', function() {
+        $('xKategoriBudgetSel').value = this.value;
+      });
+      $('xTagihanId').addEventListener('change', function() {
+        var opt = this.options[this.selectedIndex];
+        if (this.value && opt) {
+          var nom = opt.getAttribute('data-nom');
+          var nm = opt.getAttribute('data-nama');
+          if (!$('xNominal').value && nom) $('xNominal').value = nom;
+          if (!$('xKategori').value && nm) $('xKategori').value = 'Tagihan: ' + nm;
+        }
+      });
+      $('xBuktiFoto').addEventListener('change', function() {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        if (f.size > MAX_RECEIPT_BYTES) {
+          showToast('Ukuran foto melebihi 5 MB.', 'error');
+          this.value = '';
+          return;
+        }
+        var rd = new FileReader();
+        rd.onload = function() {
+          attachedFotoB64 = String(rd.result || '');
+          attachedFotoMime = f.type || 'image/jpeg';
+          $('xBuktiFotoInfo').textContent = 'Foto siap diunggah: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+        };
+        rd.readAsDataURL(f);
+      });
+
       $('xJenis').addEventListener('change', syncFields);
-      $('xDiLuarBudget').addEventListener('change', syncFields);
+      $('xDiLuarBudget').addEventListener('change', function() {
+        if (this.checked && curKatMode === 'budget') curKatMode = 'manual';
+        syncFields();
+      });
       $('xCancelBtn').addEventListener('click', closeModal);
       $('trxForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
         var btn = $('xSaveBtn');
         var isExp = $('xJenis').value === 'Pengeluaran';
         var diLuar = isExp && $('xDiLuarBudget').checked;
-        var pickedBudget = (isExp && !diLuar) ? $('xBudgetId').value : '';
+        var pickedBudget = '';
+        var katVal = $('xKategori').value.trim();
+        if (isExp && !diLuar) {
+          if (curKatMode === 'budget') {
+            pickedBudget = $('xKategoriBudgetSel').value;
+            var selOpt = $('xKategoriBudgetSel').options[$('xKategoriBudgetSel').selectedIndex];
+            if (pickedBudget && selOpt) katVal = selOpt.textContent.split(' [')[0].trim();
+          } else {
+            pickedBudget = $('xBudgetId').value;
+          }
+        }
+        var pickedTagihan = isExp ? $('xTagihanId').value : '';
         setBtnBusy(btn, true, 'Menyimpan...');
         gasCall('saveTransaksi', [state.token, {
           tanggal: $('xTanggal').value,
@@ -6291,20 +6590,25 @@
           dompetTujuanId: $('xDompetTuj').value,
           targetId: $('xTarget').value,
           nominal: Number($('xNominal').value || 0),
-          kategori: $('xKategori').value.trim(),
+          kategori: katVal,
           catatan: $('xCatatan').value.trim(),
           budgetId: pickedBudget,
           diLuarBudget: diLuar,
+          tagihanId: pickedTagihan,
           detailJson: (pf && pf.detailJson) ? pf.detailJson : '',
-          receiptImageBase64: (pf && pf.receiptImageBase64) ? pf.receiptImageBase64 : '',
-          receiptMimeType: (pf && pf.receiptMimeType) ? pf.receiptMimeType : ''
+          receiptImageBase64: attachedFotoB64,
+          receiptMimeType: attachedFotoMime
         }], function(res) {
           setBtnBusy(btn, false);
           closeModal();
-          invalidateModules(['finance', 'dashboard']);
+          invalidateModules(['finance', 'tagihan', 'dashboard']);
           showToast(res.message || 'Transaksi tersimpan!', 'ok');
-          if (state.activeNav === 'tabungan') loadFinance(true);
-          else loadDashboard(true);
+          if (state.activeNav === 'tabungan') {
+            if (state.subtabs.tabungan === 'tagihan') loadTagihan(true);
+            loadFinance(true);
+          } else {
+            loadDashboard(true);
+          }
         }, function(err) {
           setBtnBusy(btn, false);
           showToast(err.message, 'error');
@@ -6367,7 +6671,7 @@
     var hasPhoto = !!(tx.strukFileId || tx.strukUrl);
     var photoSection = hasPhoto
       ? '<div class="mt-12">' +
-          '<button type="button" class="btn btn-blue btn-sm btn-block" id="btnViewReceiptPhoto">Lihat Foto Struk</button>' +
+          '<button type="button" class="btn btn-blue btn-sm btn-block" id="btnViewReceiptPhoto">Lihat Bukti Makan / Struk</button>' +
           '<div id="receiptPhotoBox" class="receipt-photo-frame hidden"></div>' +
         '</div>'
       : '';
@@ -6398,23 +6702,23 @@
           var box = $('receiptPhotoBox');
           if (!box.classList.contains('hidden')) {
             box.classList.add('hidden');
-            btnFoto.textContent = 'Lihat Foto Struk';
+            btnFoto.textContent = 'Lihat Bukti Makan / Struk';
             return;
           }
           box.classList.remove('hidden');
           if (box.dataset.loaded === '1') {
-            btnFoto.textContent = 'Sembunyikan Foto Struk';
+            btnFoto.textContent = 'Sembunyikan Bukti Makan / Struk';
             return;
           }
-          box.innerHTML = '<span class="form-hint">Memuat foto struk...</span>';
+          box.innerHTML = '<span class="form-hint">Memuat foto bukti...</span>';
           if (tx.strukFileId && hasBackend()) {
             gasCall('getReceiptImagePreview', [state.token, tx.strukFileId], function(res) {
               box.dataset.loaded = '1';
               var driveLink = safeUrl(res.url || tx.strukUrl);
               box.innerHTML =
-                '<img src="' + esc(res.dataUrl) + '" alt="Foto struk">' +
+                '<img src="' + esc(res.dataUrl) + '" alt="Foto bukti makan / struk">' +
                 (driveLink ? '<a class="btn btn-sm mt-8" href="' + esc(driveLink) + '" target="_blank" rel="noopener noreferrer">Buka di Drive</a>' : '');
-              btnFoto.textContent = 'Sembunyikan Foto Struk';
+              btnFoto.textContent = 'Sembunyikan Bukti Makan / Struk';
             }, function(err) {
               var fallbackLink = safeUrl(tx.strukUrl);
               box.innerHTML = '<p class="form-hint">' + esc(err.message) + '</p>' +
@@ -6422,8 +6726,8 @@
             }, false);
           } else if (safeUrl(tx.strukUrl)) {
             box.dataset.loaded = '1';
-            box.innerHTML = '<a class="btn btn-blue btn-sm" href="' + esc(tx.strukUrl) + '" target="_blank" rel="noopener noreferrer">Buka Foto Struk di Drive</a>';
-            btnFoto.textContent = 'Sembunyikan Foto Struk';
+            box.innerHTML = '<a class="btn btn-blue btn-sm" href="' + esc(tx.strukUrl) + '" target="_blank" rel="noopener noreferrer">Buka Bukti di Drive</a>';
+            btnFoto.textContent = 'Sembunyikan Bukti Makan / Struk';
           }
         });
       }
@@ -6550,6 +6854,11 @@
         var total = $('rcTotal') ? Math.round(Number($('rcTotal').value || 0)) : 0;
         var diLuarBudget = $('rcDiLuarBudget') ? $('rcDiLuarBudget').checked : false;
         var budgetId = (!diLuarBudget && $('rcBudgetId')) ? $('rcBudgetId').value : '';
+        var rcKatSelEl = $('rcBudgetId');
+        if (!diLuarBudget && budgetId && $('rcUseBudgetKat') && $('rcUseBudgetKat').checked && rcKatSelEl) {
+          var selBOpt = rcKatSelEl.options[rcKatSelEl.selectedIndex];
+          if (selBOpt) kategori = selBOpt.textContent.split(' [')[0].trim() || kategori;
+        }
 
         var parts = [];
         for (var p = 0; p < items.length; p++) {
@@ -6613,7 +6922,7 @@
                   '<input id="rcDiLuarBudget" type="checkbox">' +
                   '<span><strong>Di luar budget harian/rutin</strong> (peralatan / kebutuhan non-rutin)</span>' +
                 '</label>' +
-                '<div id="rcBudgetSelectWrap"><label for="rcBudgetId" style="font-size:11.5px;">Pos Budget</label><select id="rcBudgetId" class="select">' + buildBudgetOptionsHtml('') + '</select></div>' +
+                '<div id="rcBudgetSelectWrap"><label for="rcBudgetId" style="font-size:11.5px;">Pos Budget</label><select id="rcBudgetId" class="select">' + buildBudgetOptionsHtml('') + '</select><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;cursor:pointer;"><input id="rcUseBudgetKat" type="checkbox"><span>Pakai nama Pos Budget sebagai kategori</span></label></div>' +
               '</div>' +
             '</div>' +
             '<div class="mt-12">' +
@@ -7118,7 +7427,7 @@
     var dilTone = st.diligentPct >= 80 ? 'tone-mint' : (st.diligentPct >= 50 ? 'tone-yellow' : 'tone-peach');
     html += '<div class="stats-grid mb-16">' +
       '<div class="stat-card ' + dilTone + '"><div class="stat-top"><span class="stat-label">Rajin Bulan Ini</span><span class="badge badge-pixel">' + esc(monthLabelId(res.bulan)) + '</span></div><div class="stat-value">' + esc(st.diligentPct || 0) + '%</div><div class="stat-sub">' + esc(st.totalDone || 0) + ' sholat dikerjakan</div></div>' +
-      '<div class="stat-card tone-peach"><div class="stat-top"><span class="stat-label">Malas / Terlewat</span><span class="badge badge-pixel">MISS</span></div><div class="stat-value">' + esc(st.lazyPct || 0) + '%</div><div class="stat-sub">' + esc(st.totalMiss || 0) + ' sholat terlewat</div></div>' +
+      '<div class="stat-card tone-peach"><div class="stat-top"><span class="stat-label">Malas / Terlambat</span><span class="badge badge-pixel">LATE</span></div><div class="stat-value">' + esc(st.lazyPct || 0) + '%</div><div class="stat-sub">' + esc(st.totalMiss || 0) + ' terlewat (' + esc(st.totalLate || 0) + ' telat otomatis)</div></div>' +
       '<div class="stat-card tone-blue"><div class="stat-top"><span class="stat-label">Streak 5/5</span><span class="badge badge-pixel">DAY</span></div><div class="stat-value">' + esc(st.streak || 0) + ' Hari</div><div class="stat-sub">Berturut-turut penuh 5 waktu</div></div>' +
       '<div class="stat-card tone-cream"><div class="stat-top"><span class="stat-label">Hari R/S/K</span><span class="badge badge-pixel">KAL</span></div><div class="stat-value">' + esc(st.rajinDays || 0) + ' / ' + esc(st.sedangDays || 0) + ' / ' + esc(st.kurangDays || 0) + '</div><div class="stat-sub">Rajin (5) / Sedang (3-4) / Kurang</div></div>' +
     '</div>';
@@ -7150,7 +7459,9 @@
         var cls = 'sholat-time-card';
         if (todayLog[c.k] === '1') cls += ' is-done';
         else if (todayLog[c.k] === '0') cls += ' is-miss';
-        html += '<div class="' + cls + '"><div class="sholat-time-label">' + esc(c.lbl) + '</div><div class="sholat-time-val">' + esc(c.val) + '</div></div>';
+        else if (todayLog.lateFlags && todayLog.lateFlags[c.k]) cls += ' is-late';
+        var lateTag = (todayLog.lateFlags && todayLog.lateFlags[c.k]) ? '<div style="font-size:9.5px;font-weight:800;color:#9A3412;">Terlambat</div>' : '';
+        html += '<div class="' + cls + '"><div class="sholat-time-label">' + esc(c.lbl) + '</div><div class="sholat-time-val">' + esc(c.val) + '</div>' + lateTag + '</div>';
       }
       html += '</div>';
     }
@@ -7163,14 +7474,16 @@
     for (var si = 0; si < SHOLAT_NAMES.length; si++) {
       var sn = SHOLAT_NAMES[si];
       var val = selLog[sn.key] || '';
-      var scCls = 'sholat-check-card' + (val === '1' ? ' st-1' : (val === '0' ? ' st-0' : ''));
+      var isAutoLate = !!(val === '' && selLog.lateFlags && selLog.lateFlags[sn.key]);
+      var scCls = 'sholat-check-card' + (val === '1' ? ' st-1' : (val === '0' ? ' st-0' : (isAutoLate ? ' st-late' : '')));
+      var btnTxt = isAutoLate ? 'Terlambat' : sholatStatusLabel(val);
       var jadwalObj = (res.monthJadwalMap && res.monthJadwalMap[selDate]) || null;
       var jamTxt = jadwalObj ? jadwalObj[sn.key] : '';
       html +=
         '<div class="' + scCls + '">' +
           '<div class="sholat-time-label">' + esc(sn.label) + '</div>' +
           (jamTxt ? '<div class="mono" style="font-size:11.5px;font-weight:700;">' + esc(jamTxt) + '</div>' : '') +
-          '<button type="button" class="sholat-tri-btn" data-action="sholat-cycle" data-date="' + esc(selDate) + '" data-time="' + esc(sn.key) + '"' + (canWrite() ? '' : ' disabled') + '>' + esc(sholatStatusLabel(val)) + '</button>' +
+          '<button type="button" class="sholat-tri-btn" data-action="sholat-cycle" data-date="' + esc(selDate) + '" data-time="' + esc(sn.key) + '"' + (canWrite() ? '' : ' disabled') + '>' + esc(btnTxt) + '</button>' +
         '</div>';
     }
     html += '</div></div>';
@@ -7252,32 +7565,62 @@
     box.innerHTML = html;
   }
 
+  function tryIpLocationFallback(btnRef, reasonMsg) {
+    fetch('https://get.geojs.io/v1/ip/geo.json', { cache: 'no-store' }).then(function(r) {
+      return r.ok ? r.json() : null;
+    }).then(function(geo) {
+      if (geo && geo.latitude && geo.longitude) {
+        gasCall('detectSholatCityByCoords', [state.token, Number(geo.latitude), Number(geo.longitude)], function(res) {
+          if (btnRef) setBtnBusy(btnRef, false);
+          invalidateModules(['sholat', 'dashboard']);
+          showToast((res.message || 'Lokasi diperbarui!') + ' (via IP)', 'ok');
+          loadSholat(true);
+        }, function(err) {
+          if (btnRef) setBtnBusy(btnRef, false);
+          showToast(err.message || reasonMsg, 'error');
+          openSholatCityModal();
+        });
+      } else {
+        if (btnRef) setBtnBusy(btnRef, false);
+        showToast(reasonMsg || 'Gagal mendeteksi lokasi otomatis. Silakan cari kota manual.', 'error');
+        openSholatCityModal();
+      }
+    }).catch(function() {
+      if (btnRef) setBtnBusy(btnRef, false);
+      showToast(reasonMsg || 'Gagal mendeteksi lokasi otomatis. Silakan cari kota manual.', 'error');
+      openSholatCityModal();
+    });
+  }
+
   function detectGpsSholatCity(triggerBtn) {
     if (!canWrite()) { showToast('Mode Lihat Saja: tidak dapat mengubah lokasi.', 'error'); return; }
+    var btnRef = (triggerBtn && document.body.contains(triggerBtn)) ? triggerBtn : null;
+    if (btnRef) setBtnBusy(btnRef, true, 'Mendeteksi...');
     if (!navigator.geolocation) {
-      showToast('Browser tidak mendukung GPS. Gunakan tombol Ganti Kota untuk cari manual.', 'error');
-      openSholatCityModal();
+      tryIpLocationFallback(btnRef, 'Browser tidak mendukung GPS. Mencoba lokasi IP...');
       return;
     }
-    setBtnBusy(triggerBtn, true, 'Mendeteksi...');
     navigator.geolocation.getCurrentPosition(function(pos) {
       var lat = pos.coords.latitude;
       var lon = pos.coords.longitude;
       gasCall('detectSholatCityByCoords', [state.token, lat, lon], function(res) {
-        setBtnBusy(triggerBtn, false);
-        invalidateModules(['sholat']);
+        if (btnRef) setBtnBusy(btnRef, false);
+        invalidateModules(['sholat', 'dashboard']);
         showToast(res.message || 'Lokasi diperbarui!', 'ok');
         loadSholat(true);
       }, function(err) {
-        setBtnBusy(triggerBtn, false);
+        if (btnRef) setBtnBusy(btnRef, false);
         showToast(err.message, 'error');
         openSholatCityModal();
       });
-    }, function() {
-      setBtnBusy(triggerBtn, false);
-      showToast('Izin GPS ditolak atau diblokir iframe. Pilih kota manual lewat kolom pencarian.', 'error');
-      openSholatCityModal();
-    }, { timeout: 8000 });
+    }, function(geoErr) {
+      var code = geoErr ? geoErr.code : 0;
+      var msg = code === 1
+        ? 'Izin GPS ditolak — mencoba deteksi lokasi jaringan...'
+        : (code === 3 ? 'Sinyal GPS timeout — mencoba deteksi lokasi jaringan...' : 'GPS tidak tersedia — mencoba deteksi lokasi jaringan...');
+      showToast(msg, 'info');
+      tryIpLocationFallback(btnRef, 'Lokasi otomatis tidak tersedia. Pilih kota secara manual.');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
   }
 
   function openSholatCityModal() {
@@ -7293,9 +7636,8 @@
     openModal('ATUR LOKASI JADWAL SHOLAT', body, foot, true, function() {
       $('shCityCancelBtn').addEventListener('click', closeModal);
       $('btnModalDetectGps').addEventListener('click', function() {
-        var btn = this;
         closeModal();
-        detectGpsSholatCity(btn);
+        detectGpsSholatCity(null);
       });
       function doSearch() {
         var kw = $('shCitySearchInp').value.trim();
@@ -8280,10 +8622,25 @@
 
   function renderCatatan(res) {
     fillSelectOptions('catatanKatFilter', res.kategoriOptions || [], 'Semua Kategori', state.filters.catatan.kategori);
+    var folders = Array.isArray(res.folderOptions) ? res.folderOptions : [];
+    state.records.catatanFolders = {};
+    var barHtml = '<button type="button" class="folder-chip-btn' + (state.selectedCatatanFolderId === '__ALL__' ? ' active' : '') + '" data-action="cat-filter-folder" data-folder="__ALL__">Semua Catatan</button>' +
+      '<button type="button" class="folder-chip-btn' + (state.selectedCatatanFolderId === '__PLAIN__' ? ' active' : '') + '" data-action="cat-filter-folder" data-folder="__PLAIN__">Catatan Biasa</button>';
+    for (var fi = 0; fi < folders.length; fi++) {
+      var fo = folders[fi];
+      state.records.catatanFolders[fo.id] = fo;
+      barHtml +=
+        '<span style="display:inline-flex;align-items:center;gap:3px;">' +
+          '<button type="button" class="folder-chip-btn ' + (state.selectedCatatanFolderId === fo.id ? 'active' : '') + '" data-action="cat-filter-folder" data-folder="' + esc(fo.id) + '">' + esc(fo.isPinned ? '★ ' : '') + esc(fo.namaFolder) + '</button>' +
+          '<button type="button" class="btn btn-sm btn-icon" style="min-width:26px;min-height:26px;padding:3px;font-size:10px;" data-write="1" data-action="edit-folder-catatan" data-id="' + esc(fo.id) + '" title="Edit folder">E</button>' +
+        '</span>';
+    }
+    if ($('catatanFolderBar')) $('catatanFolderBar').innerHTML = barHtml;
+
     var items = res.items || [];
     state.records.catatan = {};
     if (items.length === 0) {
-      $('catatanList').innerHTML = renderEmptyHtml('BELUM ADA CATATAN', 'Klik + Catatan untuk menulis sticky note pixel pertama Anda.');
+      $('catatanList').innerHTML = renderEmptyHtml('BELUM ADA CATATAN', 'Klik + Catatan untuk menulis catatan atau simpan nomor penting di dalam folder.');
       renderPagerHtml('catatanPager', res, 'catatan');
       return;
     }
@@ -8293,16 +8650,20 @@
       state.records.catatan[c.id] = c;
       html +=
         '<article class="item-card ' + toneClass(c.warna) + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-            '<span class="badge">' + esc(c.kategori) + '</span>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+              '<span class="badge">' + esc(c.kategori) + '</span>' +
+              (c.folderNama ? '<span class="badge badge-lilac">' + esc(c.folderNama) + '</span>' : '') +
+            '</div>' +
             (c.isPinned ? '<span class="badge badge-pixel" style="background:#FFF;">PIN</span>' : '') +
           '</div>' +
           '<h3 class="item-title">' + esc(c.judul) + '</h3>' +
-          '<p class="item-desc" style="color:var(--ink);">' + esc(c.isi) + '</p>' +
-          '<div class="item-actions" data-write="1">' +
-            '<button type="button" class="btn btn-sm" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
-            '<button type="button" class="btn btn-sm" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
+          '<p class="item-desc" style="color:var(--ink);white-space:pre-wrap;word-break:break-word;">' + esc(c.isi) + '</p>' +
+          '<div class="note-actions-row">' +
+            '<button type="button" class="btn btn-blue btn-sm" data-action="copy-catatan" data-id="' + esc(c.id) + '">Salin</button>' +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
           '</div>' +
         '</article>';
     }
@@ -8311,15 +8672,77 @@
     renderPagerHtml('catatanPager', res, 'catatan');
   }
 
-  function openCatatanModal(editItem) {
+  function openFolderCatatanModal(editItem) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var isEdit = !!editItem;
     var body =
+      '<form id="folderCatForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="fcNama">Nama Folder Catatan *</label><input id="fcNama" class="input" required maxlength="60" value="' + esc(isEdit ? editItem.namaFolder : '') + '" placeholder="Contoh: Nomor Telepon / Token Listrik / Kode Penting"></div>' +
+        '<div class="field"><label for="fcWarna">Warna</label><select id="fcWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'lilac') + '</select></div>' +
+        '<div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="fcPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Pin Folder</label></div>' +
+        '<div class="field form-full"><label for="fcDesc">Deskripsi (Opsional)</label><input id="fcDesc" class="input" value="' + esc(isEdit ? editItem.deskripsi : '') + '"></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="fcCancelBtn">Batal</button>' +
+      (isEdit ? '<button type="button" class="btn btn-danger btn-sm" id="fcDelBtn">Hapus Folder</button>' : '') +
+      '<button type="submit" form="folderCatForm" class="btn btn-lilac btn-sm" id="fcSaveBtn">' + (isEdit ? 'Simpan Folder' : 'Buat Folder') + '</button>';
+    openModal(isEdit ? 'EDIT FOLDER CATATAN' : 'FOLDER CATATAN BARU', body, foot, true, function() {
+      $('fcCancelBtn').addEventListener('click', closeModal);
+      if ($('fcDelBtn')) {
+        $('fcDelBtn').addEventListener('click', function() {
+          var b = this;
+          setBtnBusy(b, true, 'Menghapus...');
+          gasCall('deleteFolderCatatan', [state.token, editItem.id], function(res) {
+            setBtnBusy(b, false);
+            closeModal();
+            if (state.selectedCatatanFolderId === editItem.id) {
+              state.selectedCatatanFolderId = '__ALL__';
+              state.filters.catatan.folderId = '__ALL__';
+            }
+            invalidateModules(['catatan']);
+            showToast(res.message || 'Folder dihapus.', 'ok');
+            loadCatatan(true);
+          }, function(err) { setBtnBusy(b, false); showToast(err.message, 'error'); });
+        });
+      }
+      $('folderCatForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('fcSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('saveFolderCatatan', [state.token, {
+          id: isEdit ? editItem.id : '',
+          namaFolder: $('fcNama').value.trim(),
+          warna: $('fcWarna').value,
+          deskripsi: $('fcDesc').value.trim(),
+          isPinned: $('fcPin').checked
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['catatan']);
+          showToast(res.message || 'Folder disimpan!', 'ok');
+          loadCatatan(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function openCatatanModal(editItem) {
+    var isEdit = !!editItem;
+    var curFolder = isEdit ? (editItem.folderId || '') : ((state.selectedCatatanFolderId !== '__ALL__' && state.selectedCatatanFolderId !== '__PLAIN__') ? state.selectedCatatanFolderId : '');
+    var fOpts = '<option value="">(Catatan Biasa / Tanpa Folder)</option>';
+    var fKeys = Object.keys(state.records.catatanFolders || {});
+    for (var fi = 0; fi < fKeys.length; fi++) {
+      var fo = state.records.catatanFolders[fKeys[fi]];
+      fOpts += '<option value="' + esc(fo.id) + '"' + (fo.id === curFolder ? ' selected' : '') + '>' + esc(fo.namaFolder) + '</option>';
+    }
+    var body =
       '<form id="catatanForm"><div class="form-grid">' +
-        '<div class="field form-full"><label for="cJudul">Judul *</label><input id="cJudul" class="input" required value="' + esc(isEdit ? editItem.judul : '') + '"></div>' +
-        '<div class="field"><label for="cKat">Kategori</label><input id="cKat" class="input" value="' + esc(isEdit ? editItem.kategori : 'Kuliah') + '" placeholder="Kuliah / Pribadi / Ide"></div>' +
+        '<div class="field form-full"><label for="cJudul">Judul *</label><input id="cJudul" class="input" required value="' + esc(isEdit ? editItem.judul : '') + '" placeholder="Contoh: Nomor Meteran Listrik / No. Bengkel"></div>' +
+        '<div class="field"><label for="cFolder">Simpan di Folder</label><select id="cFolder" class="select">' + fOpts + '</select></div>' +
+        '<div class="field"><label for="cKat">Kategori</label><input id="cKat" class="input" value="' + esc(isEdit ? editItem.kategori : 'Umum') + '" placeholder="Penting / Kuliah / Nomor"></div>' +
         '<div class="field"><label for="cWarna">Warna</label><select id="cWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'yellow') + '</select></div>' +
-        '<div class="field form-full"><label for="cIsi">Isi Catatan</label><textarea id="cIsi" class="textarea" style="min-height:130px;">' + esc(isEdit ? editItem.isi : '') + '</textarea></div>' +
-        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="cPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Sematkan (Pin) di paling atas</label></div>' +
+        '<div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="cPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Sematkan (Pin)</label></div>' +
+        '<div class="field form-full"><label for="cIsi">Isi Catatan / Nomor (bisa disalin 1-klik)</label><textarea id="cIsi" class="textarea" style="min-height:130px;">' + esc(isEdit ? editItem.isi : '') + '</textarea></div>' +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="cCancelBtn">Batal</button>' +
@@ -8333,6 +8756,7 @@
         gasCall('saveCatatan', [state.token, {
           id: isEdit ? editItem.id : '',
           judul: $('cJudul').value.trim(),
+          folderId: $('cFolder').value,
           kategori: $('cKat').value.trim() || 'Umum',
           warna: $('cWarna').value,
           isi: $('cIsi').value,
@@ -8349,6 +8773,604 @@
         });
       });
     });
+  }
+
+  /* =====================================================================
+     MODUL 4B: TAGIHAN BULANAN (SUB-TAB TAGIHAN DI TABUNGAN)
+     ===================================================================== */
+  function loadTagihan(force) {
+    var box = $('tagihanContent');
+    if (!box) return;
+    if (!state.tagihanBulan) state.tagihanBulan = currentYmStr();
+    var key = state.tagihanBulan;
+    if (!force && state.cache.tagihan[key]) {
+      renderTagihan(state.cache.tagihan[key]);
+      return;
+    }
+    if (!hasBackend()) {
+      box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Daftar tagihan bulanan (listrik, kos, wifi, dll.) aktif saat terhubung ke server.');
+      return;
+    }
+    if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat tagihan bulanan...');
+    gasCall('getTagihanOverview', [state.token, key], function(res) {
+      state.cache.tagihan[key] = res;
+      if (key === currentYmStr()) state.latestTagihan = res.items || [];
+      renderTagihan(res);
+    }, function(err) {
+      if (!state.cache.tagihan[key]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT TAGIHAN', err.message);
+    }, state.isManualRefresh);
+  }
+
+  function renderTagihan(res) {
+    var box = $('tagihanContent');
+    var sum = res.summary || {};
+    var items = res.items || [];
+    state.records.tagihan = {};
+
+    var html =
+      '<div class="stats-grid mb-16">' +
+        '<div class="stat-card tone-yellow"><div class="stat-top"><span class="stat-label">Total Budget Tagihan</span><span class="badge badge-pixel">' + esc(monthLabelId(res.bulan)) + '</span></div><div class="stat-value">' + esc(formatMoney(sum.totalBudget || 0)) + '</div><div class="stat-sub">' + esc(sum.activeCount || 0) + ' tagihan aktif</div></div>' +
+        '<div class="stat-card tone-mint"><div class="stat-top"><span class="stat-label">Sudah Lunas</span><span class="badge badge-pixel">PAID</span></div><div class="stat-value">' + esc(formatMoney(sum.totalPaid || 0)) + '</div><div class="stat-sub">' + esc(sum.paidCount || 0) + ' tagihan dibayar</div></div>' +
+        '<div class="stat-card ' + ((sum.unpaidCount || 0) > 0 ? 'tone-peach' : 'tone-mint') + '"><div class="stat-top"><span class="stat-label">Belum Dibayar</span><span class="badge badge-pixel">DUE</span></div><div class="stat-value">' + esc(formatMoney(sum.totalUnpaid || 0)) + '</div><div class="stat-sub">' + esc(sum.unpaidCount || 0) + ' belum lunas</div></div>' +
+        '<div class="stat-card tone-blue"><div class="stat-top"><span class="stat-label">Pilih Bulan</span></div><div style="display:flex;gap:6px;align-items:center;margin-top:6px;"><button type="button" class="btn btn-sm btn-icon" data-action="tagihan-prev-month">&larr;</button><span class="badge badge-yellow badge-pixel">' + esc(monthLabelId(res.bulan)) + '</span><button type="button" class="btn btn-sm btn-icon" data-action="tagihan-next-month">&rarr;</button></div></div>' +
+      '</div>';
+
+    if (items.length === 0) {
+      html += renderEmptyHtml('BELUM ADA TAGIHAN BULANAN', 'Klik + Tagihan untuk menambah Listrik, Kos, WiFi, Air, atau langganan bulanan Anda.');
+      box.innerHTML = html;
+      return;
+    }
+
+    html += '<div class="cards-grid-3">';
+    for (var i = 0; i < items.length; i++) {
+      var tg = items[i];
+      state.records.tagihan[tg.id] = tg;
+      html +=
+        '<article class="item-card ' + (tg.isPaid ? 'tone-mint' : toneClass(tg.warna)) + '"' + (tg.status === 'Nonaktif' ? ' style="opacity:0.65;"' : '') + '>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span class="badge mono">Tgl ' + esc(tg.jatuhTempoHari) + '</span>' +
+            (tg.isPaid ? '<span class="badge badge-mint badge-pixel">LUNAS</span>' : '<span class="badge badge-peach badge-pixel">BELUM BAYAR</span>') +
+          '</div>' +
+          '<h3 class="item-title" style="margin:0;">' + esc(tg.namaTagihan) + '</h3>' +
+          '<div class="stat-value">' + esc(formatMoney(tg.isPaid ? tg.nominalBayar : tg.nominalBudget)) + '</div>' +
+          '<div class="form-hint" style="color:var(--ink-soft);">Budget: ' + esc(formatMoney(tg.nominalBudget)) + (tg.isPaid && tg.tanggalBayar ? (' &bull; Dibayar: ' + esc(tg.tanggalBayar)) : '') + '</div>' +
+          (tg.catatan ? '<p class="item-desc" style="color:var(--ink-soft);">' + esc(tg.catatan) + '</p>' : '') +
+          '<div class="item-actions" data-write="1">' +
+            (tg.isPaid
+              ? '<button type="button" class="btn btn-sm" data-action="unpay-tagihan" data-id="' + esc(tg.id) + '">Batalkan Lunas</button>'
+              : '<button type="button" class="btn btn-mint btn-sm" data-action="pay-tagihan" data-id="' + esc(tg.id) + '">Bayar / Lunas</button>') +
+            '<button type="button" class="btn btn-sm" data-action="edit-tagihan" data-id="' + esc(tg.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-action="del-tagihan" data-id="' + esc(tg.id) + '">Hapus</button>' +
+          '</div>' +
+        '</article>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function openTagihanModal(editItem) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var body =
+      '<form id="tagihanForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="tgBillNama">Nama Tagihan *</label><input id="tgBillNama" class="input" required maxlength="60" value="' + esc(isEdit ? editItem.namaTagihan : '') + '" placeholder="Contoh: Listrik / Token, WiFi, Sewa Kos, Air"></div>' +
+        '<div class="field"><label for="tgBillNom">Budget Bulanan (Rp) *</label><input id="tgBillNom" class="input mono" type="number" min="1" required value="' + esc(isEdit ? editItem.nominalBudget : '') + '" placeholder="250000"></div>' +
+        '<div class="field"><label for="tgBillTgl">Tgl Jatuh Tempo (1-31)</label><input id="tgBillTgl" class="input mono" type="number" min="1" max="31" value="' + esc(isEdit ? editItem.jatuhTempoHari : 20) + '"></div>' +
+        '<div class="field"><label for="tgBillWarna">Warna</label><select id="tgBillWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'yellow') + '</select></div>' +
+        '<div class="field"><label for="tgBillStatus">Status</label><select id="tgBillStatus" class="select">' + optionList(['Aktif', 'Nonaktif'], isEdit ? editItem.status : 'Aktif') + '</select></div>' +
+        '<div class="field form-full"><label for="tgBillCat">Catatan / No. Pelanggan</label><input id="tgBillCat" class="input" value="' + esc(isEdit ? editItem.catatan : '') + '" placeholder="Opsional..."></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="tgbCancelBtn">Batal</button>' +
+      '<button type="submit" form="tagihanForm" class="btn btn-primary btn-sm" id="tgbSaveBtn">Simpan Tagihan</button>';
+    openModal(isEdit ? 'EDIT TAGIHAN BULANAN' : 'TAMBAH TAGIHAN BULANAN', body, foot, true, function() {
+      $('tgbCancelBtn').addEventListener('click', closeModal);
+      $('tagihanForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('tgbSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('saveTagihan', [state.token, {
+          id: isEdit ? editItem.id : '',
+          namaTagihan: $('tgBillNama').value.trim(),
+          nominalBudget: Number($('tgBillNom').value || 0),
+          jatuhTempoHari: Number($('tgBillTgl').value || 1),
+          warna: $('tgBillWarna').value,
+          status: $('tgBillStatus').value,
+          catatan: $('tgBillCat').value.trim()
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['finance', 'tagihan', 'dashboard']);
+          showToast(res.message || 'Tagihan tersimpan!', 'ok');
+          loadTagihan(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function openPayTagihanModal(tg) {
+    if (!tg || !canWrite()) return;
+    var wOpts = '';
+    for (var i = 0; i < state.latestWallets.length; i++) {
+      var w = state.latestWallets[i];
+      if (w.status === 'Arsip') continue;
+      wOpts += '<option value="' + esc(w.id) + '">' + esc(w.namaDompet) + ' (' + esc(formatMoney(w.saldoSaatIni)) + ')</option>';
+    }
+    var body =
+      '<form id="payTagForm"><div class="form-grid">' +
+        '<div class="field form-full"><div class="preview-pill tone-cream"><span>Tagihan: <strong>' + esc(tg.namaTagihan) + '</strong> &bull; Bulan: <strong>' + esc(monthLabelId(tg.bulan)) + '</strong></span></div></div>' +
+        '<div class="field"><label for="ptNom">Nominal Aktual Bayar (Rp) *</label><input id="ptNom" class="input mono" type="number" min="1" required value="' + esc(tg.nominalBudget) + '"></div>' +
+        '<div class="field"><label for="ptTgl">Tanggal Bayar</label><input id="ptTgl" class="input mono" type="date" value="' + esc(todayIso()) + '"></div>' +
+        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="ptRecTrx" type="checkbox"' + (wOpts ? ' checked' : ' disabled') + '> Otomatis catat ke <strong>Arus Kas</strong> &amp; potong saldo dompet</label></div>' +
+        '<div class="field form-full' + (wOpts ? '' : ' hidden') + '" id="ptDompetWrap"><label for="ptDompet">Dompet Pembayaran</label><select id="ptDompet" class="select">' + (wOpts || '<option value="">(Buat dompet dulu)</option>') + '</select></div>' +
+        '<div class="field form-full"><label for="ptCat">Catatan</label><input id="ptCat" class="input" placeholder="Opsional..."></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="ptCancelBtn">Batal</button>' +
+      '<button type="submit" form="payTagForm" class="btn btn-mint btn-sm" id="ptSaveBtn">Tandai Lunas</button>';
+    openModal('BAYAR TAGIHAN BULANAN', body, foot, true, function() {
+      $('ptCancelBtn').addEventListener('click', closeModal);
+      $('ptRecTrx').addEventListener('change', function() {
+        $('ptDompetWrap').classList.toggle('hidden', !this.checked);
+      });
+      $('payTagForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('ptSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('payTagihanBulan', [state.token, {
+          tagihanId: tg.id,
+          bulan: tg.bulan,
+          nominalBayar: Number($('ptNom').value || 0),
+          tanggalBayar: $('ptTgl').value,
+          catatan: $('ptCat').value.trim(),
+          recordTransaksi: $('ptRecTrx').checked,
+          dompetId: $('ptDompet').value
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['finance', 'tagihan', 'dashboard']);
+          showToast(res.message || 'Tagihan lunas!', 'ok');
+          loadTagihan(true);
+          loadFinance(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  /* =====================================================================
+     MODUL 4C: CATATAN BELANJA / PROYEK BERFOLDER (MODIF MOTOR, DEKOR KOS)
+     ===================================================================== */
+  function loadBelanja(force) {
+    var box = $('belanjaContent');
+    if (!box) return;
+    if (state.selectedBelanjaFolderId) {
+      var ip = { folderId: state.selectedBelanjaFolderId, search: state.filters.belanjaItems.search, status: state.filters.belanjaItems.status };
+      var iKey = cacheKey(ip);
+      if (!force && state.cache.belanjaItems[iKey]) { renderBelanjaItems(state.cache.belanjaItems[iKey]); return; }
+      if (!hasBackend()) { box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Daftar belanja proyek tampil saat terhubung ke server.'); return; }
+      if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Membuka daftar belanja...');
+      gasCall('listItemBelanja', [state.token, ip], function(res) {
+        state.cache.belanjaItems[iKey] = res;
+        if (res.folder) state.selectedBelanjaFolderObj = res.folder;
+        renderBelanjaItems(res);
+      }, function(err) {
+        if (!state.cache.belanjaItems[iKey]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT', err.message);
+      }, state.isManualRefresh);
+      return;
+    }
+
+    var fp = state.filters.belanjaFolders;
+    var fKey = cacheKey(fp);
+    if (!force && state.cache.belanjaFolders[fKey]) { renderBelanjaFolders(state.cache.belanjaFolders[fKey]); return; }
+    if (!hasBackend()) { box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Folder proyek belanja (modif motor, dekor kos, dll.) aktif saat terhubung ke server.'); return; }
+    if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat folder proyek...');
+    gasCall('listFolderBelanja', [state.token, fp], function(res) {
+      state.cache.belanjaFolders[fKey] = res;
+      renderBelanjaFolders(res);
+    }, function(err) {
+      if (!state.cache.belanjaFolders[fKey]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT', err.message);
+    }, state.isManualRefresh);
+  }
+
+  function renderBelanjaFolders(res) {
+    var items = res.items || [];
+    state.records.belanjaFolders = {};
+    if (items.length === 0) {
+      $('belanjaContent').innerHTML = renderEmptyHtml('BELUM ADA FOLDER PROYEK', 'Klik + Folder Proyek untuk mencatat sparepart modif motor, dekor kos, upgrade PC, lengkap dengan harga & link pembelian.');
+      return;
+    }
+    var html = '<div class="cards-grid-3">';
+    for (var i = 0; i < items.length; i++) {
+      var f = items[i];
+      state.records.belanjaFolders[f.id] = f;
+      html +=
+        '<article class="link-folder-box' + (f.isPinned ? ' is-pinned' : '') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span class="folder-tab ' + toneClass(f.warna) + '">' + (f.isPinned ? 'PIN PROYEK' : 'PROYEK') + '</span>' +
+            '<span class="badge badge-pixel">' + esc(f.boughtCount || 0) + '/' + esc(f.itemCount || 0) + ' ITEM</span>' +
+          '</div>' +
+          '<button type="button" class="link-folder-open" data-action="open-belanja-folder" data-id="' + esc(f.id) + '">' +
+            '<h3 class="item-title" style="margin:2px 0 4px;">' + esc(f.namaFolder) + '</h3>' +
+            (f.deskripsi ? '<p class="item-desc" style="margin:0;">' + esc(f.deskripsi) + '</p>' : '') +
+          '</button>' +
+          '<div class="budget-meta-grid">' +
+            '<div class="budget-kv"><div class="budget-kv-lbl">Sudah Dibeli</div><div class="budget-kv-val" style="color:#0B7A3E;">' + esc(formatMoney(f.totalDibeli || 0)) + '</div></div>' +
+            '<div class="budget-kv"><div class="budget-kv-lbl">Rencana</div><div class="budget-kv-val" style="color:#B45309;">' + esc(formatMoney(f.totalRencana || 0)) + '</div></div>' +
+          '</div>' +
+          '<div class="form-hint">Estimasi total: <strong>' + esc(formatMoney(f.totalEstimasi || 0)) + '</strong>' + (f.targetBudget > 0 ? (' / Budget ' + esc(formatMoney(f.targetBudget))) : '') + '</div>' +
+          '<div class="item-actions" style="margin-top:auto;">' +
+            '<button type="button" class="btn btn-blue btn-sm" data-action="open-belanja-folder" data-id="' + esc(f.id) + '">Buka Laporan</button>' +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-folder-belanja" data-id="' + esc(f.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-folder-belanja" data-id="' + esc(f.id) + '">Hapus</button>' +
+          '</div>' +
+        '</article>';
+    }
+    html += '</div>';
+    $('belanjaContent').innerHTML = html;
+  }
+
+  function renderBelanjaItems(res) {
+    var folder = res.folder || state.selectedBelanjaFolderObj || { id: state.selectedBelanjaFolderId, namaFolder: 'Proyek', warna: 'peach', targetBudget: 0 };
+    state.records.belanjaFolders[folder.id] = folder;
+    var rpt = res.report || {};
+    var items = res.items || [];
+    state.records.belanjaItems = {};
+
+    var html =
+      '<div class="card card-flat ' + toneClass(folder.warna) + ' mb-12" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-sm" data-action="close-belanja-folder">&larr; Semua Proyek</button>' +
+          '<div><h3 class="card-title" style="margin:0;">' + esc(folder.namaFolder.toUpperCase()) + '</h3><div class="form-hint" style="color:var(--ink-soft);">' + esc(folder.deskripsi || 'Laporan pembelian & daftar barang') + '</div></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="export-belanja-pdf" data-id="' + esc(folder.id) + '">Ekspor PDF</button>' +
+          '<button type="button" class="btn btn-mint btn-sm" data-write="1" data-action="open-item-belanja-modal" data-folder-id="' + esc(folder.id) + '">+ Tambah Barang</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stats-grid mb-12">' +
+        '<div class="stat-card tone-blue"><span class="stat-label">Estimasi Semua</span><div class="stat-value">' + esc(formatMoney(rpt.totalEstimasi || 0)) + '</div><span class="stat-sub">' + esc(rpt.totalItems || 0) + ' item</span></div>' +
+        '<div class="stat-card tone-mint"><span class="stat-label">Sudah Dibeli</span><div class="stat-value">' + esc(formatMoney(rpt.totalDibeli || 0)) + '</div><span class="stat-sub">' + esc(rpt.boughtCount || 0) + ' item lunas</span></div>' +
+        '<div class="stat-card tone-yellow"><span class="stat-label">Rencana / Belum</span><div class="stat-value">' + esc(formatMoney(rpt.totalRencana || 0)) + '</div><span class="stat-sub">' + esc(rpt.planCount || 0) + ' item rencana</span></div>' +
+        '<div class="stat-card ' + (folder.targetBudget > 0 && rpt.sisaBudget < 0 ? 'tone-peach' : 'tone-lilac') + '"><span class="stat-label">Sisa Budget Proyek</span><div class="stat-value">' + (folder.targetBudget > 0 ? esc(formatMoney(rpt.sisaBudget)) : '-') + '</div><span class="stat-sub">' + (folder.targetBudget > 0 ? ('Target: ' + esc(formatMoney(folder.targetBudget))) : 'Tanpa batas target') + '</span></div>' +
+      '</div>';
+
+    if (items.length === 0) {
+      html += renderEmptyHtml('DAFTAR BARANG KOSONG', 'Klik + Tambah Barang untuk mencatat nama sparepart/barang, harga, toko, dan link pembeliannya.');
+      $('belanjaContent').innerHTML = html;
+      return;
+    }
+
+    html += '<div class="table-wrap"><table class="px-table"><thead><tr><th>BARANG &amp; TOKO</th><th>QTY x HARGA</th><th>TOTAL</th><th>STATUS</th><th>LINK BELI</th><th>AKSI</th></tr></thead><tbody>';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      state.records.belanjaItems[it.id] = it;
+      var href = safeUrl(it.linkBeli);
+      html +=
+        '<tr>' +
+          '<td><strong>' + esc(it.namaBarang) + '</strong>' + (it.toko ? ('<div class="muted" style="font-size:11px;">Toko: ' + esc(it.toko) + '</div>') : '') + (it.catatan ? ('<div class="muted" style="font-size:10.5px;">' + esc(it.catatan) + '</div>') : '') + '</td>' +
+          '<td class="mono" style="white-space:nowrap;">' + esc(it.qty) + ' x ' + esc(formatMoney(it.hargaSatuan)) + '</td>' +
+          '<td class="mono" style="font-weight:800;white-space:nowrap;">' + esc(formatMoney(it.totalHarga)) + '</td>' +
+          '<td><button type="button" class="btn btn-sm ' + (it.status === 'Sudah Dibeli' ? 'btn-mint' : 'tone-yellow') + '" data-write="1" data-action="toggle-item-belanja" data-id="' + esc(it.id) + '" data-next="' + (it.status === 'Sudah Dibeli' ? 'Rencana' : 'Sudah Dibeli') + '">' + esc(it.status) + '</button></td>' +
+          '<td style="white-space:nowrap;">' + (href ? ('<a class="btn btn-blue btn-sm" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Toko &nearr;</a> <button type="button" class="btn btn-sm" data-action="copy-link-url" data-url="' + esc(it.linkBeli) + '">Salin</button>') : '<span class="muted">-</span>') + '</td>' +
+          '<td style="white-space:nowrap;" data-write="1"><button type="button" class="btn btn-sm" data-action="edit-item-belanja" data-id="' + esc(it.id) + '">Edit</button> <button type="button" class="btn btn-danger btn-sm" data-action="del-item-belanja" data-id="' + esc(it.id) + '">Hapus</button></td>' +
+        '</tr>';
+    }
+    html += '</tbody></table></div>';
+    $('belanjaContent').innerHTML = html;
+  }
+
+  function openFolderBelanjaModal(editItem) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var body =
+      '<form id="fbForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="fbNama">Nama Folder Proyek / Belanja *</label><input id="fbNama" class="input" required value="' + esc(isEdit ? editItem.namaFolder : '') + '" placeholder="Contoh: Modif Motor / Dekor Kos / Upgrade PC"></div>' +
+        '<div class="field"><label for="fbBudget">Target Budget (Opsional, Rp)</label><input id="fbBudget" class="input mono" type="number" min="0" value="' + esc(isEdit ? editItem.targetBudget : 0) + '"></div>' +
+        '<div class="field"><label for="fbWarna">Warna</label><select id="fbWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'peach') + '</select></div>' +
+        '<div class="field form-full"><label for="fbDesc">Deskripsi</label><input id="fbDesc" class="input" value="' + esc(isEdit ? editItem.deskripsi : '') + '"></div>' +
+        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="fbPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Pin Folder di atas</label></div>' +
+      '</div></form>';
+    var foot = '<button type="button" class="btn btn-sm" id="fbCancelBtn">Batal</button><button type="submit" form="fbForm" class="btn btn-primary btn-sm" id="fbSaveBtn">Simpan Folder</button>';
+    openModal(isEdit ? 'EDIT FOLDER PROYEK' : 'BUAT FOLDER PROYEK BELANJA', body, foot, true, function() {
+      $('fbCancelBtn').addEventListener('click', closeModal);
+      $('fbForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('fbSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('saveFolderBelanja', [state.token, {
+          id: isEdit ? editItem.id : '',
+          namaFolder: $('fbNama').value.trim(),
+          targetBudget: Number($('fbBudget').value || 0),
+          warna: $('fbWarna').value,
+          deskripsi: $('fbDesc').value.trim(),
+          isPinned: $('fbPin').checked
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['belanja']);
+          showToast(res.message || 'Folder tersimpan!', 'ok');
+          loadBelanja(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function openItemBelanjaModal(editItem, presetFolderId) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var fId = isEdit ? editItem.folderId : (presetFolderId || state.selectedBelanjaFolderId);
+    var body =
+      '<form id="ibForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="ibNama">Nama Barang / Sparepart *</label><input id="ibNama" class="input" required value="' + esc(isEdit ? editItem.namaBarang : '') + '" placeholder="Contoh: Velg VND / Lampu LED Kos"></div>' +
+        '<div class="field"><label for="ibQty">Qty *</label><input id="ibQty" class="input mono" type="number" min="1" value="' + esc(isEdit ? editItem.qty : 1) + '"></div>' +
+        '<div class="field"><label for="ibHarga">Harga Satuan (Rp) *</label><input id="ibHarga" class="input mono" type="number" min="0" required value="' + esc(isEdit ? editItem.hargaSatuan : '') + '" placeholder="150000"></div>' +
+        '<div class="field"><label for="ibStatus">Status</label><select id="ibStatus" class="select">' + optionList(['Rencana', 'Sudah Dibeli'], isEdit ? editItem.status : 'Rencana') + '</select></div>' +
+        '<div class="field"><label for="ibToko">Nama Toko / Marketplace</label><input id="ibToko" class="input" value="' + esc(isEdit ? editItem.toko : '') + '" placeholder="Shopee / Tokopedia / Bengkel"></div>' +
+        '<div class="field form-full"><label for="ibLink">Link Pembelian (URL)</label><input id="ibLink" class="input mono" type="url" value="' + esc(isEdit ? editItem.linkBeli : '') + '" placeholder="https://shopee.co.id/..."></div>' +
+        '<div class="field"><label for="ibTgl">Tanggal Beli (Opsional)</label><input id="ibTgl" class="input mono" type="date" value="' + esc(isEdit ? editItem.tanggalBeli : '') + '"></div>' +
+        '<div class="field"><label for="ibCat">Catatan</label><input id="ibCat" class="input" value="' + esc(isEdit ? editItem.catatan : '') + '" placeholder="Warna / ukuran / garansi"></div>' +
+      '</div></form>';
+    var foot = '<button type="button" class="btn btn-sm" id="ibCancelBtn">Batal</button><button type="submit" form="ibForm" class="btn btn-mint btn-sm" id="ibSaveBtn">Simpan Barang</button>';
+    openModal(isEdit ? 'EDIT BARANG' : 'TAMBAH BARANG / SPAREPART', body, foot, false, function() {
+      $('ibCancelBtn').addEventListener('click', closeModal);
+      $('ibForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var rawLnk = $('ibLink').value.trim();
+        if (rawLnk && !/^https?:\/\//i.test(rawLnk)) rawLnk = 'https://' + rawLnk;
+        var btn = $('ibSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('saveItemBelanja', [state.token, {
+          id: isEdit ? editItem.id : '',
+          folderId: fId,
+          namaBarang: $('ibNama').value.trim(),
+          qty: Number($('ibQty').value || 1),
+          hargaSatuan: Number($('ibHarga').value || 0),
+          status: $('ibStatus').value,
+          toko: $('ibToko').value.trim(),
+          linkBeli: rawLnk,
+          tanggalBeli: $('ibTgl').value,
+          catatan: $('ibCat').value.trim()
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['belanja']);
+          showToast(res.message || 'Barang disimpan!', 'ok');
+          loadBelanja(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function doExportBelanjaPdf(folderId) {
+    if (!hasBackend()) return;
+    showToast('Menyiapkan laporan PDF proyek...', 'info');
+    gasCall('exportBelanjaFolderPdf', [state.token, folderId], function(res) {
+      var binStr = atob(res.base64);
+      var bytes = new Uint8Array(binStr.length);
+      for (var i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      var blob = new Blob([bytes], { type: 'application/pdf' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = res.filename || 'laporan-belanja.pdf';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('PDF laporan proyek diunduh!', 'ok');
+    }, function(err) { showToast(err.message, 'error'); }, false);
+  }
+
+  /* =====================================================================
+     MODUL 4D: FOKUS POMODORO (TIMER AKURAT + LAPORAN PRODUKTIVITAS)
+     ===================================================================== */
+  var pomo = {
+    mode: 'Fokus',
+    durationMin: 25,
+    remainingSec: 25 * 60,
+    running: false,
+    endTimeMs: 0,
+    startedAtHm: '',
+    tickTimer: null,
+    labelFokus: '',
+    mataKuliah: ''
+  };
+
+  function playPomoBeep() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 660;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(function() { osc.frequency.value = 880; }, 180);
+      setTimeout(function() { osc.stop(); ctx.close(); }, 420);
+    } catch (e) {}
+  }
+
+  function fmtPomoClock(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function nowHmLocal() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function updatePomoClockDom() {
+    var el = $('pomoClockDisplay');
+    if (el) el.textContent = fmtPomoClock(pomo.remainingSec);
+    if (pomo.running) {
+      document.title = fmtPomoClock(pomo.remainingSec) + ' — ' + pomo.mode + ' | ' + (state.appName || 'KotakHub');
+    } else {
+      document.title = (state.appName || 'KotakHub') + ' — Personal Pixel Database';
+    }
+  }
+
+  function stopPomoTick() {
+    if (pomo.tickTimer) { clearInterval(pomo.tickTimer); pomo.tickTimer = null; }
+  }
+
+  function finishPomoSession(manualFinish) {
+    stopPomoTick();
+    pomo.running = false;
+    var elapsedMin = manualFinish ? Math.max(1, Math.round((pomo.durationMin * 60 - pomo.remainingSec) / 60)) : pomo.durationMin;
+    if (manualFinish && elapsedMin < 1) elapsedMin = 1;
+    var modeNow = pomo.mode;
+    var lbl = ($('pomoLabelInp') && $('pomoLabelInp').value.trim()) || pomo.labelFokus || (modeNow === 'Fokus' ? 'Sesi Fokus' : modeNow);
+    var mk = ($('pomoMatkulInp') && $('pomoMatkulInp').value.trim()) || pomo.mataKuliah || '';
+    pomo.labelFokus = lbl;
+    pomo.mataKuliah = mk;
+    pomo.remainingSec = pomo.durationMin * 60;
+    updatePomoClockDom();
+    if (!manualFinish) playPomoBeep();
+
+    if (canWrite() && hasBackend()) {
+      gasCall('savePomodoroLog', [state.token, {
+        tanggal: todayIso(),
+        mulaiJam: pomo.startedAtHm || nowHmLocal(),
+        selesaiJam: nowHmLocal(),
+        mode: modeNow,
+        durasiMenit: elapsedMin,
+        labelFokus: lbl,
+        mataKuliah: mk,
+        status: manualFinish ? 'Selesai Awal' : 'Selesai'
+      }], function(res) {
+        invalidateModules(['pomodoro']);
+        showToast(res.message || ('Sesi ' + modeNow + ' selesai!'), 'ok');
+        loadPomodoro(true);
+      }, function(err) {
+        showToast(err.message, 'error');
+        if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+      }, false);
+    } else {
+      showToast('Timer ' + modeNow + ' selesai!', 'ok');
+      if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+    }
+  }
+
+  function startPomoTimer() {
+    if (pomo.running) return;
+    if ($('pomoLabelInp')) pomo.labelFokus = $('pomoLabelInp').value.trim();
+    if ($('pomoMatkulInp')) pomo.mataKuliah = $('pomoMatkulInp').value.trim();
+    if (!pomo.startedAtHm) pomo.startedAtHm = nowHmLocal();
+    pomo.running = true;
+    pomo.endTimeMs = Date.now() + pomo.remainingSec * 1000;
+    stopPomoTick();
+    pomo.tickTimer = setInterval(function() {
+      var rem = Math.ceil((pomo.endTimeMs - Date.now()) / 1000);
+      if (rem <= 0) {
+        pomo.remainingSec = 0;
+        finishPomoSession(false);
+        return;
+      }
+      pomo.remainingSec = rem;
+      updatePomoClockDom();
+    }, 500);
+    if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+    else updatePomoClockDom();
+  }
+
+  function pausePomoTimer() {
+    if (!pomo.running) return;
+    pomo.remainingSec = Math.max(0, Math.ceil((pomo.endTimeMs - Date.now()) / 1000));
+    pomo.running = false;
+    stopPomoTick();
+    updatePomoClockDom();
+    if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+  }
+
+  function loadPomodoro(force) {
+    var box = $('pomodoroContent');
+    if (!box) return;
+    if (!force && state.cache.pomodoro) { renderPomodoro(state.cache.pomodoro); return; }
+    if (!hasBackend()) { renderPomodoro({ summary: {}, last7Days: [], breakdown: [], recentLogs: [] }); return; }
+    if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat fokus Pomodoro...');
+    gasCall('getPomodoroOverview', [state.token], function(res) {
+      state.cache.pomodoro = res;
+      renderPomodoro(res);
+    }, function(err) {
+      if (!state.cache.pomodoro) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT POMODORO', err.message);
+    }, state.isManualRefresh);
+  }
+
+  function renderPomodoro(res) {
+    var box = $('pomodoroContent');
+    var sum = res.summary || {};
+    var cardModeCls = pomo.mode === 'Istirahat Pendek' ? ' mode-short' : (pomo.mode === 'Istirahat Panjang' ? ' mode-long' : '');
+    var last7 = res.last7Days || [];
+    var maxMin = 25;
+    for (var mi = 0; mi < last7.length; mi++) if (last7[mi].minutes > maxMin) maxMin = last7[mi].minutes;
+
+    var barHtml = '<div class="bar-chart-row">';
+    for (var d = 0; d < last7.length; d++) {
+      var ld = last7[d];
+      var pct = ld.minutes > 0 ? Math.max(10, Math.round((ld.minutes / maxMin) * 100)) : 0;
+      barHtml += '<div class="bar-col"><div class="bar-val">' + (ld.minutes ? (ld.minutes + 'm') : '0') + '</div><div class="bar-track"><div class="bar-fill fill-peach" style="height:' + pct + '%;background:#FF8787;"></div></div><div class="bar-lbl">' + esc(ld.label) + '</div></div>';
+    }
+    barHtml += '</div>';
+
+    var bdList = res.breakdown || [];
+    var bdHtml = bdList.length === 0 ? '<p class="form-hint">Belum ada sesi fokus tercatat.</p>' : '<div style="display:flex;flex-direction:column;gap:8px;">';
+    for (var bi = 0; bi < bdList.length; bi++) {
+      var bt = bdList[bi];
+      bdHtml += '<div class="lazy-row"><span>' + esc(bt.nama) + '</span><div class="pixel-progress"><div class="pixel-progress-fill fill-yellow" style="width:' + bt.pct + '%;"></div></div><span class="mono" style="text-align:right;">' + esc(bt.minutes) + 'm (' + esc(bt.pct) + '%)</span></div>';
+    }
+    if (bdList.length > 0) bdHtml += '</div>';
+
+    var logs = res.recentLogs || [];
+    state.records.pomodoroLogs = {};
+    var logHtml = '';
+    if (logs.length > 0) {
+      logHtml = '<div class="card mt-16"><h3 class="card-title mb-12">RIWAYAT SESI POMODORO</h3><div class="table-wrap"><table class="px-table"><thead><tr><th>TANGGAL / JAM</th><th>MODE</th><th>DURASI</th><th>TOPIK / MATKUL</th><th>AKSI</th></tr></thead><tbody>';
+      for (var li = 0; li < logs.length; li++) {
+        var lg = logs[li];
+        state.records.pomodoroLogs[lg.id] = lg;
+        logHtml += '<tr><td class="mono" style="white-space:nowrap;">' + esc(lg.tanggal) + '<div class="muted" style="font-size:10px;">' + esc(lg.mulaiJam || '-') + ' - ' + esc(lg.selesaiJam || '-') + '</div></td><td><span class="badge ' + (lg.mode === 'Fokus' ? 'badge-peach' : 'badge-mint') + '">' + esc(lg.mode) + '</span></td><td class="mono">' + esc(lg.durasiMenit) + ' mnt</td><td><strong>' + esc(lg.labelFokus) + '</strong>' + (lg.mataKuliah ? ('<div class="muted" style="font-size:10.5px;">' + esc(lg.mataKuliah) + '</div>') : '') + '</td><td data-write="1"><button type="button" class="btn btn-danger btn-sm" data-action="del-pomo" data-id="' + esc(lg.id) + '">Hapus</button></td></tr>';
+      }
+      logHtml += '</tbody></table></div></div>';
+    }
+
+    box.innerHTML =
+      '<div class="pomo-card' + cardModeCls + ' mb-16">' +
+        '<div class="pomo-modes">' +
+          '<button type="button" class="btn btn-sm' + (pomo.mode === 'Fokus' ? ' btn-primary' : '') + '" data-action="pomo-mode" data-mode="Fokus" data-min="25">Fokus 25m</button>' +
+          '<button type="button" class="btn btn-sm' + (pomo.mode === 'Istirahat Pendek' ? ' btn-mint' : '') + '" data-action="pomo-mode" data-mode="Istirahat Pendek" data-min="5">Istirahat 5m</button>' +
+          '<button type="button" class="btn btn-sm' + (pomo.mode === 'Istirahat Panjang' ? ' btn-blue' : '') + '" data-action="pomo-mode" data-mode="Istirahat Panjang" data-min="15">Istirahat 15m</button>' +
+          '<div style="display:inline-flex;align-items:center;gap:4px;"><input id="pomoCustomMin" class="input mono" type="number" min="1" max="180" value="' + esc(pomo.durationMin) + '" style="width:68px;padding:5px 7px;font-size:12px;"><button type="button" class="btn btn-sm" data-action="pomo-set-custom">Set Menit</button></div>' +
+        '</div>' +
+        '<div id="pomoClockDisplay" class="pomo-clock">' + esc(fmtPomoClock(pomo.remainingSec)) + '</div>' +
+        '<div class="form-grid" style="max-width:560px;margin:0 auto;text-align:left;">' +
+          '<div class="field"><label for="pomoLabelInp">Topik / Tugas Fokus</label><input id="pomoLabelInp" class="input" value="' + esc(pomo.labelFokus) + '" placeholder="Misal: Bab 3 Basis Data"></div>' +
+          '<div class="field"><label for="pomoMatkulInp">Mata Kuliah (Opsional)</label><input id="pomoMatkulInp" class="input" value="' + esc(pomo.mataKuliah) + '" placeholder="Basis Data"></div>' +
+        '</div>' +
+        '<div class="pomo-controls">' +
+          (pomo.running
+            ? '<button type="button" class="btn btn-primary" data-action="pomo-pause">Jeda</button>'
+            : '<button type="button" class="btn btn-mint" data-action="pomo-start">Mulai Fokus</button>') +
+          '<button type="button" class="btn" data-action="pomo-reset">Reset</button>' +
+          '<button type="button" class="btn btn-blue" data-write="1" data-action="pomo-finish">Selesai &amp; Simpan</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stats-grid mb-16">' +
+        '<div class="stat-card tone-peach"><span class="stat-label">Sesi Hari Ini</span><div class="stat-value">' + esc(sum.todaySessions || 0) + '</div><span class="stat-sub">Sesi fokus selesai</span></div>' +
+        '<div class="stat-card tone-yellow"><span class="stat-label">Menit Hari Ini</span><div class="stat-value">' + esc(sum.todayMinutes || 0) + ' mnt</div><span class="stat-sub">' + Math.round(((sum.todayMinutes || 0) / 60) * 10) / 10 + ' jam fokus</span></div>' +
+        '<div class="stat-card tone-blue"><span class="stat-label">Minggu Ini</span><div class="stat-value">' + esc(sum.weekHours || 0) + ' Jam</div><span class="stat-sub">' + esc(sum.weekMinutes || 0) + ' menit total</span></div>' +
+        '<div class="stat-card tone-mint"><span class="stat-label">Streak Fokus</span><div class="stat-value">' + esc(sum.streak || 0) + ' Hari</div><span class="stat-sub">Konsisten belajar harian</span></div>' +
+      '</div>' +
+      '<div class="cards-grid-2">' +
+        '<div class="card"><h3 class="card-title mb-12">GRAFIK FOKUS 7 HARI TERAKHIR</h3>' + barHtml + '</div>' +
+        '<div class="card"><h3 class="card-title mb-12">BREAKDOWN PER TOPIK / MATKUL</h3>' + bdHtml + '</div>' +
+      '</div>' +
+      logHtml;
   }
 
   function loadBookmark(force) {
@@ -8619,7 +9641,7 @@
     var body =
       '<form id="pinCustomForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="cpLabel">Nama / Label Akses *</label><input id="cpLabel" class="input" required value="' + esc(isEdit ? editItem.label : '') + '" placeholder="Contoh: Teman Kelas (Khusus PPT)"></div>' +
-        '<div class="field"><label for="cpPin">' + (isEdit ? 'PIN Baru (kosongkan jika tetap)' : 'PIN Custom (4-6 digit) *') + '</label><input id="cpPin" class="input mono" type="password" inputmode="numeric" maxlength="6"' + (isEdit ? '' : ' required') + ' placeholder="Contoh: 112233"></div>' +
+        '<div class="field"><label for="cpPin">' + (isEdit ? 'PIN Baru (kosongkan jika tetap)' : 'PIN Custom (4-6 digit) *') + '</label><input id="cpPin" class="input mono" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-lpignore="true"' + (isEdit ? '' : ' required') + ' placeholder="' + (isEdit ? 'Kosongkan jika tetap' : 'Contoh: 112233') + '"></div>' +
         '<div class="field"><label for="cpStatus">Status</label><select id="cpStatus" class="select">' + optionList(['Aktif', 'Nonaktif'], isEdit ? editItem.status : 'Aktif') + '</select></div>' +
         '<div class="field form-full"><label for="cpLevel">Hak Akses PIN *</label><select id="cpLevel" class="select">' +
           '<option value="view"' + ((isEdit && editItem.accessLevel === 'view') ? ' selected' : '') + '>Lihat Saja (Viewer) — hanya lihat &amp; klik buka link, tidak bisa edit</option>' +
@@ -8632,6 +9654,10 @@
       '<button type="submit" form="pinCustomForm" class="btn btn-mint btn-sm" id="cpSaveBtn">' + (isEdit ? 'Simpan Perubahan' : 'Buat PIN Custom') + '</button>';
 
     openModal(isEdit ? 'EDIT PIN CUSTOM' : 'BUAT PIN CUSTOM BARU', body, foot, false, function() {
+      if (isEdit && $('cpPin')) {
+        $('cpPin').value = '';
+        setTimeout(function() { if ($('cpPin')) $('cpPin').value = ''; }, 60);
+      }
       $('cpPin').addEventListener('input', function() {
         this.value = this.value.replace(/\D/g, '').slice(0, 6);
       });
@@ -8897,6 +9923,158 @@
         state.subtabs.rutinitas = 'puasa';
         navigateTo('rutinitas');
         switchSubtab('rutinitas', 'puasa');
+      }
+      else if (action === 'dash-go-tagihan') {
+        state.subtabs.tabungan = 'tagihan';
+        navigateTo('tabungan');
+        switchSubtab('tabungan', 'tagihan');
+      }
+      else if (action === 'open-tagihan-modal') openTagihanModal();
+      else if (action === 'edit-tagihan') openTagihanModal(state.records.tagihan[id]);
+      else if (action === 'pay-tagihan') openPayTagihanModal(state.records.tagihan[id]);
+      else if (action === 'unpay-tagihan') {
+        if (!canWrite()) return;
+        gasCall('unpayTagihanBulan', [state.token, id, state.tagihanBulan || currentYmStr()], function(res) {
+          invalidateModules(['finance', 'tagihan', 'dashboard']);
+          showToast(res.message || 'Status dikembalikan.', 'info');
+          loadTagihan(true);
+        }, function(err) { showToast(err.message, 'error'); });
+      }
+      else if (action === 'del-tagihan') {
+        var tgD = state.records.tagihan[id];
+        if (!tgD) return;
+        openConfirmModal('HAPUS TAGIHAN', 'Hapus tagihan "' + tgD.namaTagihan + '"?', '', 'Hapus', function(btn) {
+          gasCall('deleteTagihan', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            invalidateModules(['finance', 'tagihan', 'dashboard']);
+            showToast(res.message || 'Tagihan dihapus.', 'ok');
+            loadTagihan(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
+      else if (action === 'tagihan-prev-month') {
+        state.tagihanBulan = shiftYm(state.tagihanBulan || currentYmStr(), -1);
+        loadTagihan(false);
+      }
+      else if (action === 'tagihan-next-month') {
+        state.tagihanBulan = shiftYm(state.tagihanBulan || currentYmStr(), 1);
+        loadTagihan(false);
+      }
+      else if (action === 'open-folder-catatan-modal') openFolderCatatanModal();
+      else if (action === 'edit-folder-catatan') openFolderCatatanModal(state.records.catatanFolders[id]);
+      else if (action === 'cat-filter-folder') {
+        var ff = actEl.getAttribute('data-folder') || '__ALL__';
+        state.selectedCatatanFolderId = ff;
+        state.filters.catatan.folderId = ff;
+        state.filters.catatan.page = 1;
+        loadCatatan(false);
+      }
+      else if (action === 'copy-catatan') {
+        var cpNote = state.records.catatan[id];
+        if (cpNote) copyTextToClipboard(cpNote.isi || cpNote.judul);
+      }
+      else if (action === 'open-folder-belanja-modal') openFolderBelanjaModal();
+      else if (action === 'edit-folder-belanja') openFolderBelanjaModal(state.records.belanjaFolders[id]);
+      else if (action === 'open-belanja-folder') {
+        state.selectedBelanjaFolderId = id || '';
+        state.selectedBelanjaFolderObj = state.records.belanjaFolders[id] || null;
+        state.filters.belanjaItems.search = '';
+        if ($('belanjaSearch')) $('belanjaSearch').value = '';
+        loadBelanja(false);
+      }
+      else if (action === 'close-belanja-folder') {
+        state.selectedBelanjaFolderId = '';
+        state.selectedBelanjaFolderObj = null;
+        state.filters.belanjaFolders.search = '';
+        if ($('belanjaSearch')) $('belanjaSearch').value = '';
+        loadBelanja(false);
+      }
+      else if (action === 'del-folder-belanja') {
+        var fbd = state.records.belanjaFolders[id];
+        if (!fbd) return;
+        openConfirmModal('HAPUS FOLDER PROYEK', 'Hapus "' + fbd.namaFolder + '" beserta seluruh barang di dalamnya?', '', 'Hapus', function(btn) {
+          gasCall('deleteFolderBelanja', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            if (state.selectedBelanjaFolderId === id) { state.selectedBelanjaFolderId = ''; state.selectedBelanjaFolderObj = null; }
+            invalidateModules(['belanja']);
+            showToast(res.message || 'Folder dihapus.', 'ok');
+            loadBelanja(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
+      else if (action === 'open-item-belanja-modal') openItemBelanjaModal(null, actEl.getAttribute('data-folder-id') || state.selectedBelanjaFolderId);
+      else if (action === 'edit-item-belanja') openItemBelanjaModal(state.records.belanjaItems[id]);
+      else if (action === 'toggle-item-belanja') {
+        var nxtSt = actEl.getAttribute('data-next') || 'Sudah Dibeli';
+        actEl.disabled = true;
+        gasCall('toggleStatusItemBelanja', [state.token, id, nxtSt], function() {
+          invalidateModules(['belanja']);
+          showToast('Status -> ' + nxtSt, 'ok');
+          loadBelanja(true);
+        }, function(err) { actEl.disabled = false; showToast(err.message, 'error'); });
+      }
+      else if (action === 'del-item-belanja') {
+        var ibd = state.records.belanjaItems[id];
+        if (!ibd) return;
+        openConfirmModal('HAPUS BARANG', 'Hapus "' + ibd.namaBarang + '"?', '', 'Hapus', function(btn) {
+          gasCall('deleteItemBelanja', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            invalidateModules(['belanja']);
+            showToast(res.message || 'Barang dihapus.', 'ok');
+            loadBelanja(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
+      else if (action === 'export-belanja-pdf') doExportBelanjaPdf(id);
+      else if (action === 'pomo-mode') {
+        stopPomoTick();
+        pomo.running = false;
+        pomo.mode = actEl.getAttribute('data-mode') || 'Fokus';
+        pomo.durationMin = parseInt(actEl.getAttribute('data-min'), 10) || 25;
+        pomo.remainingSec = pomo.durationMin * 60;
+        pomo.startedAtHm = '';
+        if ($('pomoLabelInp')) pomo.labelFokus = $('pomoLabelInp').value.trim();
+        if ($('pomoMatkulInp')) pomo.mataKuliah = $('pomoMatkulInp').value.trim();
+        if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+        else updatePomoClockDom();
+      }
+      else if (action === 'pomo-set-custom') {
+        var cm = parseInt($('pomoCustomMin') && $('pomoCustomMin').value, 10);
+        if (!cm || cm < 1 || cm > 180) { showToast('Masukkan menit 1–180.', 'error'); return; }
+        stopPomoTick();
+        pomo.running = false;
+        pomo.durationMin = cm;
+        pomo.remainingSec = cm * 60;
+        pomo.startedAtHm = '';
+        updatePomoClockDom();
+        showToast('Durasi disetel ke ' + cm + ' menit.', 'info');
+      }
+      else if (action === 'pomo-start') startPomoTimer();
+      else if (action === 'pomo-pause') pausePomoTimer();
+      else if (action === 'pomo-reset') {
+        stopPomoTick();
+        pomo.running = false;
+        pomo.remainingSec = pomo.durationMin * 60;
+        pomo.startedAtHm = '';
+        if (state.cache.pomodoro) renderPomodoro(state.cache.pomodoro);
+        else updatePomoClockDom();
+      }
+      else if (action === 'pomo-finish') finishPomoSession(true);
+      else if (action === 'del-pomo') {
+        var pmd = state.records.pomodoroLogs[id];
+        if (!pmd) return;
+        openConfirmModal('HAPUS SESI POMODORO', 'Hapus catatan sesi "' + pmd.labelFokus + '" (' + pmd.durasiMenit + ' mnt)?', '', 'Hapus', function(btn) {
+          gasCall('deletePomodoroLog', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            invalidateModules(['pomodoro']);
+            showToast(res.message || 'Dihapus.', 'ok');
+            loadPomodoro(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
       }
       else if (action === 'open-puasa-config-modal') openPuasaConfigModal();
       else if (action === 'puasa-wajib-cycle') cyclePuasaWajibDay(actEl);
@@ -9247,6 +10425,16 @@
     bindFilter('bookmarkSearch', 'bookmark', 'search', true, loadBookmark);
     bindFilter('bookmarkKatFilter', 'bookmark', 'kategori', false, loadBookmark);
 
+    var belanjaSearchEl = $('belanjaSearch');
+    if (belanjaSearchEl) {
+      belanjaSearchEl.addEventListener('input', debounce(function() {
+        var bq = belanjaSearchEl.value.trim();
+        if (state.selectedBelanjaFolderId) state.filters.belanjaItems.search = bq;
+        else state.filters.belanjaFolders.search = bq;
+        loadBelanja(false);
+      }, 280));
+    }
+
     var linkSearchEl = $('linkVaultSearch');
     if (linkSearchEl) {
       linkSearchEl.addEventListener('input', debounce(function() {
@@ -9565,7 +10753,7 @@
     if (isGas() || syncWatchBusy) return;
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !forceGhCheck) return;
 
-    // Jika sedang tersambung: cek status langsung ke Apps Script (real-time 0 limit GitHub!)
+    // Jika sedang tersambung: cek status integrasi + hak akses PIN Custom REAL-TIME tanpa refresh
     if (state.apiUrl) {
       syncWatchBusy = true;
       var watchedUrl = state.apiUrl;
@@ -9587,11 +10775,38 @@
             continueBootWithBackend();
             return;
           }
+          // Sinkronisasi REAL-TIME perubahan izin PIN Custom (menu terbuka/terkunci, Viewer<->Editor, Nonaktif/Hapus)
+          if (state.token && res.data.session) {
+            var sInfo = res.data.session;
+            if (sInfo.valid === false) {
+              clearSession();
+              clearAllCache();
+              showLockScreen('login');
+              showToast('Akses PIN Anda telah dinonaktifkan atau dihapus oleh Admin.', 'error');
+              return;
+            }
+            if (sInfo.valid && state.role === 'custom') {
+              var oldMenusStr = (state.allowedMenus || []).slice().sort().join(',');
+              var newMenusStr = (sInfo.allowedMenus || []).slice().sort().join(',');
+              var oldLv = state.accessLevel || 'edit';
+              var newLv = sInfo.accessLevel || 'edit';
+              if (oldMenusStr !== newMenusStr || oldLv !== newLv || state.accessLabel !== sInfo.label) {
+                state.allowedMenus = (sInfo.allowedMenus || []).slice();
+                state.accessLevel = newLv;
+                state.accessLabel = sInfo.label || state.accessLabel;
+                applyAccessControl();
+                showToast('Hak akses PIN Anda diperbarui oleh Admin!', 'info');
+                if (!hasAccess(state.activeNav)) {
+                  navigateTo(firstAllowedMenu(), true);
+                }
+              }
+            }
+          }
           state.connStatus = 'connected';
           state.connLatencyMs = res.ms;
           updateConnectionUi();
         }
-      });
+      }, state.token || '');
       return;
     }
 
