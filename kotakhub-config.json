@@ -3,13 +3,13 @@
   "webAppUrl": "https://script.google.com/macros/s/AKfycbw88hSX5s97tDSD32MICXk5W0iRO1gC53rqzqguvX9TlsUu8pZseKDRNnw4CxHPWt1t/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
-    "enabled": true,
+    "enabled": false,
     "title": "Sedang Maintenance",
     "message": "Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!",
     "etaIso": "",
     "allowAdminBypass": true,
-    "updatedAt": "2026-12-28 22:02:45",
+    "updatedAt": "2026-12-28 22:03:00",
     "updatedBy": "Admin (dev.savingiki.my.id)"
   },
-  "updatedAt": "2026-12-28 22:02:45"
+  "updatedAt": "2026-12-28 22:03:00"
 }
