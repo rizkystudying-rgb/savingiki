@@ -2595,14 +2595,270 @@
   }
   .wallet-preset-btn.active { outline: 3px solid var(--ink); outline-offset: 1px; transform: translate(-1px, -1px); }
 
-  /* v6.0: Playlist Musik */
+  /* v6.1: Spotify-style Pastel Pixel Player + Mini-Player + Visual Wallet Picker */
   .music-player-box {
-    background: var(--cream);
+    background: var(--ink);
+    color: #FFFDF5;
     border: var(--border-lg);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 var(--yellow-strong);
+    padding: 15px;
     margin-bottom: 14px;
+  }
+  .sp-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .sp-cover {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    border: 2.5px solid #FFFDF5;
+    background: linear-gradient(135deg, #FFE066 0%, #9AD3FF 55%, #D0BFFF 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 10px;
+    flex-shrink: 0;
+    box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.16);
+  }
+  .sp-eq-bar {
+    width: 6px;
+    height: 10px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: height 0.15s ease;
+  }
+  .sp-cover.is-playing .sp-eq-bar {
+    animation: spEqBounce 0.72s ease-in-out infinite;
+  }
+  .sp-cover.is-playing .sp-eq-bar:nth-child(2) { animation-delay: 0.16s; animation-duration: 0.58s; }
+  .sp-cover.is-playing .sp-eq-bar:nth-child(3) { animation-delay: 0.32s; animation-duration: 0.8s; }
+  .sp-cover.is-playing .sp-eq-bar:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.64s; }
+  .sp-cover.is-playing .sp-eq-bar:nth-child(5) { animation-delay: 0.25s; animation-duration: 0.75s; }
+  @keyframes spEqBounce {
+    0%, 100% { height: 9px; }
+    50% { height: 40px; }
+  }
+  .sp-meta { min-width: 0; flex: 1; }
+  .sp-title { font-weight: 800; font-size: 15px; color: #FFFFFF; line-height: 1.25; overflow-wrap: break-word; }
+  .sp-artist { font-size: 12px; color: #CBD5E1; margin-top: 2px; }
+  .sp-seek-wrap { margin-top: 13px; }
+  .sp-seek {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #334155;
+    border: 1.5px solid #FFFDF5;
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+  }
+  .sp-seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+  }
+  .sp-seek::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+  }
+  .sp-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #CBD5E1;
+    margin-top: 5px;
+  }
+  .sp-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 11px;
+    flex-wrap: wrap;
+  }
+  .sp-ctrl-btn {
+    border: 2px solid #FFFDF5;
+    border-radius: 8px;
+    background: #1E293B;
+    color: #FFFDF5;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .sp-ctrl-btn:active { transform: scale(0.92); }
+  .sp-ctrl-btn.is-active { background: var(--mint); color: var(--ink); border-color: var(--ink); }
+  .sp-play-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    border: 3px solid var(--ink);
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #FFFDF5;
+    transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), background 0.14s ease;
+  }
+  .sp-play-btn:active { transform: scale(0.9); }
+  .sp-play-btn.is-playing { background: var(--mint); }
+  .sp-speed-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 11px;
+    flex-wrap: wrap;
+  }
+  .sp-speed-pill {
+    border: 1.5px solid #64748B;
+    border-radius: 6px;
+    background: #1E293B;
+    color: #E2E8F0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .sp-speed-pill.active {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .sp-yt-hidden {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 2px;
+    height: 2px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .mini-player-bar {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 44;
+    width: min(360px, calc(100vw - 20px));
+    background: var(--ink);
+    color: #FFFDF5;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--yellow-strong);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  @media (max-width: 959px) {
+    .mini-player-bar {
+      left: 10px;
+      right: 10px;
+      width: auto;
+      bottom: calc(var(--bottom-h) + 22px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  .mini-pl-title {
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .mini-pl-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-pl-sub {
+    font-size: 10px;
+    color: #94A3B8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Visual Wallet Card Picker (+ Transaksi & Scan Struk) */
+  .wallet-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+  @media (max-width: 480px) {
+    .wallet-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .wallet-pick-card {
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 7px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.1s ease, background 0.12s ease;
+    min-width: 0;
+  }
+  .wallet-pick-card .wallet-logo-box {
+    width: 32px;
+    height: 32px;
+    font-size: 9px;
+    border-radius: 7px;
+  }
+  .wallet-pick-card.active {
+    background: var(--yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .wallet-pick-meta { min-width: 0; flex: 1; }
+  .wallet-pick-name {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wallet-pick-bal {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink-soft);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .music-embed-wrap {
     margin-top: 10px;
@@ -3416,6 +3672,10 @@
       <div id="modalFoot" class="modal-foot"></div>
     </div>
   </div>
+
+  <!-- Hidden YouTube Audio Dock & Persistent Spotify-like Mini-Player -->
+  <div id="ytPlayerDock" class="sp-yt-hidden"><div id="ytPlayerFrame"></div></div>
+  <div id="miniPlayerBar" class="mini-player-bar hidden"></div>
 
   <script>
 (function() {
@@ -5214,6 +5474,7 @@
       if (state.subtabs.catatan === 'belanja') loadBelanja(false);
       else loadCatatan(false);
     } else if (nav === 'pengaturan') loadSettings(false);
+    if (typeof spRenderMiniBar === 'function') spRenderMiniBar();
   }
 
   function switchSubtab(group, tab) {
@@ -6943,6 +7204,48 @@
     rd.readAsDataURL(file);
   }
 
+  function buildWalletPickerHtml(hiddenId, selectedId) {
+    var list = state.latestWallets || [];
+    var activeList = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].status !== 'Arsip') activeList.push(list[i]);
+    }
+    if (activeList.length === 0) activeList = list;
+    var chosen = selectedId || (activeList[0] ? activeList[0].id : '');
+    if (activeList.length === 0) {
+      return '<input type="hidden" id="' + esc(hiddenId) + '" value=""><p class="form-hint">(Buat dompet dulu di tab Dompet)</p>';
+    }
+    var cards = '';
+    for (var j = 0; j < activeList.length; j++) {
+      var w = activeList[j];
+      cards +=
+        '<button type="button" class="wallet-pick-card' + (w.id === chosen ? ' active' : '') + '" data-wp-id="' + esc(w.id) + '">' +
+          renderWalletLogoHtml(w.logoUrl, w.namaDompet) +
+          '<div class="wallet-pick-meta">' +
+            '<div class="wallet-pick-name">' + esc(w.namaDompet) + '</div>' +
+            '<div class="wallet-pick-bal">' + esc(formatMoney(w.saldoSaatIni)) + '</div>' +
+          '</div>' +
+        '</button>';
+    }
+    return '<input type="hidden" id="' + esc(hiddenId) + '" value="' + esc(chosen) + '"><div class="wallet-picker-grid">' + cards + '</div>';
+  }
+
+  function bindWalletPicker(wrapId, hiddenId) {
+    var wrap = $(wrapId);
+    if (!wrap) return;
+    wrap.addEventListener('click', function(ev) {
+      var btn = ev.target.closest('.wallet-pick-card');
+      if (!btn) return;
+      var wid = btn.getAttribute('data-wp-id') || '';
+      var hid = $(hiddenId);
+      if (hid) hid.value = wid;
+      var all = wrap.querySelectorAll('.wallet-pick-card');
+      for (var i = 0; i < all.length; i++) {
+        all[i].classList.toggle('active', all[i].getAttribute('data-wp-id') === wid);
+      }
+    });
+  }
+
   function openDompetModal(editItem) {
     var isEdit = !!editItem;
     var curLogo = isEdit ? (editItem.logoUrl || '') : '';
@@ -7143,8 +7446,8 @@
           '<p class="form-hint" id="xExpModeHint"></p>' +
         '</div>' +
 
-        '<div class="field" id="xDompetWrap"><label id="xDompetLbl" for="xDompet">Dompet</label><select id="xDompet" class="select">' + (wOpts || '<option value="">(Buat dompet dulu)</option>') + '</select></div>' +
-        '<div class="field hidden" id="xDompetTujWrap"><label for="xDompetTuj">Dompet Tujuan</label><select id="xDompetTuj" class="select">' + wOpts + '</select></div>' +
+        '<div class="field form-full" id="xDompetWrap"><label id="xDompetLbl">Dompet</label>' + buildWalletPickerHtml('xDompet', (state.latestWallets[0] ? state.latestWallets[0].id : '')) + '</div>' +
+        '<div class="field form-full hidden" id="xDompetTujWrap"><label>Dompet Tujuan</label>' + buildWalletPickerHtml('xDompetTuj', (state.latestWallets[1] ? state.latestWallets[1].id : (state.latestWallets[0] ? state.latestWallets[0].id : ''))) + '</div>' +
         '<div class="field form-full hidden" id="xTargetWrap"><label id="xTargetLbl" for="xTarget">Target Tabungan</label><select id="xTarget" class="select">' + (tOpts || '<option value="">(Buat target dulu)</option>') + '</select></div>' +
         '<div class="field form-full hidden" id="xBudgetPickWrap"><label id="xBudgetPickLbl" for="xBudgetId">Pos Budget</label><select id="xBudgetId" class="select">' + buildBudgetOptionsHtml(initBudgetId) + '</select></div>' +
         '<div class="field form-full hidden" id="xTagihanPickWrap"><label for="xTagihanId">Tagihan Bulanan</label><select id="xTagihanId" class="select">' + tagOpts + '</select></div>' +
@@ -7171,6 +7474,8 @@
       var curExpMode = initExpMode;
       var attachedFotoB64 = (pf && pf.receiptImageBase64) ? pf.receiptImageBase64 : '';
       var attachedFotoMime = (pf && pf.receiptMimeType) ? pf.receiptMimeType : '';
+      bindWalletPicker('xDompetWrap', 'xDompet');
+      bindWalletPicker('xDompetTujWrap', 'xDompetTuj');
 
       function syncFields() {
         var j = $('xJenis').value;
@@ -7651,7 +7956,7 @@
                   '<button type="button" class="exp-mode-pill active" data-emode="bebas">Di Luar Keduanya</button>' +
                 '</div>' +
               '</div>' +
-              '<div class="field" id="rcDompetWrap"><label for="rcDompet">Sumber Dana (Dompet)</label><select id="rcDompet" class="select">' + walletOptionsHtml() + '</select></div>' +
+              '<div class="field form-full" id="rcDompetWrap"><label>Sumber Dana (Dompet)</label>' + buildWalletPickerHtml('rcDompet', (state.latestWallets[0] ? state.latestWallets[0].id : '')) + '</div>' +
               '<div class="field" id="rcKatWrap"><label for="rcKategori">Kategori</label><select id="rcKategori" class="select">' + optionList(RECEIPT_CATEGORIES, r.kategori || 'Lainnya') + '</select></div>' +
               '<div class="field form-full hidden" id="rcBudgetWrap"><label for="rcBudgetId">Pilih Pos Budget (Jatah yang Dikurangi)</label><select id="rcBudgetId" class="select">' + buildBudgetOptionsHtml('') + '</select></div>' +
               '<div class="field form-full hidden" id="rcTagihanWrap"><label for="rcTagihanId">Pilih Tagihan Bulanan</label><select id="rcTagihanId" class="select"><option value="">-- Pilih Tagihan Bulanan --</option>' + (function() { var to = ''; var tl = state.latestTagihan || []; for (var k = 0; k < tl.length; k++) { if (tl[k].status !== 'Aktif') continue; to += '<option value="' + esc(tl[k].id) + '" data-nama="' + esc(tl[k].namaTagihan) + '">' + esc(tl[k].namaTagihan) + ' [' + esc(formatMoney(tl[k].nominalBudget)) + ']</option>'; } return to; })() + '</select></div>' +
@@ -7674,6 +7979,7 @@
         $('rResultArea').classList.remove('hidden');
         $('btnUseReceipt').classList.remove('hidden');
         $('btnSaveReceiptDirect').classList.remove('hidden');
+        bindWalletPicker('rcDompetWrap', 'rcDompet');
 
         if ($('rcExpModeRow')) {
           $('rcExpModeRow').addEventListener('click', function(ev) {
@@ -12113,23 +12419,463 @@
     box.innerHTML = html;
   }
 
+  /* =====================================================================
+     SPOTIFY-STYLE CUSTOM PIXEL PLAYER (OFFLINE AUDIO + HIDDEN YOUTUBE API)
+     ===================================================================== */
+  var spState = {
+    source: '', // 'local' | 'yt' | 'embed'
+    queue: [],
+    index: -1,
+    playing: false,
+    shuffle: false,
+    repeat: 'all', // 'off' | 'all' | 'one'
+    speed: 1,
+    curTime: 0,
+    duration: 0,
+    audioEl: null,
+    audioUrl: '',
+    ytPlayer: null,
+    ytApiLoading: false,
+    ytApiReady: false,
+    ytPendingId: '',
+    tickTimer: null,
+    seeking: false
+  };
+
+  function spFmtTime(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function extractYtVideoId(url) {
+    var m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+    return (m && m[1]) ? m[1] : '';
+  }
+
+  function spCurrentTrack() {
+    if (spState.index < 0 || spState.index >= spState.queue.length) return null;
+    return spState.queue[spState.index];
+  }
+
+  function spStopAllMedia() {
+    if (spState.tickTimer) { clearInterval(spState.tickTimer); spState.tickTimer = null; }
+    if (spState.audioEl) {
+      try { spState.audioEl.pause(); spState.audioEl.src = ''; } catch (e) {}
+    }
+    if (spState.ytPlayer && typeof spState.ytPlayer.stopVideo === 'function') {
+      try { spState.ytPlayer.stopVideo(); } catch (e2) {}
+    }
+    spState.playing = false;
+  }
+
+  function spEnsureAudioEl() {
+    if (spState.audioEl) return spState.audioEl;
+    var a = new Audio();
+    a.preload = 'metadata';
+    a.addEventListener('timeupdate', function() {
+      if (spState.source !== 'local' || spState.seeking) return;
+      spState.curTime = a.currentTime || 0;
+      spState.duration = isFinite(a.duration) ? a.duration : 0;
+      spSyncProgressUi();
+    });
+    a.addEventListener('loadedmetadata', function() {
+      if (spState.source !== 'local') return;
+      spState.duration = isFinite(a.duration) ? a.duration : 0;
+      spSyncProgressUi();
+    });
+    a.addEventListener('play', function() {
+      if (spState.source !== 'local') return;
+      spState.playing = true;
+      spSyncPlayingUi();
+    });
+    a.addEventListener('pause', function() {
+      if (spState.source !== 'local') return;
+      spState.playing = false;
+      spSyncPlayingUi();
+    });
+    a.addEventListener('ended', function() {
+      if (spState.source !== 'local') return;
+      spHandleTrackEnd();
+    });
+    spState.audioEl = a;
+    return a;
+  }
+
+  function spLoadYtApi(cb) {
+    if (window.YT && typeof window.YT.Player === 'function') {
+      spState.ytApiReady = true;
+      cb();
+      return;
+    }
+    if (!spState.ytApiLoading) {
+      spState.ytApiLoading = true;
+      var prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function() {
+        spState.ytApiReady = true;
+        if (typeof prevReady === 'function') prevReady();
+        if (spState.ytPendingId) {
+          var pid = spState.ytPendingId;
+          spState.ytPendingId = '';
+          spStartYtVideo(pid);
+        }
+      };
+      var sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+  }
+
+  function spStartYtTimer() {
+    if (spState.tickTimer) clearInterval(spState.tickTimer);
+    spState.tickTimer = setInterval(function() {
+      if (spState.source !== 'yt' || !spState.ytPlayer || spState.seeking) return;
+      try {
+        if (typeof spState.ytPlayer.getCurrentTime === 'function') {
+          spState.curTime = Number(spState.ytPlayer.getCurrentTime()) || 0;
+          spState.duration = Number(spState.ytPlayer.getDuration()) || 0;
+          spSyncProgressUi();
+        }
+      } catch (e) {}
+    }, 450);
+  }
+
+  function spStartYtVideo(videoId) {
+    if (!window.YT || typeof window.YT.Player !== 'function') {
+      spState.ytPendingId = videoId;
+      spLoadYtApi(function() { spStartYtVideo(videoId); });
+      return;
+    }
+    if (spState.ytPlayer && typeof spState.ytPlayer.loadVideoById === 'function') {
+      try {
+        spState.ytPlayer.loadVideoById(videoId);
+        spState.ytPlayer.setPlaybackRate(spState.speed);
+        spStartYtTimer();
+      } catch (e) {}
+      return;
+    }
+    spState.ytPlayer = new window.YT.Player('ytPlayerFrame', {
+      height: '1',
+      width: '1',
+      videoId: videoId,
+      playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, origin: location.origin },
+      events: {
+        onReady: function(ev) {
+          try { ev.target.setPlaybackRate(spState.speed); ev.target.playVideo(); } catch (e) {}
+          spStartYtTimer();
+        },
+        onStateChange: function(ev) {
+          if (spState.source !== 'yt') return;
+          if (ev.data === 1) { spState.playing = true; spSyncPlayingUi(); }
+          else if (ev.data === 2) { spState.playing = false; spSyncPlayingUi(); }
+          else if (ev.data === 0) { spHandleTrackEnd(); }
+        },
+        onError: function() {
+          showToast('Video YouTube ini tidak bisa diputar tersembunyi (mungkin dibatasi pemilik). Coba lagu berikutnya.', 'error');
+        }
+      }
+    });
+  }
+
+  function spPlayIndex(idx) {
+    if (spState.queue.length === 0) return;
+    if (idx < 0) idx = spState.queue.length - 1;
+    if (idx >= spState.queue.length) idx = 0;
+    spState.index = idx;
+    spState.curTime = 0;
+    spState.duration = 0;
+    var tr = spCurrentTrack();
+    if (!tr) return;
+    spStopAllMedia();
+
+    state.nowPlayingType = tr.isLocal ? 'local' : 'online';
+    state.nowPlayingKey = tr.id;
+
+    if (tr.isLocal) {
+      spState.source = 'local';
+      var a = spEnsureAudioEl();
+      if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} }
+      spState.audioUrl = URL.createObjectURL(tr.blob);
+      a.src = spState.audioUrl;
+      a.playbackRate = spState.speed;
+      var pp = a.play();
+      if (pp && typeof pp.catch === 'function') {
+        pp.catch(function() { showToast('Tekan tombol Play untuk memulai audio.', 'info'); });
+      }
+      spState.playing = true;
+      spRenderPlayerCard();
+      spRenderMiniBar();
+      loadLocalAudioTracks();
+      return;
+    }
+
+    var ytId = extractYtVideoId(tr.url);
+    if (ytId) {
+      spState.source = 'yt';
+      spState.playing = true;
+      spRenderPlayerCard();
+      spRenderMiniBar();
+      spStartYtVideo(ytId);
+      loadPlaylistView(false);
+      return;
+    }
+
+    // Fallback resmi khusus Spotify / SoundCloud (tidak izinkan hidden player via DRM)
+    spState.source = 'embed';
+    spState.playing = false;
+    spRenderPlayerCard();
+    spRenderMiniBar();
+    loadPlaylistView(false);
+  }
+
+  function spTogglePlay() {
+    var tr = spCurrentTrack();
+    if (!tr) return;
+    if (spState.source === 'local' && spState.audioEl) {
+      if (spState.audioEl.paused) spState.audioEl.play().catch(function() {});
+      else spState.audioEl.pause();
+    } else if (spState.source === 'yt' && spState.ytPlayer) {
+      try {
+        if (spState.playing) spState.ytPlayer.pauseVideo();
+        else spState.ytPlayer.playVideo();
+      } catch (e) {}
+    }
+  }
+
+  function spHandleTrackEnd() {
+    if (spState.repeat === 'one') {
+      spPlayIndex(spState.index);
+      return;
+    }
+    if (spState.shuffle && spState.queue.length > 1) {
+      var rnd = spState.index;
+      while (rnd === spState.index) rnd = Math.floor(Math.random() * spState.queue.length);
+      spPlayIndex(rnd);
+      return;
+    }
+    if (spState.index + 1 < spState.queue.length) {
+      spPlayIndex(spState.index + 1);
+    } else if (spState.repeat === 'all') {
+      spPlayIndex(0);
+    } else {
+      spState.playing = false;
+      spSyncPlayingUi();
+    }
+  }
+
+  function spNext() {
+    if (spState.queue.length === 0) return;
+    if (spState.shuffle && spState.queue.length > 1) {
+      var rnd = spState.index;
+      while (rnd === spState.index) rnd = Math.floor(Math.random() * spState.queue.length);
+      spPlayIndex(rnd);
+      return;
+    }
+    spPlayIndex(spState.index + 1);
+  }
+
+  function spPrev() {
+    if (spState.queue.length === 0) return;
+    if (spState.curTime > 4) {
+      spSeekTo(0);
+      return;
+    }
+    spPlayIndex(spState.index - 1);
+  }
+
+  function spSeekTo(sec) {
+    var target = Math.max(0, Math.min(spState.duration || sec, sec));
+    spState.curTime = target;
+    if (spState.source === 'local' && spState.audioEl) {
+      try { spState.audioEl.currentTime = target; } catch (e) {}
+    } else if (spState.source === 'yt' && spState.ytPlayer && typeof spState.ytPlayer.seekTo === 'function') {
+      try { spState.ytPlayer.seekTo(target, true); } catch (e2) {}
+    }
+    spSyncProgressUi();
+  }
+
+  function spSetSpeed(spd) {
+    spState.speed = spd;
+    if (spState.source === 'local' && spState.audioEl) {
+      try { spState.audioEl.playbackRate = spd; } catch (e) {}
+    } else if (spState.source === 'yt' && spState.ytPlayer && typeof spState.ytPlayer.setPlaybackRate === 'function') {
+      try { spState.ytPlayer.setPlaybackRate(spd); } catch (e2) {}
+    }
+    var pills = document.querySelectorAll('.sp-speed-pill');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle('active', Number(pills[i].getAttribute('data-spd')) === spd);
+    }
+  }
+
+  function spClosePlayer() {
+    spStopAllMedia();
+    spState.index = -1;
+    spState.source = '';
+    state.nowPlayingKey = '';
+    var wrap = $('musicPlayerWrap');
+    if (wrap) { wrap.classList.add('hidden'); wrap.innerHTML = ''; }
+    var mini = $('miniPlayerBar');
+    if (mini) { mini.classList.add('hidden'); mini.innerHTML = ''; }
+    loadPlaylistView(false);
+  }
+
+  function spSyncProgressUi() {
+    var sk = $('spSeekBar');
+    var tc = $('spTimeCur');
+    var td = $('spTimeDur');
+    if (sk) {
+      sk.max = spState.duration > 0 ? Math.floor(spState.duration) : 100;
+      sk.value = spState.duration > 0 ? Math.floor(spState.curTime) : 0;
+    }
+    if (tc) tc.textContent = spFmtTime(spState.curTime);
+    if (td) td.textContent = spFmtTime(spState.duration);
+    var ms = $('miniPlTime');
+    if (ms) ms.textContent = spFmtTime(spState.curTime) + ' / ' + spFmtTime(spState.duration);
+  }
+
+  function spSyncPlayingUi() {
+    var cov = $('spCoverBox');
+    if (cov) cov.classList.toggle('is-playing', spState.playing);
+    var pb = $('spPlayBtn');
+    if (pb) {
+      pb.classList.toggle('is-playing', spState.playing);
+      pb.textContent = spState.playing ? '❚❚' : '▶';
+    }
+    var mb = $('miniPlPlay');
+    if (mb) mb.textContent = spState.playing ? '❚❚' : '▶';
+  }
+
+  function spRenderMiniBar() {
+    var mini = $('miniPlayerBar');
+    var tr = spCurrentTrack();
+    if (!mini || !tr || spState.source === 'embed') {
+      if (mini) mini.classList.add('hidden');
+      return;
+    }
+    var showMini = (state.activeNav !== 'playlist');
+    mini.classList.toggle('hidden', !showMini);
+    mini.innerHTML =
+      '<div class="sp-cover' + (spState.playing ? ' is-playing' : '') + '" style="width:36px;height:36px;padding:6px 5px;border-radius:7px;gap:2px;">' +
+        '<span class="sp-eq-bar" style="width:3px;"></span><span class="sp-eq-bar" style="width:3px;"></span><span class="sp-eq-bar" style="width:3px;"></span>' +
+      '</div>' +
+      '<div class="mini-pl-title" id="miniPlOpen">' +
+        '<div class="mini-pl-name">' + esc(tr.judul) + '</div>' +
+        '<div class="mini-pl-sub" id="miniPlTime">' + spFmtTime(spState.curTime) + ' / ' + spFmtTime(spState.duration) + '</div>' +
+      '</div>' +
+      '<button type="button" class="sp-ctrl-btn" id="miniPlPlay" style="min-width:34px;height:34px;padding:0;background:var(--yellow);color:var(--ink);border-color:var(--ink);">' + (spState.playing ? '❚❚' : '▶') + '</button>' +
+      '<button type="button" class="sp-ctrl-btn" id="miniPlNext" style="min-width:34px;height:34px;padding:0;">⏭</button>' +
+      '<button type="button" class="sp-ctrl-btn" id="miniPlClose" style="min-width:30px;height:30px;padding:0;background:#334155;">×</button>';
+    if ($('miniPlOpen')) $('miniPlOpen').addEventListener('click', function() { navigateTo('playlist'); });
+    if ($('miniPlPlay')) $('miniPlPlay').addEventListener('click', spTogglePlay);
+    if ($('miniPlNext')) $('miniPlNext').addEventListener('click', spNext);
+    if ($('miniPlClose')) $('miniPlClose').addEventListener('click', spClosePlayer);
+  }
+
+  function spRenderPlayerCard() {
+    var wrap = $('musicPlayerWrap');
+    var tr = spCurrentTrack();
+    if (!wrap || !tr) return;
+
+    if (spState.source === 'embed') {
+      var emb = getMusicEmbedUrl(tr.url);
+      var body = emb
+        ? '<div class="music-embed-wrap"><iframe src="' + esc(emb.src) + '" height="' + emb.h + '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>'
+        : '<p class="form-hint mt-8" style="color:#CBD5E1;">Link tidak mendukung embed. <a href="' + esc(safeUrl(tr.url) || '#') + '" target="_blank" rel="noopener noreferrer" style="color:#FFE066;"><strong>Buka langsung ↗</strong></a></p>';
+      wrap.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div><span class="badge badge-yellow badge-pixel">' + esc(tr.sumber || 'EMBED') + '</span> <strong style="margin-left:6px;color:#FFF;">' + esc(tr.judul) + '</strong></div>' +
+          '<button type="button" class="sp-ctrl-btn" id="btnCloseMusicPlayer" style="height:32px;">Tutup ×</button>' +
+        '</div>' + body +
+        '<p class="form-hint mt-8" style="color:#94A3B8;margin-bottom:0;">Spotify/SoundCloud memakai pemutar resmi karena pembatasan DRM. Untuk kontrol penuh ala Spotify (Acak, Ulang, Kecepatan, Video tersembunyi), gunakan link <strong>YouTube</strong> atau <strong>Lagu Offline</strong>.</p>';
+      wrap.classList.remove('hidden');
+      if ($('btnCloseMusicPlayer')) $('btnCloseMusicPlayer').addEventListener('click', spClosePlayer);
+      return;
+    }
+
+    var repLabel = spState.repeat === 'one' ? 'Ulang 1' : (spState.repeat === 'all' ? 'Ulang Semua' : 'Ulang Off');
+    var speedBtns = '';
+    var spds = [0.75, 1, 1.25, 1.5, 2];
+    for (var si = 0; si < spds.length; si++) {
+      speedBtns += '<button type="button" class="sp-speed-pill' + (spState.speed === spds[si] ? ' active' : '') + '" data-spd="' + spds[si] + '">' + spds[si] + '×</button>';
+    }
+
+    wrap.innerHTML =
+      '<div class="sp-top">' +
+        '<div id="spCoverBox" class="sp-cover' + (spState.playing ? ' is-playing' : '') + '">' +
+          '<span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span>' +
+        '</div>' +
+        '<div class="sp-meta">' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">' +
+            '<span class="badge badge-pixel ' + (tr.isLocal ? 'badge-mint' : 'badge-peach') + '">' + (tr.isLocal ? 'OFFLINE' : 'YOUTUBE AUDIO') + '</span>' +
+            '<span class="badge" style="background:#1E293B;color:#FFE066;border-color:#475569;">' + (spState.index + 1) + ' / ' + spState.queue.length + '</span>' +
+          '</div>' +
+          '<div class="sp-title">' + esc(tr.judul) + '</div>' +
+          '<div class="sp-artist">' + esc(tr.artis || (tr.isLocal ? 'Lagu tersimpan di perangkat ini' : 'Audio latar belakang (video disembunyikan)')) + '</div>' +
+        '</div>' +
+        '<button type="button" class="sp-ctrl-btn" id="btnCloseMusicPlayer" title="Tutup Player" style="height:34px;min-width:34px;padding:0;">×</button>' +
+      '</div>' +
+      '<div class="sp-seek-wrap">' +
+        '<input type="range" id="spSeekBar" class="sp-seek" min="0" max="' + (spState.duration > 0 ? Math.floor(spState.duration) : 100) + '" value="' + Math.floor(spState.curTime) + '">' +
+        '<div class="sp-time-row"><span id="spTimeCur">' + spFmtTime(spState.curTime) + '</span><span id="spTimeDur">' + spFmtTime(spState.duration) + '</span></div>' +
+      '</div>' +
+      '<div class="sp-controls">' +
+        '<button type="button" class="sp-ctrl-btn' + (spState.shuffle ? ' is-active' : '') + '" id="spShuffleBtn" title="Putar Acak">Acak</button>' +
+        '<button type="button" class="sp-ctrl-btn" id="spPrevBtn" title="Lagu Sebelumnya">⏮</button>' +
+        '<button type="button" class="sp-play-btn' + (spState.playing ? ' is-playing' : '') + '" id="spPlayBtn" title="Putar / Jeda">' + (spState.playing ? '❚❚' : '▶') + '</button>' +
+        '<button type="button" class="sp-ctrl-btn" id="spNextBtn" title="Lagu Berikutnya">⏭</button>' +
+        '<button type="button" class="sp-ctrl-btn' + (spState.repeat !== 'off' ? ' is-active' : '') + '" id="spRepeatBtn" title="Mode Ulang">' + repLabel + '</button>' +
+      '</div>' +
+      '<div class="sp-speed-row"><span style="font-size:10.5px;color:#94A3B8;font-weight:700;">Speed:</span>' + speedBtns + '</div>';
+
+    wrap.classList.remove('hidden');
+    if ($('btnCloseMusicPlayer')) $('btnCloseMusicPlayer').addEventListener('click', spClosePlayer);
+    if ($('spPlayBtn')) $('spPlayBtn').addEventListener('click', spTogglePlay);
+    if ($('spPrevBtn')) $('spPrevBtn').addEventListener('click', spPrev);
+    if ($('spNextBtn')) $('spNextBtn').addEventListener('click', spNext);
+    if ($('spShuffleBtn')) $('spShuffleBtn').addEventListener('click', function() {
+      spState.shuffle = !spState.shuffle;
+      this.classList.toggle('is-active', spState.shuffle);
+      showToast(spState.shuffle ? 'Putar acak (Shuffle) aktif!' : 'Putar acak dimatikan.', 'info');
+    });
+    if ($('spRepeatBtn')) $('spRepeatBtn').addEventListener('click', function() {
+      spState.repeat = spState.repeat === 'off' ? 'all' : (spState.repeat === 'all' ? 'one' : 'off');
+      this.classList.toggle('is-active', spState.repeat !== 'off');
+      this.textContent = spState.repeat === 'one' ? 'Ulang 1' : (spState.repeat === 'all' ? 'Ulang Semua' : 'Ulang Off');
+    });
+    var sk = $('spSeekBar');
+    if (sk) {
+      sk.addEventListener('input', function() {
+        spState.seeking = true;
+        if ($('spTimeCur')) $('spTimeCur').textContent = spFmtTime(this.value);
+      });
+      sk.addEventListener('change', function() {
+        spState.seeking = false;
+        spSeekTo(Number(this.value || 0));
+      });
+    }
+    var spEls = wrap.querySelectorAll('.sp-speed-pill');
+    for (var k = 0; k < spEls.length; k++) {
+      spEls[k].addEventListener('click', function() {
+        spSetSpeed(Number(this.getAttribute('data-spd')) || 1);
+      });
+    }
+  }
+
   function playOnlineMusicTrack(it) {
     if (!it) return;
-    state.nowPlayingType = 'online';
-    state.nowPlayingKey = it.id;
-    var wrap = $('musicPlayerWrap');
-    var emb = getMusicEmbedUrl(it.url);
-    var body = emb
-      ? '<div class="music-embed-wrap"><iframe src="' + esc(emb.src) + '" height="' + emb.h + '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>'
-      : '<p class="form-hint mt-8">Link ini tidak mendukung pemutar embed. <a href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer"><strong>Buka langsung ↗</strong></a></p>';
-    wrap.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-        '<div><span class="badge badge-mint badge-pixel">SEDANG DIPUTAR</span> <strong style="margin-left:6px;">' + esc(it.judul) + '</strong>' + (it.artis ? (' — ' + esc(it.artis)) : '') + '</div>' +
-        '<button type="button" class="btn btn-sm" id="btnCloseMusicPlayer">Tutup Player</button>' +
-      '</div>' + body;
-    wrap.classList.remove('hidden');
-    if ($('btnCloseMusicPlayer')) $('btnCloseMusicPlayer').addEventListener('click', function() { wrap.classList.add('hidden'); wrap.innerHTML = ''; state.nowPlayingKey = ''; });
-    loadPlaylistView(false);
+    // Bangun antrean dari seluruh playlist online yang tampil
+    var q = [];
+    var idx = 0;
+    for (var k in state.records.playlist) {
+      if (!state.records.playlist.hasOwnProperty(k)) continue;
+      var row = state.records.playlist[k];
+      if (row.id === it.id) idx = q.length;
+      q.push({ id: row.id, judul: row.judul, artis: row.artis, url: row.url, sumber: row.sumber, isLocal: false });
+    }
+    if (q.length === 0) q.push({ id: it.id, judul: it.judul, artis: it.artis, url: it.url, sumber: it.sumber, isLocal: false });
+    spState.queue = q;
+    spPlayIndex(idx);
   }
 
   function openPlaylistModal() {
@@ -12202,25 +12948,16 @@
   }
 
   function playLocalAudioTrack(trackId) {
-    var tr = null;
+    var q = [];
+    var idx = -1;
     for (var i = 0; i < state.localTracks.length; i++) {
-      if (state.localTracks[i].id === trackId) { tr = state.localTracks[i]; break; }
+      var tr = state.localTracks[i];
+      if (tr.id === trackId) idx = q.length;
+      q.push({ id: tr.id, judul: tr.name, artis: 'Lagu Offline (' + tr.sizeMb + ' MB)', blob: tr.blob, isLocal: true });
     }
-    if (!tr || !tr.blob) return;
-    if (localAudioBlobUrl) { try { URL.revokeObjectURL(localAudioBlobUrl); } catch (e) {} }
-    localAudioBlobUrl = URL.createObjectURL(tr.blob);
-    state.nowPlayingType = 'local';
-    state.nowPlayingKey = tr.id;
-    var wrap = $('musicPlayerWrap');
-    wrap.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-        '<div><span class="badge badge-mint badge-pixel">OFFLINE PLAYER</span> <strong style="margin-left:6px;">' + esc(tr.name) + '</strong></div>' +
-        '<button type="button" class="btn btn-sm" id="btnCloseMusicPlayer">Tutup</button>' +
-      '</div>' +
-      '<audio id="localAudioEl" controls autoplay loop style="width:100%;" src="' + localAudioBlobUrl + '"></audio>';
-    wrap.classList.remove('hidden');
-    if ($('btnCloseMusicPlayer')) $('btnCloseMusicPlayer').addEventListener('click', function() { wrap.classList.add('hidden'); wrap.innerHTML = ''; state.nowPlayingKey = ''; });
-    loadLocalAudioTracks();
+    if (idx === -1 || q.length === 0) return;
+    spState.queue = q;
+    spPlayIndex(idx);
   }
 
   function registerPwaEvents() {
