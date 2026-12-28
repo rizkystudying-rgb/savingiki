@@ -2460,6 +2460,7 @@
               <button type="button" class="btn btn-blue btn-sm" data-action="open-materi-modal" data-mode="upload">+ Upload File</button>
               <button type="button" class="btn btn-sm" data-action="open-materi-modal" data-mode="link">+ Tempel Link</button>
               <button type="button" class="btn btn-lilac btn-sm" data-action="open-kat-materi-modal">Kategori</button>
+              <button type="button" class="btn btn-mint btn-sm" data-action="sync-drive" title="Rapikan ke subfolder & hapus data yang sudah dibuang di Drive">Sinkron Drive</button>
             </div>
           </div>
 
@@ -2906,6 +2907,8 @@
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
                 <button type="button" class="btn btn-mint btn-sm" id="btnRunMigrate">Cek &amp; Sinkron Struktur Database</button>
+                <button type="button" class="btn btn-blue btn-sm" id="btnSyncDriveNow">Rapikan &amp; Sinkron Drive</button>
+                <button type="button" class="btn btn-yellow btn-sm" id="btnEnableDriveTrigger">Auto-Sinkron Drive (5 mnt)</button>
                 <button type="button" class="btn btn-sm" id="btnClearCache">Refresh Cache Layar</button>
               </div>
               <p class="form-hint mt-8">Catatan: Jika lupa PIN Admin, buka editor Google Apps Script lalu jalankan fungsi <code>resetAdminPinKeDefault()</code>.</p>
@@ -3114,7 +3117,8 @@
     latestBudgets: [],
     latestTagihan: [],
     latestSaldoBebas: 0,
-    receiptOcrMode: 'drive'
+    receiptOcrMode: 'drive',
+    lastDataSig: {}
   };
 
   var modalCleanup = null;
@@ -3832,14 +3836,14 @@
     });
   }
 
-  function pingExternalUrl(targetUrl, callback, passToken) {
+  function pingExternalUrl(targetUrl, callback, passToken, activeNav) {
     var check = validateGasWebAppUrl(targetUrl);
     if (!check.ok) {
       callback({ ok: false, error: check.error });
       return;
     }
     var t0 = Date.now();
-    var pArgs = passToken ? [passToken] : [];
+    var pArgs = passToken ? (activeNav ? [passToken, activeNav] : [passToken]) : [];
     fetch(check.url, {
       method: 'POST',
       redirect: 'follow',
@@ -5563,6 +5567,7 @@
           '<div class="field form-full' + (activeMode === 'link' || isEdit ? '' : ' hidden') + '" id="mLinkWrap">' +
             '<label for="mUrl">' + (isEdit && editItem.sumber === 'Upload' ? 'URL File (biarkan jika tidak diubah)' : 'Tautan URL (Canva / Google Slides / Drive) *') + '</label>' +
             '<input id="mUrl" class="input" type="url" value="' + esc(isEdit ? editItem.url : '') + '" placeholder="https://...">' +
+            (isEdit ? '' : '<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;font-size:12px;"><input id="mConvertDriveChk" type="checkbox"><span>Simpan salinan file ke folder Drive <strong>Materi &amp; PPT / [Matkul]</strong> (khusus link publik / direct file)</span></label>') +
           '</div>' +
           '<div class="field form-full"><label for="mTags">Tag (pisahkan dengan koma)</label><input id="mTags" class="input" value="' + esc(isEdit ? editItem.tags : '') + '" placeholder="uts, semester-3, presentasi"></div>' +
           '<div class="field form-full"><label for="mDesc">Catatan / Deskripsi</label><textarea id="mDesc" class="textarea" placeholder="Ringkasan isi slide atau nomor pertemuan...">' + esc(isEdit ? editItem.deskripsi : '') + '</textarea></div>' +
@@ -5641,7 +5646,8 @@
           url: $('mUrl').value.trim(),
           tags: $('mTags').value.trim(),
           deskripsi: $('mDesc').value.trim(),
-          isPinned: $('mPinChk').checked
+          isPinned: $('mPinChk').checked,
+          convertToDrive: (!isEdit && $('mConvertDriveChk')) ? $('mConvertDriveChk').checked : false
         };
         if (!payload.judul || !payload.mataKuliah) {
           showToast('Judul dan Mata Kuliah wajib diisi.', 'error');
@@ -6176,6 +6182,7 @@
             '<div class="form-hint" style="color:var(--ink-soft);">Saldo awal: ' + esc(formatMoney(w.saldoAwal)) + (w.keterangan ? ' &bull; ' + esc(w.keterangan) : '') + '</div>' +
             '<div class="item-actions" data-write="1">' +
               '<button type="button" class="btn btn-sm" data-action="edit-dompet" data-id="' + esc(w.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="del-dompet" data-id="' + esc(w.id) + '">Hapus</button>' +
             '</div>' +
           '</div>';
       }
@@ -7106,6 +7113,37 @@
         };
         reader.readAsDataURL(f);
       });
+      function compressImageForReceipt(dataUrl, mimeType, cb) {
+        if (!dataUrl || dataUrl.length < 220000) {
+          cb(dataUrl, mimeType || 'image/jpeg');
+          return;
+        }
+        try {
+          var img = new Image();
+          img.onload = function() {
+            var maxW = 1024;
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) { cb(dataUrl, mimeType || 'image/jpeg'); return; }
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) { cb(dataUrl, mimeType || 'image/jpeg'); return; }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var out = canvas.toDataURL('image/jpeg', 0.76);
+            cb(out || dataUrl, 'image/jpeg');
+          };
+          img.onerror = function() { cb(dataUrl, mimeType || 'image/jpeg'); };
+          img.src = dataUrl;
+        } catch (e) {
+          cb(dataUrl, mimeType || 'image/jpeg');
+        }
+      }
+
       $('btnAnalyzePhoto').addEventListener('click', function() {
         if (!hasBackend()) { showToast('OCR foto berjalan saat terhubung ke Google Apps Script.', 'info'); return; }
         var f = $('rFileInput').files && $('rFileInput').files[0];
@@ -7113,32 +7151,37 @@
         if (f.size > MAX_RECEIPT_BYTES) { showToast('Ukuran foto melebihi 5 MB.', 'error'); return; }
         var btn = this;
         $('rErrorNotice').classList.add('hidden');
-        setBtnBusy(btn, true, 'Membaca struk...');
+        setBtnBusy(btn, true, 'Mengompres & membaca...');
         var reader = new FileReader();
         reader.onload = function() {
-          gasCall('scanReceiptAuto', [state.token, {
-            mimeType: f.type || 'image/jpeg',
-            base64Data: String(reader.result || '')
-          }], function(res) {
-            setBtnBusy(btn, false);
-            showParsed(res.result);
-            showToast('Struk terbaca! Cek kotak rincian sebelum simpan.', 'ok');
-          }, function(err) {
-            setBtnBusy(btn, false);
-            var msg = err.message || 'Gagal membaca foto struk.';
-            if (msg.indexOf('NO_DRIVE_API') !== -1) {
-              $('rErrorNotice').innerHTML =
-                '<strong>1 langkah aktivasi OCR gratis (tanpa API Key):</strong><br>' +
-                '1. Buka editor Google Apps Script<br>' +
-                '2. Di panel kiri klik <strong>Services (+)</strong> &rarr; pilih <strong>Drive API</strong> &rarr; klik <strong>Add</strong><br>' +
-                '3. Klik <strong>Deploy &rarr; New version</strong>.<br>' +
-                '<span class="form-hint" style="color:var(--ink);">Sementara ini Anda juga bisa memakai tab <strong>Tempel Teks (Gratis)</strong>.</span>';
-              $('rErrorNotice').classList.remove('hidden');
-            } else {
-              $('rErrorNotice').textContent = msg;
-              $('rErrorNotice').classList.remove('hidden');
-            }
-            showToast('Gagal scan foto struk.', 'error');
+          var rawDataUrl = String(reader.result || '');
+          compressImageForReceipt(rawDataUrl, f.type || 'image/jpeg', function(compUrl, compMime) {
+            selectedPhotoBase64 = compUrl;
+            selectedPhotoMime = compMime;
+            gasCall('scanReceiptAuto', [state.token, {
+              mimeType: compMime,
+              base64Data: compUrl
+            }], function(res) {
+              setBtnBusy(btn, false);
+              showParsed(res.result);
+              showToast('Struk terbaca! Cek kotak rincian sebelum simpan.', 'ok');
+            }, function(err) {
+              setBtnBusy(btn, false);
+              var msg = err.message || 'Gagal membaca foto struk.';
+              if (msg.indexOf('NO_DRIVE_API') !== -1) {
+                $('rErrorNotice').innerHTML =
+                  '<strong>1 langkah aktivasi OCR gratis (tanpa API Key):</strong><br>' +
+                  '1. Buka editor Google Apps Script<br>' +
+                  '2. Di panel kiri klik <strong>Services (+)</strong> &rarr; pilih <strong>Drive API</strong> &rarr; klik <strong>Add</strong><br>' +
+                  '3. Klik <strong>Deploy &rarr; New version</strong>.<br>' +
+                  '<span class="form-hint" style="color:var(--ink);">Sementara ini Anda juga bisa memakai tab <strong>Tempel Teks (Gratis)</strong>.</span>';
+                $('rErrorNotice').classList.remove('hidden');
+              } else {
+                $('rErrorNotice').textContent = msg;
+                $('rErrorNotice').classList.remove('hidden');
+              }
+              showToast('Gagal scan foto struk.', 'error');
+            });
           });
         };
         reader.onerror = function() { setBtnBusy(btn, false); showToast('Gagal membaca foto struk.', 'error'); };
@@ -10047,6 +10090,58 @@
       else if (action === 'open-trx-modal') openTrxModal('Pemasukan');
       else if (action === 'open-dompet-modal') openDompetModal();
       else if (action === 'edit-dompet') openDompetModal(state.records.wallets[id]);
+      else if (action === 'del-dompet') {
+        if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+        var wDel = state.records.wallets[id];
+        if (!wDel) return;
+        openConfirmModal('HAPUS DOMPET', 'Hapus dompet "' + wDel.namaDompet + '" (saldo ' + formatMoney(wDel.saldoSaatIni) + ')?', 'Jika masih dipakai di transaksi, Anda akan diminta memilih Arsipkan atau Hapus Permanen.', 'Lanjutkan', function(btn) {
+          gasCall('deleteDompet', [state.token, id, ''], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            invalidateModules(['finance', 'dashboard']);
+            showToast(res.message || 'Dompet dihapus.', 'ok');
+            loadFinance(true);
+          }, function(err) {
+            setBtnBusy(btn, false);
+            var em = String((err && err.message) || '');
+            if (em.indexOf('USED_IN_TRX:') === 0) {
+              var cnt = em.split(':')[1] || '?';
+              var body = '<p style="margin:0 0 10px;">Dompet <strong>' + esc(wDel.namaDompet) + '</strong> masih tercatat di <strong>' + esc(cnt) + '</strong> transaksi.</p><p class="form-hint" style="margin:0;">Pilih <strong>Arsipkan (Aman)</strong> agar saldo riwayat lama tetap utuh, atau <strong>Hapus Permanen</strong> untuk menghapus baris dompetnya.</p>';
+              var foot =
+                '<button type="button" class="btn btn-sm" id="wdCancel">Batal</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" id="wdForce">Hapus Permanen</button>' +
+                '<button type="button" class="btn btn-mint btn-sm" id="wdArchive">Arsipkan (Aman)</button>';
+              openModal('DOMPET MASIH DIPAKAI', body, foot, true, function() {
+                $('wdCancel').addEventListener('click', closeModal);
+                $('wdArchive').addEventListener('click', function() {
+                  var ab = this;
+                  setBtnBusy(ab, true, 'Mengarsipkan...');
+                  gasCall('deleteDompet', [state.token, id, 'archive'], function(r2) {
+                    setBtnBusy(ab, false);
+                    closeModal();
+                    invalidateModules(['finance', 'dashboard']);
+                    showToast(r2.message || 'Dompet diarsipkan.', 'ok');
+                    loadFinance(true);
+                  }, function(e2) { setBtnBusy(ab, false); showToast(e2.message, 'error'); });
+                });
+                $('wdForce').addEventListener('click', function() {
+                  var fb = this;
+                  setBtnBusy(fb, true, 'Menghapus...');
+                  gasCall('deleteDompet', [state.token, id, 'force'], function(r3) {
+                    setBtnBusy(fb, false);
+                    closeModal();
+                    invalidateModules(['finance', 'dashboard']);
+                    showToast(r3.message || 'Dompet dihapus permanen.', 'ok');
+                    loadFinance(true);
+                  }, function(e3) { setBtnBusy(fb, false); showToast(e3.message, 'error'); });
+                });
+              });
+              return;
+            }
+            showToast(em, 'error');
+          });
+        });
+      }
       else if (action === 'open-target-modal') openTargetModal();
       else if (action === 'edit-target') openTargetModal(state.records.targets[id]);
       else if (action === 'open-budget-modal') openBudgetModal();
@@ -10113,7 +10208,26 @@
       }
       else if (action === 'open-tagihan-modal') openTagihanModal();
       else if (action === 'edit-tagihan') openTagihanModal(state.records.tagihan[id]);
-      else if (action === 'pay-tagihan') openPayTagihanModal(state.records.tagihan[id]);
+      else if (action === 'sync-drive') {
+        if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+        setBtnBusy(actEl, true, 'Sinkron...');
+        gasCall('syncDriveAndOrganize', [state.token, true], function(res) {
+          setBtnBusy(actEl, false);
+          invalidateModules(['materi', 'finance', 'dashboard']);
+          showToast(res.message || 'Drive berhasil dirapikan & disinkron!', 'ok');
+          loadMateri(true);
+        }, function(err) { setBtnBusy(actEl, false); showToast(err.message, 'error'); });
+      }
+      else if (action === 'pay-tagihan') {
+        var tgPay = state.records.tagihan[id];
+        if (!tgPay) return;
+        openTrxModal('Pengeluaran', '', {
+          expMode: 'tagihan',
+          tagihanId: tgPay.id,
+          nominal: tgPay.nominalBudget,
+          catatan: 'Bayar tagihan ' + tgPay.namaTagihan + ' (' + state.tagihanBulan + ')'
+        });
+      }
       else if (action === 'unpay-tagihan') {
         if (!canWrite()) return;
         gasCall('unpayTagihanBulan', [state.token, id, state.tagihanBulan || currentYmStr()], function(res) {
@@ -10883,6 +10997,31 @@
       });
     });
 
+    $('btnSyncDriveNow').addEventListener('click', function() {
+      var btn = this;
+      setBtnBusy(btn, true, 'Merapikan Drive...');
+      gasCall('syncDriveAndOrganize', [state.token, true], function(res) {
+        setBtnBusy(btn, false);
+        invalidateModules(['materi', 'finance', 'dashboard']);
+        showToast(res.message || 'Drive berhasil dirapikan!', 'ok');
+      }, function(err) {
+        setBtnBusy(btn, false);
+        showToast(err.message, 'error');
+      });
+    });
+
+    $('btnEnableDriveTrigger').addEventListener('click', function() {
+      var btn = this;
+      setBtnBusy(btn, true, 'Mengaktifkan...');
+      gasCall('setupDriveAutoSyncTrigger', [state.token], function(res) {
+        setBtnBusy(btn, false);
+        showToast(res.message || 'Auto-sinkron Drive aktif!', 'ok');
+      }, function(err) {
+        setBtnBusy(btn, false);
+        showToast(err.message, 'error');
+      });
+    });
+
     $('btnClearCache').addEventListener('click', function() {
       clearAllCache();
       showToast('Cache memori dibersihkan.', 'info');
@@ -10984,11 +11123,28 @@
               }
             }
           }
+          // Sinkronisasi REAL-TIME perubahan data dari Spreadsheet / trigger Drive tanpa refresh
+          if (state.token && res.data.dataSig && state.activeNav) {
+            var navKey = state.activeNav;
+            var prevSig = state.lastDataSig[navKey];
+            state.lastDataSig[navKey] = res.data.dataSig;
+            if (prevSig && prevSig !== res.data.dataSig && !document.querySelector('.modal-backdrop:not(.hidden)')) {
+              if (navKey === 'materi') { invalidateModules(['materi']); loadMateri(true); }
+              else if (navKey === 'akademik') { invalidateModules(['tugas', 'jadwal']); if (state.subtabs.akademik === 'jadwal') loadJadwal(true); else loadTugas(true); }
+              else if (navKey === 'tabungan') { invalidateModules(['finance', 'tagihan']); if (state.subtabs.tabungan === 'tagihan') loadTagihan(true); loadFinance(true); }
+              else if (navKey === 'xauusd') { invalidateModules(['xauusd']); loadXauusd(true); }
+              else if (navKey === 'rutinitas') { invalidateModules(['sholat', 'olahraga', 'puasa']); if (state.subtabs.rutinitas === 'olahraga') loadOlahraga(true); else if (state.subtabs.rutinitas === 'puasa') loadPuasa(true); else loadSholat(true); }
+              else if (navKey === 'pomodoro') { invalidateModules(['pomodoro']); loadPomodoro(true); }
+              else if (navKey === 'kumpulanlink') { invalidateModules(['kumpulanlink', 'bookmark']); if (state.subtabs.linkhub === 'bookmarks') loadBookmark(true); else loadLinkHub(true); }
+              else if (navKey === 'catatan') { invalidateModules(['catatan', 'belanja']); if (state.subtabs.catatan === 'belanja') loadBelanja(true); else loadCatatan(true); }
+              else if (navKey === 'beranda') { invalidateModules(['dashboard']); loadDashboard(true); }
+            }
+          }
           state.connStatus = 'connected';
           state.connLatencyMs = res.ms;
           updateConnectionUi();
         }
-      }, state.token || '');
+      }, state.token || '', state.activeNav || '');
       return;
     }
 
