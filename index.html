@@ -4009,8 +4009,11 @@
           <div id="sub-downloader-convert">
             <div class="card tone-aqua px-corner-frame mb-12">
               <div style="font-family:'Silkscreen',monospace;font-size:11.5px;margin-bottom:6px;">CARI LAGU YOUTUBE (LANGSUNG DOWNLOAD / + PLAYLIST)</div>
-              <form id="dlSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="dlSearchQuery" class="input" style="flex:1 1 220px;" type="search" placeholder="Ketik judul lagu atau nama penyanyi...">
+              <form id="dlSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <div style="position:relative;flex:1 1 220px;display:flex;align-items:center;">
+                  <input id="dlSearchQuery" class="input" style="width:100%;padding-right:36px;" type="text" placeholder="Ketik judul lagu atau nama penyanyi...">
+                  <button type="button" id="btnDlSearchClear" class="hidden" aria-label="Hapus pencarian" title="Hapus pencarian" style="position:absolute;right:6px;width:24px;height:24px;border:1.5px solid var(--ink);border-radius:5px;background:var(--peach);color:var(--ink);font-weight:900;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">&#10005;</button>
+                </div>
                 <button type="submit" class="btn btn-primary btn-sm" id="btnDlSearch">Cari Lagu</button>
               </form>
               <div id="dlSearchResults" class="mini-list" style="margin-top:8px;"></div>
@@ -4039,7 +4042,10 @@
 
             <div id="dlResultWrap"></div>
 
-            <div class="pl-section-label"><span>RIWAYAT PROSES TERBARU</span></div>
+            <div class="pl-section-label">
+              <span>RIWAYAT PROSES TERBARU</span>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="btnClearDlHistory" data-write="1" data-action="dl-clear-all-history">Bersihkan Riwayat</button>
+            </div>
             <div id="dlHistoryList" class="mini-list"></div>
           </div>
 
@@ -12045,6 +12051,30 @@
   /* =====================================================================
      GLOBAL EVENT DELEGATION & FILTER BINDINGS
      ===================================================================== */
+  function spawnPixelBurst(targetEl) {
+    try {
+      if (!targetEl || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var rect = targetEl.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var cols = ['#FFE066', '#7CC4FA', '#7BE495', '#C9B6FF', '#FF9F9F', '#FFB3D9', '#8CE8F0', '#C8E89F', '#FFCC80', '#DFC2FF', '#B5C6FF', '#D8B4FE'];
+      var vecs = [[-36, -38], [34, -36], [-50, -10], [50, -12], [-22, -56], [22, -54], [-10, -40], [12, -44]];
+      for (var bi = 0; bi < vecs.length; bi++) {
+        var dot = document.createElement('span');
+        dot.className = 'px-burst-dot';
+        dot.style.left = cx + 'px';
+        dot.style.top = cy + 'px';
+        dot.style.background = cols[bi % cols.length];
+        dot.style.setProperty('--bx', vecs[bi][0] + 'px');
+        dot.style.setProperty('--by', vecs[bi][1] + 'px');
+        document.body.appendChild(dot);
+        (function(elRm) {
+          setTimeout(function() { if (elRm.parentNode) elRm.parentNode.removeChild(elRm); }, 560);
+        })(dot);
+      }
+    } catch (bErr) {}
+  }
+
   function bindEvents() {
     $('modalCloseBtn').addEventListener('click', closeModal);
     $('modalBackdrop').addEventListener('click', function(ev) {
@@ -12059,30 +12089,6 @@
     });
     $('btnSideLock').addEventListener('click', doLogout);
     $('btnMoreLock').addEventListener('click', doLogout);
-
-    function spawnPixelBurst(targetEl) {
-      try {
-        if (!targetEl || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-        var rect = targetEl.getBoundingClientRect();
-        var cx = rect.left + rect.width / 2;
-        var cy = rect.top + rect.height / 2;
-        var cols = ['#FFE066', '#7CC4FA', '#7BE495', '#C9B6FF', '#FF9F9F', '#FFB3D9', '#8CE8F0', '#C8E89F', '#FFCC80', '#DFC2FF', '#B5C6FF', '#D8B4FE'];
-        var vecs = [[-36, -38], [34, -36], [-50, -10], [50, -12], [-22, -56], [22, -54], [-10, -40], [12, -44]];
-        for (var bi = 0; bi < vecs.length; bi++) {
-          var dot = document.createElement('span');
-          dot.className = 'px-burst-dot';
-          dot.style.left = cx + 'px';
-          dot.style.top = cy + 'px';
-          dot.style.background = cols[bi % cols.length];
-          dot.style.setProperty('--bx', vecs[bi][0] + 'px');
-          dot.style.setProperty('--by', vecs[bi][1] + 'px');
-          document.body.appendChild(dot);
-          (function(elRm) {
-            setTimeout(function() { if (elRm.parentNode) elRm.parentNode.removeChild(elRm); }, 560);
-          })(dot);
-        }
-      } catch (bErr) {}
-    }
 
     function setMoreDrawerOpen(open) {
       var dr = $('moreDrawer');
@@ -14212,12 +14218,11 @@
       return;
     }
     btn.classList.remove('hidden');
+    btn.disabled = false;
     if (missing === 0) {
       btn.textContent = 'Semua Offline (' + totalDrive + ') ✓';
-      btn.disabled = true;
     } else {
       btn.textContent = 'Simpan Offline Semua (' + missing + ' lagu)';
-      btn.disabled = false;
     }
   }
 
@@ -14771,6 +14776,7 @@
 
     // Riwayat
     var hBox = $('dlHistoryList');
+    if ($('btnClearDlHistory')) $('btnClearDlHistory').classList.toggle('hidden', riwayat.length === 0 || !canWrite());
     if (hBox) {
       if (riwayat.length === 0) {
         hBox.innerHTML = renderEmptyHtml('BELUM ADA RIWAYAT', 'Tempel link di atas lalu klik Proses untuk mengambil link download.');
@@ -15044,6 +15050,113 @@
     box.innerHTML = html;
   }
 
+  function openSearchToPlaylistModal(sr) {
+    if (!sr || !canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var plFolders = (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
+    var fOpts = '<option value="">(Di luar playlist)</option>';
+    for (var i = 0; i < plFolders.length; i++) {
+      fOpts += '<option value="' + esc(plFolders[i].id) + '">' + esc(plFolders[i].namaFolder) + '</option>';
+    }
+    var converted = null;
+    var body =
+      '<div id="stpStatusBox" class="dl-progress-box" style="margin-bottom:10px;"><span class="px-spinner"></span><span>Mengonversi MP3 dari YouTube...</span></div>' +
+      '<form id="stpForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="stpJudul">Judul Lagu *</label><input id="stpJudul" class="input" required value="' + esc(sr.title || '') + '"></div>' +
+        '<div class="field"><label for="stpArtis">Artis / Channel</label><input id="stpArtis" class="input" value="' + esc(sr.channel || '') + '"></div>' +
+        '<div class="field"><label for="stpMood">Mood / Kategori</label><input id="stpMood" class="input" value="Fokus Belajar"></div>' +
+        '<div class="field form-full"><label for="stpFolder">Pilih Folder Playlist</label><select id="stpFolder" class="select">' + fOpts + '</select></div>' +
+        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="stpPin" type="checkbox"><span>Sematkan (Pin) di paling atas</span></label></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="stpCancel">Batal</button>' +
+      '<a class="btn btn-blue btn-sm hidden" id="stpManualDl" href="#" target="_blank" rel="noopener noreferrer" download>Download MP3</a>' +
+      '<button type="submit" form="stpForm" class="btn btn-lilac btn-sm" id="stpSave" disabled>Menunggu Konversi...</button>';
+
+    openModal('TAMBAH KE PLAYLIST MUSIK', body, foot, true, function() {
+      var alive = true;
+      $('stpCancel').addEventListener('click', function() { alive = false; closeModal(); });
+      $('stpForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        if (!converted || !converted.link) { showToast('Tunggu konversi MP3 selesai dulu.', 'info'); return; }
+        var btn = $('stpSave');
+        setBtnBusy(btn, true, 'Menyimpan ke Drive...');
+        gasCall('saveDownloaderMp3ToPlaylist', [state.token, {
+          historyId: converted.historyId || '',
+          downloadUrl: converted.link,
+          judul: $('stpJudul').value.trim(),
+          artis: $('stpArtis').value.trim(),
+          kategoriMood: $('stpMood').value.trim() || 'Fokus Belajar',
+          folderId: $('stpFolder').value,
+          isPinned: $('stpPin').checked
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['playlist', 'downloader']);
+          showToast(res.message || 'Lagu berhasil masuk ke Playlist Musik!', 'ok');
+          loadDownloader(true);
+        }, function(err) {
+          setBtnBusy(btn, false);
+          showToast(err.message, 'error');
+        });
+      });
+
+      function startConvert() {
+        var allApis = (state.cache.downloader && Array.isArray(state.cache.downloader.apis)) ? state.cache.downloader.apis : [];
+        var cands = [];
+        for (var ai = 0; ai < allApis.length; ai++) {
+          if (allApis[ai] && allApis[ai].status === 'Aktif' && allApis[ai].kategori === 'MP3') cands.push(allApis[ai]);
+        }
+        var stBox = $('stpStatusBox');
+        if (cands.length === 0) {
+          if (stBox) { stBox.style.background = 'var(--peach)'; stBox.innerHTML = '<span>Belum ada API MP3 aktif di Kelola API.</span>'; }
+          return;
+        }
+        var errs = [];
+        function tryIdx(idx) {
+          if (!alive) return;
+          if (idx >= cands.length) {
+            if (stBox) {
+              stBox.style.background = 'var(--peach)';
+              stBox.innerHTML = '<span>Semua ' + cands.length + ' server gagal: ' + esc(errs.join(' | ')) + '</span>';
+            }
+            if ($('stpSave')) $('stpSave').textContent = 'Konversi Gagal';
+            return;
+          }
+          var cur = cands[idx];
+          if (stBox) stBox.innerHTML = '<span class="px-spinner"></span><span>Mencoba server ' + (idx + 1) + '/' + cands.length + ': <strong>' + esc(cur.nama) + '</strong>...</span>';
+          gasCall('convertDownloadUrl', [state.token, { url: sr.url, kategori: 'MP3', apiId: cur.id }], function(res) {
+            if (!alive) return;
+            converted = res;
+            if (stBox) {
+              stBox.style.background = 'var(--mint)';
+              stBox.innerHTML = '<span>&#10003; Siap lewat <strong>' + esc(res.provider || cur.nama) + '</strong>! Pilih folder lalu klik <strong>Simpan ke Playlist</strong>.</span>';
+            }
+            if ($('stpSave')) { $('stpSave').disabled = false; $('stpSave').textContent = 'Simpan ke Playlist'; }
+            if ($('stpManualDl') && safeUrl(res.link)) {
+              $('stpManualDl').href = safeUrl(res.link);
+              $('stpManualDl').classList.remove('hidden');
+            }
+            invalidateModules(['downloader']);
+          }, function(err) {
+            if (!alive) return;
+            errs.push(cur.nama + ': ' + ((err && err.message) || 'gagal'));
+            tryIdx(idx + 1);
+          }, false);
+        }
+        tryIdx(0);
+      }
+
+      if (!state.cache.downloader) {
+        gasCall('getDownloaderOverview', [state.token], function(ov) {
+          state.cache.downloader = ov;
+          startConvert();
+        }, function(err) { showToast(err.message, 'error'); }, false);
+      } else {
+        startConvert();
+      }
+    });
+  }
+
   function registerPwaEvents() {
     if ('serviceWorker' in navigator && !isGas() && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
@@ -15139,6 +15252,21 @@
     if ($('playlistKatFilter')) {
       $('playlistKatFilter').addEventListener('change', function() { loadPlaylistView(true); });
     }
+    if ($('btnDlSearchClear')) {
+      var syncDlClr = function() {
+        var hasQ = !!($('dlSearchQuery') && $('dlSearchQuery').value.trim());
+        var hasR = !!($('dlSearchResults') && $('dlSearchResults').innerHTML.trim());
+        $('btnDlSearchClear').classList.toggle('hidden', !(hasQ || hasR));
+      };
+      if ($('dlSearchQuery')) $('dlSearchQuery').addEventListener('input', syncDlClr);
+      $('btnDlSearchClear').addEventListener('click', function() {
+        if ($('dlSearchQuery')) $('dlSearchQuery').value = '';
+        if ($('dlSearchResults')) $('dlSearchResults').innerHTML = '';
+        state.records.dlSearch = {};
+        syncDlClr();
+        if ($('dlSearchQuery')) $('dlSearchQuery').focus();
+      });
+    }
     if ($('dlSearchForm')) {
       $('dlSearchForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -15147,6 +15275,7 @@
         var btn = $('btnDlSearch');
         var box = $('dlSearchResults');
         setBtnBusy(btn, true, 'Mencari...');
+        if ($('btnDlSearchClear')) $('btnDlSearchClear').classList.remove('hidden');
         if (box) box.innerHTML = '<div class="form-hint" style="color:var(--ink);font-weight:700;">Mencari "' + esc(q) + '" di YouTube...</div>';
         gasCall('searchYoutubeMusic', [state.token, q], function(res) {
           setBtnBusy(btn, false);
@@ -15291,11 +15420,7 @@
       else if (act === 'dl-search-to-pl') {
         var sr2 = (state.records.dlSearch || {})[did];
         if (!sr2) return;
-        state.dlActiveKategori = 'MP3';
-        if ($('dlInputUrl')) $('dlInputUrl').value = sr2.url;
-        runDlSequentialFallback(sr2.url, 'MP3', 'auto', function(res) {
-          openDlToPlaylistModal({ historyId: res.historyId, downloadUrl: res.link, judul: res.title || sr2.title });
-        });
+        openSearchToPlaylistModal(sr2);
       }
       else if (act === 'dl-search-save-link') {
         var sr3 = (state.records.dlSearch || {})[did];
@@ -15337,6 +15462,18 @@
           showToast(res.message || 'Riwayat dihapus.', 'ok');
           loadDownloader(true);
         }, function(err) { showToast(err.message, 'error'); });
+      }
+      else if (act === 'dl-clear-all-history') {
+        var cntH = (state.cache.downloader && Array.isArray(state.cache.downloader.riwayat)) ? state.cache.downloader.riwayat.length : 0;
+        openConfirmModal('BERSIHKAN RIWAYAT DOWNLOAD', 'Hapus semua ' + (cntH > 0 ? (cntH + ' ') : '') + 'riwayat proses download sekaligus? (Lagu yang sudah masuk Playlist Musik tetap aman.)', '', 'Bersihkan Semua', function(btn) {
+          gasCall('clearAllRiwayatDownloader', [state.token], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            invalidateModules(['downloader']);
+            showToast((res && res.message) || 'Semua riwayat download dibersihkan!', 'ok');
+            loadDownloader(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
       }
       else if (act === 'open-dl-api-modal') openApiDownloaderModal();
       else if (act === 'dl-edit-api') openApiDownloaderModal((state.records.dlApis || {})[did]);
