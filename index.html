@@ -2558,8 +2558,6 @@
                 <option value="Transfer">Transfer</option>
                 <option value="SetorTarget">Setor Target</option>
                 <option value="TarikTarget">Tarik Target</option>
-                <option value="SetorBudget">Setor Budget</option>
-                <option value="TarikBudget">Tarik Budget</option>
               </select>
               <select id="trxDompetFilter" class="select toolbar-filter"><option value="">Semua Dompet</option></select>
               <select id="trxBulanFilter" class="select toolbar-filter"><option value="">Semua Bulan</option></select>
@@ -3682,8 +3680,6 @@
   function trxJenisLabel(j) {
     if (j === 'SetorTarget') return 'Setor Target';
     if (j === 'TarikTarget') return 'Tarik Target';
-    if (j === 'SetorBudget') return 'Setor Budget';
-    if (j === 'TarikBudget') return 'Tarik Budget';
     return j || '-';
   }
 
@@ -6100,15 +6096,14 @@
     state.latestSaldoBebas = Number(s.saldoBebas) || 0;
     if (res.receiptOcrMode) state.receiptOcrMode = res.receiptOcrMode;
 
-    // Summary Cards (v5.1: Total Uang Terpadu = Dompet + Budget + Target)
+    // Summary Cards (Total Uang = Di Dompet + Di Target; Budget hanya rekap jatah pengeluaran)
     var totDmp = (s.totalDompet !== undefined) ? s.totalDompet : (s.saldoBebas || 0);
-    var totBdg = (s.totalBudget !== undefined) ? s.totalBudget : 0;
     var totTgt = (s.totalTarget !== undefined) ? s.totalTarget : (s.totalAlokasi || 0);
     $('financeSummaryCards').innerHTML =
-      '<div class="stat-card tone-mint"><span class="stat-label">Total Uang</span><div class="stat-value">' + esc(formatMoney(s.totalSaldo)) + '</div><span class="stat-sub"><span class="amt-pos">+' + esc(formatIdrCompact(s.pemasukanBulanIni || 0).replace(/^\+/, '')) + '</span> / <span class="amt-neg">-' + esc(formatIdrCompact(s.pengeluaranBulanIni || 0).replace(/^[+-]/, '')) + '</span> bln ini</span></div>' +
-      '<div class="stat-card tone-blue"><span class="stat-label">Di Dompet</span><div class="stat-value">' + esc(formatMoney(totDmp)) + '</div><span class="stat-sub">Gabungan semua dompet aktif</span></div>' +
-      '<div class="stat-card tone-yellow"><span class="stat-label">Di Budget</span><div class="stat-value">' + esc(formatMoney(totBdg)) + '</div><span class="stat-sub">Saldo semua kantong budget</span></div>' +
-      '<div class="stat-card tone-lilac"><span class="stat-label">Di Target</span><div class="stat-value">' + esc(formatMoney(totTgt)) + '</div><span class="stat-sub">Terkumpul di semua target</span></div>';
+      '<div class="stat-card tone-mint"><span class="stat-label">Total Uang</span><div class="stat-value">' + esc(formatMoney(s.totalSaldo)) + '</div><span class="stat-sub">Gabungan Dompet + Target</span></div>' +
+      '<div class="stat-card tone-yellow"><span class="stat-label">Di Dompet</span><div class="stat-value">' + esc(formatMoney(totDmp)) + '</div><span class="stat-sub">Uang siap pakai di semua dompet</span></div>' +
+      '<div class="stat-card tone-lilac"><span class="stat-label">Di Target</span><div class="stat-value">' + esc(formatMoney(totTgt)) + '</div><span class="stat-sub">Terkumpul di semua target</span></div>' +
+      '<div class="stat-card tone-blue"><span class="stat-label">Arus Kas Bulan Ini</span><div class="stat-value" style="font-size:14px;"><span class="amt-pos">+' + esc(formatMoney(s.pemasukanBulanIni)) + '</span><br><span class="amt-neg">-' + esc(formatMoney(s.pengeluaranBulanIni)) + '</span></div></div>';
 
     // Filters
     fillWalletSelect('trxDompetFilter', state.latestWallets, 'Semua Dompet', state.filters.trx.dompetId);
@@ -6130,15 +6125,13 @@
         var jBadge = 'badge-blue';
         var amtCls = 'amt-neu';
         var prefix = '';
-        var mainTitle = tx.merchantName || tx.dompetNama || (tx.budgetNama ? ('Budget: ' + tx.budgetNama) : '-');
-        var subMeta = tx.dompetNama || (tx.budgetNama ? ('Kantong Budget: ' + tx.budgetNama) : '-');
+        var mainTitle = tx.merchantName || tx.dompetNama || '-';
+        var subMeta = tx.dompetNama || '-';
         if (tx.jenis === 'Pemasukan') { jBadge = 'badge-mint'; amtCls = 'amt-pos'; prefix = '+'; mainTitle = tx.merchantName || tx.kategori || 'Pemasukan'; }
         else if (tx.jenis === 'Pengeluaran') { jBadge = 'badge-peach'; amtCls = 'amt-neg'; prefix = '-'; mainTitle = tx.merchantName || tx.kategori || 'Pengeluaran'; }
         else if (tx.jenis === 'Transfer') { mainTitle = (tx.dompetNama || '-') + ' → ' + (tx.dompetTujuanNama || '-'); subMeta = tx.catatan || 'Transfer antar dompet'; }
         else if (tx.jenis === 'SetorTarget') { jBadge = 'badge-lilac'; mainTitle = 'Target: ' + (tx.targetNama || '-'); subMeta = (tx.dompetNama ? ('Dari ' + tx.dompetNama + ' → Target') : 'Setor tabungan target'); }
         else if (tx.jenis === 'TarikTarget') { jBadge = 'badge-yellow'; mainTitle = 'Tarik Target: ' + (tx.targetNama || '-'); subMeta = (tx.dompetNama ? ('Target → Ke ' + tx.dompetNama) : 'Tarik dana target'); }
-        else if (tx.jenis === 'SetorBudget') { jBadge = 'badge-yellow'; mainTitle = 'Budget: ' + (tx.budgetNama || '-'); subMeta = (tx.dompetNama ? ('Dari ' + tx.dompetNama + ' → Budget') : 'Isi saldo kantong budget'); }
-        else if (tx.jenis === 'TarikBudget') { jBadge = 'badge-blue'; mainTitle = 'Tarik Budget: ' + (tx.budgetNama || '-'); subMeta = (tx.dompetNama ? ('Budget → Ke ' + tx.dompetNama) : 'Tarik saldo kantong budget'); }
         var hasFotoBadge = (tx.strukFileId || tx.strukUrl) ? ' &bull; Struk' : '';
         var budgetMeta = '';
         if (tx.jenis === 'Pengeluaran') {
@@ -6277,10 +6270,6 @@
               statusTop +
             '</div>' +
             '<h3 class="item-title" style="margin:0;">' + esc(bd.namaBudget) + '</h3>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:2px solid var(--ink);border-radius:5px;background:rgba(255,255,255,0.72);">' +
-              '<span style="font-size:11px;font-weight:800;text-transform:uppercase;">Saldo Kantong</span>' +
-              '<strong class="mono" style="font-size:15px;color:' + ((Number(bd.saldoBudget) || 0) < 0 ? '#B81D3A' : 'var(--ink)') + ';">' + esc(formatMoney(bd.saldoBudget || 0)) + '</strong>' +
-            '</div>' +
             '<div class="budget-meta-grid">' +
               '<div class="budget-kv"><div class="budget-kv-lbl">Jatah Normal</div><div class="budget-kv-val">' + esc(formatMoney(bd.nominal)) + '</div></div>' +
               '<div class="budget-kv"><div class="budget-kv-lbl">Utang dari ' + esc(prevLbl) + '</div><div class="budget-kv-val" style="color:' + (bd.utangMasuk > 0 ? '#B81D3A' : '#0B7A3E') + ';">' + esc(bd.utangMasuk > 0 ? ('-' + formatMoney(bd.utangMasuk)) : 'Rp 0') + '</div></div>' +
@@ -6295,9 +6284,7 @@
             histHtml +
             (bd.catatan ? '<p class="item-desc" style="color:var(--ink-soft);">' + esc(bd.catatan) + '</p>' : '') +
             '<div class="item-actions" data-write="1">' +
-              '<button type="button" class="btn btn-blue btn-sm" data-action="setor-budget" data-id="' + esc(bd.id) + '">+ Setor</button>' +
-              '<button type="button" class="btn btn-yellow btn-sm" data-action="tarik-budget" data-id="' + esc(bd.id) + '">- Tarik</button>' +
-              '<button type="button" class="btn btn-mint btn-sm" data-action="cat-budget-trx" data-id="' + esc(bd.id) + '">+ Keluar</button>' +
+              '<button type="button" class="btn btn-mint btn-sm" data-action="cat-budget-trx" data-id="' + esc(bd.id) + '">+ Pengeluaran</button>' +
               '<button type="button" class="btn btn-sm" data-action="edit-budget" data-id="' + esc(bd.id) + '">Edit</button>' +
               '<button type="button" class="btn btn-danger btn-sm" data-action="del-budget" data-id="' + esc(bd.id) + '">Hapus</button>' +
             '</div>' +
@@ -6314,7 +6301,8 @@
     for (var i = 0; i < list.length; i++) {
       var b = list[i];
       if (b.status !== 'Aktif' && b.id !== selectedId) continue;
-      html += '<option value="' + esc(b.id) + '"' + (b.id === selectedId ? ' selected' : '') + '>' + esc(b.namaBudget) + ' [Saldo ' + esc(formatMoney(b.saldoBudget || 0)) + ']</option>';
+      var sisaTxt = b.sisa < 0 ? ('utang ' + formatMoney(Math.abs(b.sisa))) : ('sisa jatah ' + formatMoney(b.sisa));
+      html += '<option value="' + esc(b.id) + '"' + (b.id === selectedId ? ' selected' : '') + '>' + esc(b.namaBudget) + ' [' + esc(b.periode) + ' • ' + esc(sisaTxt) + ']</option>';
     }
     return html;
   }
@@ -6484,9 +6472,7 @@
     var initNom = (pf && pf.nominal) ? pf.nominal : '';
     var initKat = (pf && pf.kategori) ? pf.kategori : (
       initJenis === 'SetorTarget' ? 'Setor Target' :
-      (initJenis === 'TarikTarget' ? 'Tarik Target' :
-      (initJenis === 'SetorBudget' ? 'Setor Budget' :
-      (initJenis === 'TarikBudget' ? 'Tarik Budget' : '')))
+      (initJenis === 'TarikTarget' ? 'Tarik Target' : '')
     );
     var initCat = (pf && pf.catatan) ? pf.catatan : '';
     var initBudgetId = (pf && pf.budgetId) ? pf.budgetId : '';
@@ -6511,15 +6497,13 @@
           '<option value="Transfer"' + (initJenis === 'Transfer' ? ' selected' : '') + '>Transfer Antar Dompet</option>' +
           '<option value="SetorTarget"' + (initJenis === 'SetorTarget' ? ' selected' : '') + '>Setor Target</option>' +
           '<option value="TarikTarget"' + (initJenis === 'TarikTarget' ? ' selected' : '') + '>Tarik Target</option>' +
-          '<option value="SetorBudget"' + (initJenis === 'SetorBudget' ? ' selected' : '') + '>Setor Budget</option>' +
-          '<option value="TarikBudget"' + (initJenis === 'TarikBudget' ? ' selected' : '') + '>Tarik Budget</option>' +
         '</select></div>' +
         '<div class="field"><label for="xTanggal">Tanggal *</label><input id="xTanggal" class="input mono" type="date" required value="' + esc(initDate) + '"></div>' +
 
         '<div class="field form-full hidden" id="xExpModeWrap">' +
-          '<label>Pengeluaran Ini Untuk Apa?</label>' +
+          '<label>Pengeluaran Ini Masuk Mana?</label>' +
           '<div class="exp-mode-row" id="xExpModeRow">' +
-            '<button type="button" class="exp-mode-pill' + (initExpMode === 'budget' ? ' active' : '') + '" data-emode="budget">Bayar dari Budget</button>' +
+            '<button type="button" class="exp-mode-pill' + (initExpMode === 'budget' ? ' active' : '') + '" data-emode="budget">Masuk Budget</button>' +
             '<button type="button" class="exp-mode-pill' + (initExpMode === 'tagihan' ? ' active' : '') + '" data-emode="tagihan">Bayar Tagihan</button>' +
             '<button type="button" class="exp-mode-pill' + (initExpMode === 'bebas' ? ' active' : '') + '" data-emode="bebas">Di Luar Keduanya</button>' +
           '</div>' +
@@ -6575,36 +6559,29 @@
           $('xDompetLbl').textContent = 'Dompet Tujuan (Penerima Dana)';
           $('xTargetLbl').textContent = 'Target Sumber';
           showTarget = true;
-        } else if (j === 'SetorBudget') {
-          $('xDompetLbl').textContent = 'Dompet Asal (Sumber Dana)';
-          $('xBudgetPickLbl').textContent = 'Pos Budget Tujuan';
-          showBudget = true;
-        } else if (j === 'TarikBudget') {
-          $('xDompetLbl').textContent = 'Dompet Tujuan (Penerima Dana)';
-          $('xBudgetPickLbl').textContent = 'Pos Budget Sumber';
-          showBudget = true;
         } else if (isExp) {
           var pills = $('xExpModeRow').querySelectorAll('.exp-mode-pill');
           for (var i = 0; i < pills.length; i++) {
             pills[i].classList.toggle('active', pills[i].getAttribute('data-emode') === curExpMode);
           }
           if (curExpMode === 'budget') {
-            showDompet = false; // langsung potong saldo Kantong Budget, tidak potong Dompet 2x
+            showDompet = true;
             showBudget = true;
             showKat = false;
-            $('xBudgetPickLbl').textContent = 'Pilih Pos Budget (Sumber Dana)';
-            $('xExpModeHint').textContent = 'Uang langsung memotong saldo Kantong Budget yang dipilih (tidak memotong saldo Dompet lagi).';
+            $('xDompetLbl').textContent = 'Sumber Dana (Dompet)';
+            $('xBudgetPickLbl').textContent = 'Pilih Pos Budget (Jatah yang Dikurangi)';
+            $('xExpModeHint').textContent = 'Uang memotong saldo Dompet dan rekap pengeluarannya langsung mengurangi jatah Budget.';
           } else if (curExpMode === 'tagihan') {
             showDompet = true;
             showTagihan = true;
             showKat = false;
-            $('xDompetLbl').textContent = 'Bayar Pakai Dompet';
+            $('xDompetLbl').textContent = 'Sumber Dana (Dompet)';
             $('xExpModeHint').textContent = 'Uang memotong saldo Dompet dan tagihan bulanan otomatis ditandai LUNAS.';
           } else {
             showDompet = true;
             showKat = true;
-            $('xDompetLbl').textContent = 'Bayar Pakai Dompet';
-            $('xExpModeHint').textContent = 'Pengeluaran bebas / peralatan / mendadak — tidak menyentuh Budget maupun Tagihan.';
+            $('xDompetLbl').textContent = 'Sumber Dana (Dompet)';
+            $('xExpModeHint').textContent = 'Pengeluaran bebas / peralatan / mendadak — memotong Dompet tanpa mengurangi Budget maupun Tagihan.';
           }
         }
 
@@ -6663,7 +6640,6 @@
           if (curExpMode === 'budget') {
             budgetOut = $('xBudgetId').value;
             if (!budgetOut) { showToast('Pilih Pos Budget terlebih dahulu.', 'error'); return; }
-            dompetOut = ''; // zero double-count: potong Kantong Budget saja
             var selB = $('xBudgetId').options[$('xBudgetId').selectedIndex];
             katVal = (selB ? selB.textContent.split(' [')[0].trim() : '') || 'Budget';
           } else if (curExpMode === 'tagihan') {
@@ -6675,10 +6651,6 @@
           } else {
             diLuarOut = true;
           }
-        } else if (jns === 'SetorBudget' || jns === 'TarikBudget') {
-          budgetOut = $('xBudgetId').value;
-          if (!budgetOut) { showToast('Pilih Pos Budget terlebih dahulu.', 'error'); return; }
-          if (!katVal) katVal = trxJenisLabel(jns);
         } else if (jns === 'SetorTarget' || jns === 'TarikTarget') {
           if (!katVal) katVal = trxJenisLabel(jns);
         }
@@ -6784,10 +6756,10 @@
           '<div class="muted" style="font-size:11px;margin-top:3px;">' + esc(tx.id) + ' &bull; ' + esc(tx.tanggal) + '</div>' +
         '</div>' +
         '<div class="receipt-paper-kv"><span>Jenis</span><strong>' + esc(trxJenisLabel(tx.jenis)) + '</strong></div>' +
-        '<div class="receipt-paper-kv"><span>Dompet / Sumber</span><strong>' + esc(tx.dompetNama || (tx.budgetNama ? ('Budget: ' + tx.budgetNama) : (tx.targetNama ? ('Target: ' + tx.targetNama) : '-'))) + '</strong></div>' +
+        '<div class="receipt-paper-kv"><span>Dompet</span><strong>' + esc(tx.dompetNama || (tx.targetNama ? ('Target: ' + tx.targetNama) : '-')) + '</strong></div>' +
         (tx.targetNama ? '<div class="receipt-paper-kv"><span>Target</span><strong>' + esc(tx.targetNama) + '</strong></div>' : '') +
         '<div class="receipt-paper-kv"><span>Kategori</span><strong>' + esc(tx.kategori || '-') + '</strong></div>' +
-        ((tx.jenis === 'Pengeluaran' || tx.jenis === 'SetorBudget' || tx.jenis === 'TarikBudget') && (tx.diLuarBudget || tx.budgetNama)
+        (tx.jenis === 'Pengeluaran' && (tx.diLuarBudget || tx.budgetNama)
           ? '<div class="receipt-paper-kv"><span>Budget</span><strong>' + esc(tx.budgetNama ? tx.budgetNama : 'Di Luar Budget') + '</strong></div>'
           : '') +
         itemsHtml +
@@ -6960,7 +6932,6 @@
         var budgetId = (expMode === 'budget' && $('rcBudgetId')) ? $('rcBudgetId').value : '';
         var tagihanId = (expMode === 'tagihan' && $('rcTagihanId')) ? $('rcTagihanId').value : '';
         if (expMode === 'budget') {
-          dompetId = ''; // potong langsung Kantong Budget
           var selBOpt = $('rcBudgetId') ? $('rcBudgetId').options[$('rcBudgetId').selectedIndex] : null;
           if (budgetId && selBOpt) kategori = selBOpt.textContent.split(' [')[0].trim() || kategori;
         } else if (expMode === 'tagihan') {
@@ -7025,16 +6996,16 @@
               '<div class="field"><label for="rcMerchant">Tempat Belanja / Toko</label><input id="rcMerchant" class="input" value="' + esc(r.merchant || '') + '" placeholder="Nama toko"></div>' +
               '<div class="field"><label for="rcTanggal">Tanggal Struk</label><input id="rcTanggal" class="input mono" type="date" value="' + esc(r.tanggal || todayIso()) + '"></div>' +
               '<div class="field form-full">' +
-                '<label>Pengeluaran Ini Untuk Apa?</label>' +
+                '<label>Pengeluaran Ini Masuk Mana?</label>' +
                 '<div class="exp-mode-row" id="rcExpModeRow">' +
-                  '<button type="button" class="exp-mode-pill" data-emode="budget">Bayar dari Budget</button>' +
+                  '<button type="button" class="exp-mode-pill" data-emode="budget">Masuk Budget</button>' +
                   '<button type="button" class="exp-mode-pill" data-emode="tagihan">Bayar Tagihan</button>' +
                   '<button type="button" class="exp-mode-pill active" data-emode="bebas">Di Luar Keduanya</button>' +
                 '</div>' +
               '</div>' +
-              '<div class="field" id="rcDompetWrap"><label for="rcDompet">Dompet Sumber</label><select id="rcDompet" class="select">' + walletOptionsHtml() + '</select></div>' +
+              '<div class="field" id="rcDompetWrap"><label for="rcDompet">Sumber Dana (Dompet)</label><select id="rcDompet" class="select">' + walletOptionsHtml() + '</select></div>' +
               '<div class="field" id="rcKatWrap"><label for="rcKategori">Kategori</label><select id="rcKategori" class="select">' + optionList(RECEIPT_CATEGORIES, r.kategori || 'Lainnya') + '</select></div>' +
-              '<div class="field form-full hidden" id="rcBudgetWrap"><label for="rcBudgetId">Pilih Pos Budget (Sumber Dana)</label><select id="rcBudgetId" class="select">' + buildBudgetOptionsHtml('') + '</select></div>' +
+              '<div class="field form-full hidden" id="rcBudgetWrap"><label for="rcBudgetId">Pilih Pos Budget (Jatah yang Dikurangi)</label><select id="rcBudgetId" class="select">' + buildBudgetOptionsHtml('') + '</select></div>' +
               '<div class="field form-full hidden" id="rcTagihanWrap"><label for="rcTagihanId">Pilih Tagihan Bulanan</label><select id="rcTagihanId" class="select"><option value="">-- Pilih Tagihan Bulanan --</option>' + (function() { var to = ''; var tl = state.latestTagihan || []; for (var k = 0; k < tl.length; k++) { if (tl[k].status !== 'Aktif') continue; to += '<option value="' + esc(tl[k].id) + '" data-nama="' + esc(tl[k].namaTagihan) + '">' + esc(tl[k].namaTagihan) + ' [' + esc(formatMoney(tl[k].nominalBudget)) + ']</option>'; } return to; })() + '</select></div>' +
               '<div class="field form-full"><label for="rcTotal">Total Akhir Belanja (Rp) *</label><input id="rcTotal" class="input mono" type="number" min="1" value="' + esc(r.total > 0 ? r.total : '') + '" placeholder="0"></div>' +
             '</div>' +
@@ -7063,7 +7034,7 @@
             var em = b.getAttribute('data-emode') || 'bebas';
             var ps = $('rcExpModeRow').querySelectorAll('.exp-mode-pill');
             for (var pi = 0; pi < ps.length; pi++) ps[pi].classList.toggle('active', ps[pi].getAttribute('data-emode') === em);
-            $('rcDompetWrap').classList.toggle('hidden', em === 'budget');
+            $('rcDompetWrap').classList.remove('hidden');
             $('rcKatWrap').classList.toggle('hidden', em !== 'bebas');
             $('rcBudgetWrap').classList.toggle('hidden', em !== 'budget');
             $('rcTagihanWrap').classList.toggle('hidden', em !== 'tagihan');
@@ -7193,7 +7164,7 @@
         var data = readReviewPayload();
         if (data.expMode === 'budget' && !data.budgetId) { showToast('Pilih Pos Budget terlebih dahulu.', 'error'); return; }
         if (data.expMode === 'tagihan' && !data.tagihanId) { showToast('Pilih Tagihan Bulanan terlebih dahulu.', 'error'); return; }
-        if (data.expMode !== 'budget' && !data.dompetId) { showToast('Pilih dompet sumber (buat dompet dulu jika kosong).', 'error'); return; }
+        if (!data.dompetId) { showToast('Pilih dompet sumber (buat dompet dulu jika kosong).', 'error'); return; }
         if (!data.nominal || data.nominal <= 0) { showToast('Total akhir belanja wajib lebih dari Rp 0.', 'error'); return; }
         var btn = this;
         setBtnBusy(btn, true, 'Menyimpan...');
@@ -10080,8 +10051,6 @@
       else if (action === 'edit-target') openTargetModal(state.records.targets[id]);
       else if (action === 'open-budget-modal') openBudgetModal();
       else if (action === 'edit-budget') openBudgetModal(state.records.budgets[id]);
-      else if (action === 'setor-budget') openTrxModal('SetorBudget', '', { budgetId: id });
-      else if (action === 'tarik-budget') openTrxModal('TarikBudget', '', { budgetId: id });
       else if (action === 'cat-budget-trx') openTrxModal('Pengeluaran', '', { budgetId: id, expMode: 'budget' });
       else if (action === 'del-budget') {
         if (!canWrite()) { showToast('Mode Lihat Saja: tidak dapat menghapus budget.', 'error'); return; }
