@@ -3438,6 +3438,184 @@
     animation: pxQuadPulse 2.8s ease-in-out infinite;
   }
   .brand-logo rect:nth-of-type(2), .lock-logo rect:nth-of-type(2) { animation-delay: 0.35s; }
+
+  /* =====================================================================
+     MAINTENANCE OVERLAY (SYNC DENGAN DEV.SAVINGIKI.MY.ID)
+     ===================================================================== */
+  .mtn-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(to right, rgba(26, 26, 46, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(26, 26, 46, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+    overflow-y: auto;
+    animation: pxDrawerFade 0.2s ease-out;
+  }
+  .mtn-box {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: var(--border-lg);
+    border-radius: 8px;
+    box-shadow: 8px 8px 0 var(--ink);
+    overflow: hidden;
+    animation: pxFolderEnter 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+  }
+  .mtn-head {
+    background: var(--yellow);
+    border-bottom: var(--border-lg);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .mtn-gear-wrap {
+    width: 54px;
+    height: 54px;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--peach);
+    box-shadow: 3px 3px 0 var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mtn-gear-svg {
+    width: 30px;
+    height: 30px;
+    shape-rendering: crispEdges;
+    animation: mtnGearSpin 6s linear infinite;
+  }
+  @keyframes mtnGearSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .mtn-title {
+    margin: 6px 0 0;
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .mtn-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mtn-msg {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .mtn-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mtn-cd-cell {
+    border: var(--border);
+    border-radius: 6px;
+    background: var(--blue);
+    box-shadow: var(--shadow-sm);
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .mtn-cd-cell:nth-child(2) { background: var(--mint); }
+  .mtn-cd-cell:nth-child(3) { background: var(--lilac); }
+  .mtn-cd-cell:nth-child(4) { background: var(--cream); }
+  .mtn-cd-num {
+    display: block;
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .mtn-cd-lbl {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .mtn-eta-note {
+    padding: 9px 12px;
+    border: var(--border);
+    border-radius: 6px;
+    background: var(--surface-alt);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mtn-live-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .mtn-live-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1.5px solid var(--ink);
+    background: var(--peach-strong);
+    animation: mtnPulseDot 1.6s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes mtnPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.75); opacity: 0.45; }
+  }
+  .mtn-bypass-box {
+    border: var(--border);
+    border-radius: 6px;
+    background: var(--cream);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mtn-admin-banner {
+    margin-bottom: 14px;
+    padding: 9px 12px;
+    border: var(--border);
+    border-radius: 6px;
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mtn-gear-svg, .mtn-live-dot, .mtn-overlay, .mtn-box { animation: none !important; }
+  }
   .brand-logo rect:nth-of-type(3), .lock-logo rect:nth-of-type(3) { animation-delay: 0.7s; }
   .brand-logo rect:nth-of-type(4), .lock-logo rect:nth-of-type(4) { animation-delay: 1.05s; }
 
@@ -3691,6 +3869,10 @@
         <div id="previewBanner" class="preview-pill hidden" style="justify-content:space-between;flex-wrap:wrap;">
           <span>Mode Pratinjau Offline — Hubungkan URL Web App Google Apps Script untuk membaca dan menyimpan data asli.</span>
           <button type="button" class="btn btn-blue btn-sm" data-action="open-server-modal">Hubungkan Server</button>
+        </div>
+        <div id="maintenanceAdminBanner" class="mtn-admin-banner hidden">
+          <span>MODE MAINTENANCE AKTIF — Pengguna biasa sedang diblokir (Anda masuk via Akses Bypass Admin).</span>
+          <a href="https://dev.savingiki.my.id" target="_blank" rel="noopener" class="btn btn-sm btn-mint">Buka Panel Dev</a>
         </div>
 
         <!-- VIEW: BERANDA -->
@@ -4349,6 +4531,61 @@
   <div id="ytPlayerDock" class="sp-yt-hidden"><div id="ytPlayerFrame"></div></div>
   <div id="miniPlayerBar" class="mini-player-bar hidden"></div>
 
+  <!-- Full-Screen Real-Time Maintenance Overlay (Controlled from dev.savingiki.my.id) -->
+  <div id="maintenanceOverlay" class="mtn-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mtnTitleText">
+    <div class="mtn-box">
+      <div class="mtn-head">
+        <div class="mtn-gear-wrap" aria-hidden="true">
+          <svg class="mtn-gear-svg" viewBox="0 0 16 16" fill="none">
+            <rect x="6" y="1" width="4" height="2" fill="#1A1A2E"/>
+            <rect x="6" y="13" width="4" height="2" fill="#1A1A2E"/>
+            <rect x="1" y="6" width="2" height="4" fill="#1A1A2E"/>
+            <rect x="13" y="6" width="2" height="4" fill="#1A1A2E"/>
+            <rect x="3" y="3" width="2" height="2" fill="#1A1A2E"/>
+            <rect x="11" y="3" width="2" height="2" fill="#1A1A2E"/>
+            <rect x="3" y="11" width="2" height="2" fill="#1A1A2E"/>
+            <rect x="11" y="11" width="2" height="2" fill="#1A1A2E"/>
+            <rect x="4" y="4" width="8" height="8" fill="#1A1A2E"/>
+            <rect x="6" y="6" width="4" height="4" fill="#FFE066"/>
+          </svg>
+        </div>
+        <div style="min-width:0;flex:1;">
+          <span class="badge badge-peach badge-pixel">MAINTENANCE MODE</span>
+          <h2 id="mtnTitleText" class="mtn-title">Sedang Maintenance</h2>
+        </div>
+      </div>
+      <div class="mtn-body">
+        <p id="mtnMsgText" class="mtn-msg">Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!</p>
+        <div id="mtnCountdownWrap" class="mtn-countdown hidden">
+          <div class="mtn-cd-cell"><span id="mtnCdDays" class="mtn-cd-num">00</span><span class="mtn-cd-lbl">Hari</span></div>
+          <div class="mtn-cd-cell"><span id="mtnCdHours" class="mtn-cd-num">00</span><span class="mtn-cd-lbl">Jam</span></div>
+          <div class="mtn-cd-cell"><span id="mtnCdMins" class="mtn-cd-num">00</span><span class="mtn-cd-lbl">Menit</span></div>
+          <div class="mtn-cd-cell"><span id="mtnCdSecs" class="mtn-cd-num">00</span><span class="mtn-cd-lbl">Detik</span></div>
+        </div>
+        <div id="mtnEtaNote" class="mtn-eta-note hidden">
+          <span id="mtnEtaLabel">Estimasi selesai: -</span>
+          <span id="mtnUpdatedLabel" class="mono"></span>
+        </div>
+        <div class="mtn-live-row">
+          <span class="mtn-live-dot" aria-hidden="true"></span>
+          <span id="mtnLiveText">Memeriksa status otomatis setiap 5 detik — halaman pulih otomatis saat selesai.</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnMtnCheckNow" class="btn btn-mint" style="flex:1 1 150px;">Cek Status Sekarang</button>
+          <button type="button" id="btnMtnOpenBypass" class="btn btn-lilac btn-sm hidden">Masuk Admin</button>
+        </div>
+        <form id="mtnBypassForm" class="mtn-bypass-box hidden">
+          <label for="mtnBypassPinInput" style="font-size:12px;font-weight:800;">PIN Admin (Akses Bypass Testing)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="mtnBypassPinInput" class="input mono" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Admin" style="flex:1 1 140px;">
+            <button type="submit" id="btnMtnBypassSubmit" class="btn btn-primary btn-sm">Masuk</button>
+          </div>
+          <div id="mtnBypassError" class="error-pill hidden" style="margin-top:0;"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
 (function() {
   'use strict';
@@ -4511,7 +4748,9 @@
     offlineQueueCount: 0,
     localTracks: [],
     nowPlayingKey: '',
-    nowPlayingType: ''
+    nowPlayingType: '',
+    maintenance: null,
+    maintenanceVisible: false
   };
 
   var modalCleanup = null;
@@ -5231,6 +5470,10 @@
           forceLocalDisconnect('Integrasi server telah diputuskan oleh Admin untuk semua perangkat.');
           return;
         }
+        if (errMsg.indexOf('MAINTENANCE_MODE:') === 0) {
+          applyMaintenanceState(parseMaintenanceErrorPayload(errMsg), true);
+          return;
+        }
         if (errMsg.indexOf('UNAUTHORIZED') !== -1) {
           state.connStatus = 'connected';
           updateConnectionUi();
@@ -5364,15 +5607,16 @@
 
   function parseGithubConfigObj(cfg, repo) {
     if (!cfg || typeof cfg !== 'object') return { found: false };
+    var mtn = (cfg.maintenance && typeof cfg.maintenance === 'object') ? cfg.maintenance : null;
     var isActive = cfg.active !== false && !!(cfg.webAppUrl || cfg.serverUrl || cfg.apiUrl);
     var urlVal = String(cfg.webAppUrl || cfg.serverUrl || cfg.apiUrl || '').trim();
     if (cfg.active === false) {
-      return { found: true, active: false, webAppUrl: '', repo: cfg.repo || repo };
+      return { found: true, active: false, webAppUrl: '', repo: cfg.repo || repo, maintenance: mtn };
     }
     if (isActive && validateGasWebAppUrl(urlVal).ok) {
-      return { found: true, active: true, webAppUrl: urlVal, repo: cfg.repo || repo };
+      return { found: true, active: true, webAppUrl: urlVal, repo: cfg.repo || repo, maintenance: mtn };
     }
-    return { found: true, active: false, webAppUrl: '', repo: cfg.repo || repo };
+    return { found: true, active: false, webAppUrl: '', repo: cfg.repo || repo, maintenance: mtn };
   }
 
   function fetchGlobalGithubConfig(repo, callback) {
@@ -5663,7 +5907,7 @@
             '<input id="modalGhTokenInp" class="input mono" type="password" placeholder="' + (state.hasGithubSync ? '(Sudah tersimpan — kosongkan)' : 'github_pat_...') + '">' +
           '</div>' +
           (needAdminPin
-            ? '<div class="field form-full"><label for="modalAdminPinInp">PIN Admin * (Wajib untuk simpan / putuskan semua perangkat)</label><input id="modalAdminPinInp" class="input mono" type="password" inputmode="numeric" maxlength="6" required placeholder="Masukkan PIN Admin"></div>'
+            ? '<div class="field form-full"><label for="modalAdminPinInp">PIN Admin * (Wajib untuk simpan / putuskan semua perangkat)</label><input id="modalAdminPinInp" class="input mono" type="password" inputmode="numeric" maxlength="6" required placeholder="Masukkan PIN Admin (default: 272727)"></div>'
             : '') +
         '</div>' +
         '<div id="modalServerMsg" class="receipt-notice-box mt-12 hidden"></div>' +
@@ -5910,6 +6154,7 @@
     applyBrand();
     applyAccessControl();
     updateConnectionUi();
+    syncMaintenanceAdminBanner();
     var target = hasAccess(state.activeNav) ? state.activeNav : firstAllowedMenu();
     navigateTo(target, true);
   }
@@ -5959,6 +6204,16 @@
           }
           saveApiUrlStorage(gCfg.webAppUrl);
           updateConnectionUi();
+          if (gCfg.maintenance && gCfg.maintenance.enabled === true) {
+            state.maintenance = gCfg.maintenance;
+            var savedTokMtn = getSavedToken();
+            if (gCfg.maintenance.allowAdminBypass !== false && savedTokMtn) {
+              continueBootWithBackend();
+            } else {
+              showMaintenanceOverlay(gCfg.maintenance);
+            }
+            return;
+          }
           continueBootWithBackend();
           return;
         }
@@ -13284,6 +13539,12 @@
             forceLocalDisconnect('Integrasi server telah diputuskan oleh Admin untuk semua perangkat.');
             return;
           }
+          if (res.data.maintenance) {
+            applyMaintenanceState(res.data.maintenance, false);
+            if (res.data.maintenance.enabled && !isAdminBypassActive()) {
+              return;
+            }
+          }
           if (res.data.webAppUrl && res.data.webAppUrl !== state.apiUrl && validateGasWebAppUrl(res.data.webAppUrl).ok) {
             var nextUrl = res.data.webAppUrl;
             saveApiUrlStorage(nextUrl);
@@ -13378,10 +13639,327 @@
         if (gCfg.repo) state.githubRepo = gCfg.repo;
         saveApiUrlStorage(gCfg.webAppUrl);
         updateConnectionUi();
-        showToast('Integrasi server tersambung kembali otomatis!', 'ok');
-        continueBootWithBackend();
+        if (gCfg.maintenance) applyMaintenanceState(gCfg.maintenance, false);
+        if (!state.maintenanceVisible) {
+          showToast('Integrasi server tersambung kembali otomatis!', 'ok');
+          continueBootWithBackend();
+        }
       }
     });
+  }
+
+  var mtnCountdownTimer = null;
+
+  function parseMaintenanceErrorPayload(errMsg) {
+    var raw = String(errMsg || '');
+    var idx = raw.indexOf('MAINTENANCE_MODE:');
+    if (idx !== -1) {
+      var jsonPart = raw.substring(idx + 17).trim();
+      try {
+        var obj = JSON.parse(jsonPart);
+        if (obj && typeof obj === 'object') return obj;
+      } catch (e) {}
+    }
+    return state.maintenance || {
+      enabled: true,
+      title: 'Sedang Maintenance',
+      message: 'Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!',
+      etaIso: '',
+      allowAdminBypass: true
+    };
+  }
+
+  function isAdminBypassActive() {
+    var m = state.maintenance;
+    return !!(
+      m &&
+      m.enabled &&
+      m.allowAdminBypass !== false &&
+      state.token &&
+      state.role === 'admin' &&
+      state.accessLabel !== 'Preview'
+    );
+  }
+
+  function syncMaintenanceAdminBanner() {
+    var banner = $('maintenanceAdminBanner');
+    if (!banner) return;
+    banner.classList.toggle('hidden', !isAdminBypassActive());
+  }
+
+  function pauseAudioForMaintenance() {
+    try {
+      if (typeof spState !== 'undefined' && spState) {
+        if (spState.audioEl && !spState.audioEl.paused) spState.audioEl.pause();
+        if (spState.ytPlayer && typeof spState.ytPlayer.pauseVideo === 'function') spState.ytPlayer.pauseVideo();
+        spState.playing = false;
+        if (typeof spSyncPlayingUi === 'function') spSyncPlayingUi();
+      }
+    } catch (e) {}
+  }
+
+  function pad2Mtn(n) {
+    return n < 10 ? ('0' + n) : String(n);
+  }
+
+  function parseEtaMs(etaIso) {
+    var s = String(etaIso || '').trim();
+    if (!s) return NaN;
+    var norm = s.replace(' ', 'T');
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(norm)) {
+      norm += ':00+07:00';
+    } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(norm)) {
+      norm += '+07:00';
+    }
+    var ms = Date.parse(norm);
+    return isNaN(ms) ? NaN : ms;
+  }
+
+  function formatEtaDisplay(etaIso) {
+    var s = String(etaIso || '').trim();
+    if (!s) return '';
+    var ms = parseEtaMs(s);
+    if (isNaN(ms)) return s;
+    try {
+      var dt = new Date(ms);
+      return dt.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }) + ' WIB';
+    } catch (e) {
+      return s;
+    }
+  }
+
+  function tickMaintenanceCountdown() {
+    var m = state.maintenance;
+    var wrap = $('mtnCountdownWrap');
+    var etaNote = $('mtnEtaNote');
+    var etaLbl = $('mtnEtaLabel');
+    if (!wrap || !etaNote || !etaLbl) return;
+    if (!m || !m.etaIso) {
+      wrap.classList.add('hidden');
+      if (m && m.updatedAt) {
+        etaNote.classList.remove('hidden');
+        etaLbl.textContent = 'Estimasi selesai: segera kembali';
+      } else {
+        etaNote.classList.add('hidden');
+      }
+      return;
+    }
+    var targetMs = parseEtaMs(m.etaIso);
+    if (isNaN(targetMs)) {
+      wrap.classList.add('hidden');
+      etaNote.classList.remove('hidden');
+      etaLbl.textContent = 'Estimasi: ' + m.etaIso;
+      return;
+    }
+    var diff = Math.max(0, targetMs - Date.now());
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hrs = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    wrap.classList.remove('hidden');
+    etaNote.classList.remove('hidden');
+    $('mtnCdDays').textContent = pad2Mtn(days);
+    $('mtnCdHours').textContent = pad2Mtn(hrs);
+    $('mtnCdMins').textContent = pad2Mtn(mins);
+    $('mtnCdSecs').textContent = pad2Mtn(secs);
+    etaLbl.textContent = diff > 0
+      ? ('Estimasi selesai: ' + formatEtaDisplay(m.etaIso))
+      : 'Estimasi waktu sudah tercapai — sedang finalisasi...';
+  }
+
+  function showMaintenanceOverlay(mCfg) {
+    var m = (mCfg && typeof mCfg === 'object') ? mCfg : {
+      enabled: true,
+      title: 'Sedang Maintenance',
+      message: 'Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!',
+      etaIso: '',
+      allowAdminBypass: true
+    };
+    state.maintenance = m;
+    state.maintenanceVisible = true;
+    closeModal();
+    if ($('moreDrawer')) $('moreDrawer').classList.add('hidden');
+    if ($('btnMoreMenu')) $('btnMoreMenu').classList.remove('is-open');
+    pauseAudioForMaintenance();
+    if ($('appShell')) $('appShell').classList.add('hidden');
+    if ($('lockScreen')) $('lockScreen').classList.add('hidden');
+    if ($('mtnTitleText')) $('mtnTitleText').textContent = m.title || 'Sedang Maintenance';
+    if ($('mtnMsgText')) $('mtnMsgText').textContent = m.message || 'Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!';
+    if ($('mtnUpdatedLabel')) $('mtnUpdatedLabel').textContent = m.updatedAt ? ('Update: ' + m.updatedAt) : '';
+    var allowBp = m.allowAdminBypass !== false;
+    if ($('btnMtnOpenBypass')) $('btnMtnOpenBypass').classList.toggle('hidden', !allowBp);
+    if (!allowBp && $('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
+    if ($('maintenanceOverlay')) $('maintenanceOverlay').classList.remove('hidden');
+    syncMaintenanceAdminBanner();
+    tickMaintenanceCountdown();
+    if (mtnCountdownTimer) clearInterval(mtnCountdownTimer);
+    mtnCountdownTimer = setInterval(tickMaintenanceCountdown, 1000);
+  }
+
+  function hideMaintenanceOverlay(wasJustEnded) {
+    if (mtnCountdownTimer) {
+      clearInterval(mtnCountdownTimer);
+      mtnCountdownTimer = null;
+    }
+    var wasVisible = !!state.maintenanceVisible;
+    state.maintenanceVisible = false;
+    if ($('maintenanceOverlay')) $('maintenanceOverlay').classList.add('hidden');
+    if ($('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
+    if ($('mtnBypassError')) $('mtnBypassError').classList.add('hidden');
+    syncMaintenanceAdminBanner();
+    if (wasVisible) {
+      if (state.token && state.accessLabel !== 'Preview') {
+        if ($('appShell')) $('appShell').classList.remove('hidden');
+        if ($('lockScreen')) $('lockScreen').classList.add('hidden');
+        clearAllCache();
+        navigateTo(hasAccess(state.activeNav) ? state.activeNav : firstAllowedMenu(), true);
+      } else if (state.apiUrl) {
+        continueBootWithBackend();
+      } else {
+        showLockScreen('preview');
+      }
+      if (wasJustEnded) showToast('Maintenance selesai! Website kembali online.', 'ok');
+    }
+  }
+
+  function applyMaintenanceState(mCfg, forceCut) {
+    if (!mCfg || typeof mCfg !== 'object') return;
+    var wasEnabled = !!(state.maintenance && state.maintenance.enabled);
+    state.maintenance = mCfg;
+    if (mCfg.enabled) {
+      if (!forceCut && isAdminBypassActive()) {
+        if (state.maintenanceVisible) hideMaintenanceOverlay(false);
+        syncMaintenanceAdminBanner();
+        if (!wasEnabled) showToast('Maintenance Mode AKTIF (Anda tetap masuk via Bypass Admin).', 'info');
+        return;
+      }
+      if (!state.maintenanceVisible) {
+        showMaintenanceOverlay(mCfg);
+      } else {
+        if ($('mtnTitleText')) $('mtnTitleText').textContent = mCfg.title || 'Sedang Maintenance';
+        if ($('mtnMsgText')) $('mtnMsgText').textContent = mCfg.message || 'Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!';
+        if ($('mtnUpdatedLabel')) $('mtnUpdatedLabel').textContent = mCfg.updatedAt ? ('Update: ' + mCfg.updatedAt) : '';
+        var allowBp = mCfg.allowAdminBypass !== false;
+        if ($('btnMtnOpenBypass')) $('btnMtnOpenBypass').classList.toggle('hidden', !allowBp);
+        if (!allowBp && $('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
+        tickMaintenanceCountdown();
+      }
+    } else {
+      syncMaintenanceAdminBanner();
+      if (state.maintenanceVisible) hideMaintenanceOverlay(true);
+      else if (wasEnabled) showToast('Maintenance Mode dimatikan. Website kembali normal!', 'ok');
+    }
+  }
+
+  function bindMaintenanceOverlayEvents() {
+    var btnCheck = $('btnMtnCheckNow');
+    if (btnCheck) {
+      btnCheck.addEventListener('click', function() {
+        var btn = this;
+        setBtnBusy(btn, true, 'Mengecek...');
+        var doneUi = function() { setBtnBusy(btn, false); };
+        if (state.apiUrl) {
+          pingExternalUrl(state.apiUrl, function(res) {
+            doneUi();
+            if (res.ok && res.data && res.data.maintenance) {
+              applyMaintenanceState(res.data.maintenance, false);
+              if (res.data.maintenance.enabled) {
+                showToast('Masih dalam maintenance. Coba lagi sebentar ya.', 'info');
+              }
+            } else {
+              showToast('Belum bisa terhubung ke server. Coba lagi.', 'error');
+            }
+          }, state.token || '', '');
+        } else {
+          fetchGlobalGithubConfig(state.githubRepo || detectGithubRepo(), function(gCfg) {
+            doneUi();
+            if (gCfg && gCfg.found) {
+              if (gCfg.active && gCfg.webAppUrl) saveApiUrlStorage(gCfg.webAppUrl);
+              if (gCfg.maintenance) applyMaintenanceState(gCfg.maintenance, false);
+              else if (gCfg.active && gCfg.webAppUrl) hideMaintenanceOverlay(true);
+            }
+          });
+        }
+      });
+    }
+    var btnBypass = $('btnMtnOpenBypass');
+    if (btnBypass) {
+      btnBypass.addEventListener('click', function() {
+        var form = $('mtnBypassForm');
+        if (!form) return;
+        form.classList.toggle('hidden');
+        if ($('mtnBypassError')) $('mtnBypassError').classList.add('hidden');
+        if (!form.classList.contains('hidden') && $('mtnBypassPinInput')) {
+          $('mtnBypassPinInput').value = '';
+          $('mtnBypassPinInput').focus();
+        }
+      });
+    }
+    var bypassForm = $('mtnBypassForm');
+    if (bypassForm) {
+      bypassForm.addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var pin = ($('mtnBypassPinInput') ? $('mtnBypassPinInput').value : '').trim();
+        var errBox = $('mtnBypassError');
+        if (errBox) errBox.classList.add('hidden');
+        if (!/^\d{4,6}$/.test(pin)) {
+          if (errBox) {
+            errBox.textContent = 'Masukkan PIN Admin 4-6 digit angka.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!state.apiUrl) {
+          if (errBox) {
+            errBox.textContent = 'Server belum terhubung. Tunggu sebentar atau buka dev.savingiki.my.id.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+        var btn = $('btnMtnBypassSubmit');
+        setBtnBusy(btn, true, 'Verifikasi...');
+        callDirectGasEndpoint(state.apiUrl, 'verifyAdminForDev', [pin], function(res) {
+          setBtnBusy(btn, false);
+          if (!res.ok || !res.data || !res.data.token) {
+            if (errBox) {
+              errBox.textContent = (res && res.error) || 'PIN Admin tidak sesuai.';
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          var d = res.data;
+          if (d.maintenance && d.maintenance.enabled && d.maintenance.allowAdminBypass === false) {
+            if (errBox) {
+              errBox.textContent = 'Akses Bypass Admin sedang dinonaktifkan dari panel Dev.';
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          saveToken(d.token);
+          state.role = 'admin';
+          state.accessLevel = 'edit';
+          state.accessLabel = 'Admin';
+          state.allowedMenus = ALL_MENUS.slice();
+          state.appName = d.appName || state.appName;
+          state.ownerName = d.ownerName || state.ownerName;
+          state.maintenance = d.maintenance || state.maintenance;
+          if ($('mtnBypassPinInput')) $('mtnBypassPinInput').value = '';
+          if (mtnCountdownTimer) { clearInterval(mtnCountdownTimer); mtnCountdownTimer = null; }
+          state.maintenanceVisible = false;
+          if ($('maintenanceOverlay')) $('maintenanceOverlay').classList.add('hidden');
+          if ($('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
+          enterApp(false);
+          showToast('Masuk via Akses Bypass Admin!', 'ok');
+        });
+      });
+    }
   }
 
   function startGlobalSyncWatcher() {
@@ -13389,7 +13967,7 @@
     if (syncWatchTimer) clearInterval(syncWatchTimer);
     syncWatchTimer = setInterval(function() {
       checkLiveGlobalSync(false);
-    }, 6000);
+    }, 5000);
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'visible') checkLiveGlobalSync(true);
     });
@@ -15519,6 +16097,7 @@
      ===================================================================== */
   bindAuthEvents();
   bindEvents();
+  bindMaintenanceOverlayEvents();
   registerPwaEvents();
   bootApp();
   startGlobalSyncWatcher();
