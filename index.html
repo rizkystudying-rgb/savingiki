@@ -2806,45 +2806,104 @@
     font-family: 'JetBrains Mono', monospace;
   }
 
-  /* Visual Wallet Card Picker (+ Transaksi & Scan Struk) */
-  .wallet-picker-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 8px;
+  /* Visual Wallet Dropdown Picker (+ Transaksi & Scan Struk) */
+  .wp-dd {
+    position: relative;
     margin-top: 4px;
   }
-  @media (max-width: 480px) {
-    .wallet-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .wallet-pick-card {
+  .wp-dd-trigger {
+    width: 100%;
     border: 2px solid var(--ink);
     border-radius: 8px;
     background: var(--surface);
     color: var(--ink);
-    padding: 7px 8px;
+    padding: 8px 10px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 10px;
     text-align: left;
     cursor: pointer;
     box-shadow: 2px 2px 0 var(--ink);
-    transition: transform 0.1s ease, background 0.12s ease;
+    transition: background 0.12s ease, transform 0.1s ease;
     min-width: 0;
   }
-  .wallet-pick-card .wallet-logo-box {
-    width: 32px;
-    height: 32px;
+  .wp-dd-trigger:hover { background: var(--cream); }
+  .wp-dd.is-open .wp-dd-trigger {
+    background: var(--yellow);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .wp-dd-main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  .wp-dd-trigger .wallet-logo-box,
+  .wp-dd-opt .wallet-logo-box {
+    width: 30px;
+    height: 30px;
     font-size: 9px;
     border-radius: 7px;
+    flex-shrink: 0;
   }
-  .wallet-pick-card.active {
+  .wp-dd-arrow {
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    flex-shrink: 0;
+    padding: 2px 4px;
+    transition: transform 0.14s ease;
+  }
+  .wp-dd.is-open .wp-dd-arrow {
+    transform: rotate(180deg);
+  }
+  .wp-dd-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);
+    z-index: 60;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 var(--ink);
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 5px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .wp-dd.is-open .wp-dd-menu {
+    display: flex;
+  }
+  .wp-dd-opt {
+    width: 100%;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .wp-dd-opt:hover {
+    background: var(--cream);
+    border-color: var(--ink);
+  }
+  .wp-dd-opt.active {
     background: var(--yellow);
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--ink);
+    border-color: var(--ink);
   }
   .wallet-pick-meta { min-width: 0; flex: 1; }
   .wallet-pick-name {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     line-height: 1.2;
     white-space: nowrap;
@@ -2852,7 +2911,7 @@
     text-overflow: ellipsis;
   }
   .wallet-pick-bal {
-    font-size: 10px;
+    font-size: 10.5px;
     font-family: 'JetBrains Mono', monospace;
     color: var(--ink-soft);
     margin-top: 1px;
@@ -3828,6 +3887,8 @@
     latestSaldoBebas: 0,
     receiptOcrMode: 'drive',
     lastDataSig: {},
+    lastSeenLoginEvtId: '',
+    loginEvtSeeded: false,
     offlineQueueCount: 0,
     localTracks: [],
     nowPlayingKey: '',
@@ -4979,7 +5040,7 @@
             '<input id="modalGhTokenInp" class="input mono" type="password" placeholder="' + (state.hasGithubSync ? '(Sudah tersimpan — kosongkan)' : 'github_pat_...') + '">' +
           '</div>' +
           (needAdminPin
-            ? '<div class="field form-full"><label for="modalAdminPinInp">PIN Admin * (Wajib untuk simpan / putuskan semua perangkat)</label><input id="modalAdminPinInp" class="input mono" type="password" inputmode="numeric" maxlength="6" required placeholder="Masukkan PIN Admin"></div>'
+            ? '<div class="field form-full"><label for="modalAdminPinInp">PIN Admin * (Wajib untuk simpan / putuskan semua perangkat)</label><input id="modalAdminPinInp" class="input mono" type="password" inputmode="numeric" maxlength="6" required placeholder="Masukkan PIN Admin (default: 272727)"></div>'
             : '') +
         '</div>' +
         '<div id="modalServerMsg" class="receipt-notice-box mt-12 hidden"></div>' +
@@ -5389,27 +5450,31 @@
       }
       var btn = $('btnLoginPin');
       setBtnBusy(btn, true, '...');
-      gasCall('loginWithPin', [pin, getClientDeviceInfo()], function(res) {
-        setBtnBusy(btn, false);
-        saveToken(res.token);
-        state.role = res.role || 'admin';
-        state.accessLevel = res.accessLevel || 'edit';
-        state.accessLabel = res.label || 'Admin';
-        state.allowedMenus = Array.isArray(res.allowedMenus) ? res.allowedMenus : ALL_MENUS.slice();
-        state.appName = res.appName || state.appName;
-        state.ownerName = res.ownerName || state.ownerName;
-        state.currency = res.currency || state.currency;
-        state.selectedMatkul = '';
-        state.activeNav = firstAllowedMenu();
-        clearAllCache();
-        enterApp(false);
-        showToast('Masuk sebagai ' + state.accessLabel + '!', 'ok');
-      }, function(err) {
-        setBtnBusy(btn, false);
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-        $('loginPinInput').value = '';
-        renderPinDots(0);
+      fetchClientDeviceAndGeo(function(meta) {
+        gasCall('loginWithPin', [pin, meta.deviceInfo, meta.ipAddress, meta.lokasi], function(res) {
+          setBtnBusy(btn, false);
+          saveToken(res.token);
+          state.role = res.role || 'admin';
+          state.accessLevel = res.accessLevel || 'edit';
+          state.accessLabel = res.label || 'Admin';
+          state.allowedMenus = Array.isArray(res.allowedMenus) ? res.allowedMenus : ALL_MENUS.slice();
+          state.appName = res.appName || state.appName;
+          state.ownerName = res.ownerName || state.ownerName;
+          state.currency = res.currency || state.currency;
+          state.selectedMatkul = '';
+          state.activeNav = firstAllowedMenu();
+          state.lastSeenLoginEvtId = '';
+          state.loginEvtSeeded = false;
+          clearAllCache();
+          enterApp(false);
+          showToast('Masuk sebagai ' + state.accessLabel + '!', 'ok');
+        }, function(err) {
+          setBtnBusy(btn, false);
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          $('loginPinInput').value = '';
+          renderPinDots(0);
+        });
       });
     });
   }
@@ -5802,9 +5867,9 @@
               '<div id="dashCurrentPrayer" class="dash-prayer-now mt-8">' + esc(pInfo.currentLabel) + '</div>' +
               '<div id="dashNextPrayer" class="form-hint" style="color:var(--ink);font-weight:700;margin-top:4px;">' + esc(pInfo.nextLabel) + '</div>' +
             '</div>' +
-            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">' +
-              '<span class="badge badge-yellow">Rajin: ' + esc((sh.stats && sh.stats.diligentPct) || 0) + '%</span>' +
-              '<button type="button" class="btn btn-sm" data-nav="rutinitas">Buka Checklist</button>' +
+            '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;">' +
+              '<span class="badge badge-yellow" style="white-space:nowrap;">Rajin: ' + esc((sh.stats && sh.stats.diligentPct) || 0) + '%</span>' +
+              '<button type="button" class="btn btn-sm" style="white-space:nowrap;" data-nav="rutinitas">Buka Checklist</button>' +
             '</div>' +
           '</div>' +
           '<div class="dash-prayer-pills">' + pillsHtml + '</div>' +
@@ -7253,11 +7318,13 @@
     if (activeList.length === 0) {
       return '<input type="hidden" id="' + esc(hiddenId) + '" value=""><p class="form-hint">(Buat dompet dulu di tab Dompet)</p>';
     }
-    var cards = '';
+    var curWallet = activeList[0];
+    var opts = '';
     for (var j = 0; j < activeList.length; j++) {
       var w = activeList[j];
-      cards +=
-        '<button type="button" class="wallet-pick-card' + (w.id === chosen ? ' active' : '') + '" data-wp-id="' + esc(w.id) + '">' +
+      if (w.id === chosen) curWallet = w;
+      opts +=
+        '<button type="button" class="wp-dd-opt' + (w.id === chosen ? ' active' : '') + '" data-wp-id="' + esc(w.id) + '">' +
           renderWalletLogoHtml(w.logoUrl, w.namaDompet) +
           '<div class="wallet-pick-meta">' +
             '<div class="wallet-pick-name">' + esc(w.namaDompet) + '</div>' +
@@ -7265,23 +7332,76 @@
           '</div>' +
         '</button>';
     }
-    return '<input type="hidden" id="' + esc(hiddenId) + '" value="' + esc(chosen) + '"><div class="wallet-picker-grid">' + cards + '</div>';
+    var curInner =
+      renderWalletLogoHtml(curWallet.logoUrl, curWallet.namaDompet) +
+      '<div class="wallet-pick-meta">' +
+        '<div class="wallet-pick-name">' + esc(curWallet.namaDompet) + '</div>' +
+        '<div class="wallet-pick-bal">' + esc(formatMoney(curWallet.saldoSaatIni)) + '</div>' +
+      '</div>';
+    return (
+      '<input type="hidden" id="' + esc(hiddenId) + '" value="' + esc(curWallet.id) + '">' +
+      '<div class="wp-dd" data-wp-dd="' + esc(hiddenId) + '">' +
+        '<button type="button" class="wp-dd-trigger" aria-expanded="false">' +
+          '<div class="wp-dd-main">' + curInner + '</div>' +
+          '<span class="wp-dd-arrow">&#9662;</span>' +
+        '</button>' +
+        '<div class="wp-dd-menu">' + opts + '</div>' +
+      '</div>'
+    );
   }
 
   function bindWalletPicker(wrapId, hiddenId) {
     var wrap = $(wrapId);
     if (!wrap) return;
-    wrap.addEventListener('click', function(ev) {
-      var btn = ev.target.closest('.wallet-pick-card');
+    var dd = wrap.querySelector('.wp-dd');
+    var trigger = wrap.querySelector('.wp-dd-trigger');
+    var menu = wrap.querySelector('.wp-dd-menu');
+    if (!dd || !trigger || !menu) return;
+    function setOpen(flag) {
+      dd.classList.toggle('is-open', flag);
+      trigger.setAttribute('aria-expanded', flag ? 'true' : 'false');
+      if (flag && typeof menu.scrollIntoView === 'function') {
+        try { menu.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      }
+    }
+    trigger.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      var willOpen = !dd.classList.contains('is-open');
+      var others = document.querySelectorAll('.wp-dd.is-open');
+      for (var k = 0; k < others.length; k++) {
+        others[k].classList.remove('is-open');
+        var ot = others[k].querySelector('.wp-dd-trigger');
+        if (ot) ot.setAttribute('aria-expanded', 'false');
+      }
+      setOpen(willOpen);
+    });
+    menu.addEventListener('click', function(ev) {
+      var btn = ev.target.closest('.wp-dd-opt');
       if (!btn) return;
+      ev.stopPropagation();
       var wid = btn.getAttribute('data-wp-id') || '';
       var hid = $(hiddenId);
       if (hid) hid.value = wid;
-      var all = wrap.querySelectorAll('.wallet-pick-card');
+      var mainBox = trigger.querySelector('.wp-dd-main');
+      if (mainBox) mainBox.innerHTML = btn.innerHTML;
+      var all = menu.querySelectorAll('.wp-dd-opt');
       for (var i = 0; i < all.length; i++) {
         all[i].classList.toggle('active', all[i].getAttribute('data-wp-id') === wid);
       }
+      setOpen(false);
     });
+    if (!window._khWpDdOutsideBound) {
+      window._khWpDdOutsideBound = true;
+      document.addEventListener('click', function(ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('.wp-dd')) return;
+        var openDds = document.querySelectorAll('.wp-dd.is-open');
+        for (var j = 0; j < openDds.length; j++) {
+          openDds[j].classList.remove('is-open');
+          var t = openDds[j].querySelector('.wp-dd-trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
   }
 
   function openDompetModal(editItem) {
@@ -10824,56 +10944,185 @@
 
   function getClientDeviceInfo() {
     var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    var mtp = (typeof navigator !== 'undefined' && navigator.maxTouchPoints) ? navigator.maxTouchPoints : 0;
     var os = 'Perangkat';
     if (/android/i.test(ua)) os = 'HP Android';
     else if (/iphone/i.test(ua)) os = 'iPhone';
     else if (/ipad/i.test(ua)) os = 'iPad';
+    else if (/macintosh/i.test(ua) && mtp > 1) os = 'iPad';
+    else if (/linux/i.test(ua) && mtp > 0) os = 'HP Android (Desktop)';
     else if (/windows/i.test(ua)) os = 'PC Windows';
     else if (/macintosh|mac os/i.test(ua)) os = 'Mac';
     else if (/linux/i.test(ua)) os = 'Linux';
     var br = 'Browser';
     if (/edg/i.test(ua)) br = 'Edge';
-    else if (/chrome/i.test(ua) && !/opr/i.test(ua)) br = 'Chrome';
+    else if (/samsungbrowser/i.test(ua)) br = 'Samsung Internet';
+    else if (/opr|opera/i.test(ua)) br = 'Opera';
+    else if (/chrome/i.test(ua)) br = 'Chrome';
     else if (/firefox/i.test(ua)) br = 'Firefox';
     else if (/safari/i.test(ua)) br = 'Safari';
-    else if (/opr|opera/i.test(ua)) br = 'Opera';
     return os + ' • ' + br;
   }
 
+  function fetchClientDeviceAndGeo(cb) {
+    var done = false;
+    var devText = getClientDeviceInfo();
+    var ipAddr = '';
+    var lokasiTxt = '';
+    var pending = 2;
+    function finish() {
+      if (done) return;
+      done = true;
+      cb({ deviceInfo: devText, ipAddress: ipAddr, lokasi: lokasiTxt });
+    }
+    var timer = setTimeout(finish, 2200);
+    function stepDone() {
+      pending--;
+      if (pending <= 0) {
+        clearTimeout(timer);
+        finish();
+      }
+    }
+    // 1. Deteksi model perangkat akurat lewat userAgentData (Chrome Android modern)
+    try {
+      if (typeof navigator !== 'undefined' && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+        navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']).then(function(hv) {
+          var ua = (navigator.userAgent || '');
+          var br = 'Browser';
+          if (/edg/i.test(ua)) br = 'Edge';
+          else if (/samsungbrowser/i.test(ua)) br = 'Samsung Internet';
+          else if (/opr|opera/i.test(ua)) br = 'Opera';
+          else if (/chrome/i.test(ua)) br = 'Chrome';
+          else if (/firefox/i.test(ua)) br = 'Firefox';
+          else if (/safari/i.test(ua)) br = 'Safari';
+          var plat = String((hv && hv.platform) || '');
+          var model = String((hv && hv.model) || '').trim();
+          var pv = String((hv && hv.platformVersion) || '').split('.')[0];
+          if (/android/i.test(plat)) {
+            devText = 'HP Android' + (pv && pv !== '0' ? (' ' + pv) : '') + (model ? (' (' + model + ')') : '') + ' • ' + br;
+          } else if (/ios/i.test(plat) && model) {
+            devText = model + ' • ' + br;
+          } else if (/windows/i.test(plat)) {
+            devText = 'PC Windows • ' + br;
+          } else if (/mac/i.test(plat)) {
+            devText = 'Mac • ' + br;
+          } else if (model) {
+            devText = model + ' • ' + br;
+          }
+          stepDone();
+        }).catch(stepDone);
+      } else {
+        stepDone();
+      }
+    } catch (eDev) { stepDone(); }
+    // 2. Deteksi IP & perkiraan kota/region via geojs.io (fallback ipwho.is)
+    if (typeof fetch !== 'function' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      stepDone();
+      return;
+    }
+    fetch('https://get.geojs.io/v1/ip/geo.json')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d && d.ip) ipAddr = String(d.ip).trim();
+        var parts = [];
+        if (d && d.city) parts.push(String(d.city).trim());
+        if (d && d.region && String(d.region).trim() !== String(d.city || '').trim()) parts.push(String(d.region).trim());
+        else if (d && d.country) parts.push(String(d.country).trim());
+        if (parts.length > 0) lokasiTxt = parts.join(', ');
+        if (!ipAddr || !lokasiTxt) throw new Error('incomplete');
+        stepDone();
+      })
+      .catch(function() {
+        fetch('https://ipwho.is/')
+          .then(function(r2) { return r2.json(); })
+          .then(function(d2) {
+            if (d2 && d2.success !== false) {
+              if (!ipAddr && d2.ip) ipAddr = String(d2.ip).trim();
+              var p2 = [];
+              if (d2.city) p2.push(String(d2.city).trim());
+              if (d2.region) p2.push(String(d2.region).trim());
+              else if (d2.country) p2.push(String(d2.country).trim());
+              if (!lokasiTxt && p2.length > 0) lokasiTxt = p2.join(', ');
+            }
+            stepDone();
+          })
+          .catch(stepDone);
+      });
+  }
+
   function openPinLogModal(pinId, pinLabel) {
-    var body = '<div id="pinLogBody">' + renderLoadingHtml('Memuat riwayat akses...') + '</div>';
-    var foot = '<button type="button" class="btn btn-sm" id="pinLogClose">Tutup</button>';
+    var activeTab = 'online';
+    var cachedRes = null;
+    var body =
+      '<div class="subtab-bar" style="margin-bottom:10px;">' +
+        '<button type="button" class="subtab-btn active" id="plogTabOnline">ONLINE SEKARANG (0)</button>' +
+        '<button type="button" class="subtab-btn" id="plogTabOffline">ARSIP OFFLINE (0)</button>' +
+      '</div>' +
+      '<div id="pinLogBody">' + renderLoadingHtml('Memuat riwayat akses...') + '</div>';
+    var foot =
+      '<button type="button" class="btn btn-blue btn-sm" id="pinLogRefresh">Refresh</button>' +
+      '<button type="button" class="btn btn-sm" id="pinLogClose">Tutup</button>';
+    function renderTab() {
+      var box = $('pinLogBody');
+      if (!box || !cachedRes) return;
+      var onList = cachedRes.onlineItems || [];
+      var offList = cachedRes.offlineItems || [];
+      if ($('plogTabOnline')) {
+        $('plogTabOnline').textContent = 'ONLINE SEKARANG (' + onList.length + ')';
+        $('plogTabOnline').classList.toggle('active', activeTab === 'online');
+      }
+      if ($('plogTabOffline')) {
+        $('plogTabOffline').textContent = 'ARSIP OFFLINE (' + offList.length + ')';
+        $('plogTabOffline').classList.toggle('active', activeTab === 'offline');
+      }
+      var list = (activeTab === 'online') ? onList : offList;
+      if (list.length === 0) {
+        box.innerHTML = activeTab === 'online'
+          ? renderEmptyHtml('TIDAK ADA YANG ONLINE', 'Saat ini belum ada perangkat yang sedang aktif menggunakan PIN ini. Cek tab Arsip Offline untuk riwayat sebelumnya.')
+          : renderEmptyHtml('ARSIP OFFLINE KOSONG', 'Belum ada riwayat sesi yang selesai/offline untuk PIN ini.');
+        return;
+      }
+      var html = '<div class="mini-list">';
+      for (var i = 0; i < list.length; i++) {
+        var l = list[i];
+        var badge = l.isOnline
+          ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE</span>'
+          : (l.status === 'Logout' ? '<span class="badge badge-peach">LOGOUT</span>' : '<span class="badge badge-cream">OFFLINE</span>');
+        var geoParts = [];
+        if (l.ipAddress) geoParts.push('IP: ' + esc(l.ipAddress));
+        if (l.lokasi) geoParts.push('Lokasi: ' + esc(l.lokasi));
+        html +=
+          '<div class="mini-item" style="flex-direction:column;gap:4px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">' +
+              '<strong>' + esc(l.deviceInfo) + '</strong>' + badge +
+            '</div>' +
+            '<div class="mono muted" style="font-size:11px;">' +
+              'Masuk: ' + esc(l.loginTime || '-') +
+              (l.lastSeen ? (' &bull; Aktif: ' + esc(l.lastSeen)) : '') +
+              (l.logoutTime ? (' &bull; Keluar: ' + esc(l.logoutTime)) : '') +
+            '</div>' +
+            (geoParts.length > 0 ? ('<div class="mono" style="font-size:11px;color:var(--ink-soft);">' + geoParts.join(' &bull; ') + '</div>') : '') +
+          '</div>';
+      }
+      html += '</div>';
+      box.innerHTML = html;
+    }
+    function fetchLogs() {
+      var box = $('pinLogBody');
+      if (box) box.innerHTML = renderLoadingHtml('Memuat riwayat akses...');
+      gasCall('listLogAksesPin', [state.token, pinId], function(res) {
+        cachedRes = res || { onlineItems: [], offlineItems: [] };
+        renderTab();
+      }, function(err) {
+        if ($('pinLogBody')) $('pinLogBody').innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
+      }, false);
+    }
     openModal('RIWAYAT AKSES — ' + (pinLabel || pinId), body, foot, true, function() {
       $('pinLogClose').addEventListener('click', closeModal);
-      gasCall('listLogAksesPin', [state.token, pinId], function(res) {
-        var list = (res && res.items) || [];
-        if (list.length === 0) {
-          $('pinLogBody').innerHTML = renderEmptyHtml('BELUM ADA RIWAYAT', 'Belum tercatat login perangkat untuk PIN ini.');
-          return;
-        }
-        var html = '<div class="mini-list">';
-        for (var i = 0; i < list.length; i++) {
-          var l = list[i];
-          var badge = l.isOnline
-            ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE</span>'
-            : (l.status === 'Logout' ? '<span class="badge">LOGOUT</span>' : '<span class="badge badge-cream">OFFLINE</span>');
-          html +=
-            '<div class="mini-item" style="flex-direction:column;gap:4px;">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">' +
-                '<strong>' + esc(l.deviceInfo) + '</strong>' + badge +
-              '</div>' +
-              '<div class="mono muted" style="font-size:11px;">' +
-                'Masuk: ' + esc(l.loginTime || '-') +
-                (l.lastSeen ? (' &bull; Aktif: ' + esc(l.lastSeen)) : '') +
-                (l.logoutTime ? (' &bull; Keluar: ' + esc(l.logoutTime)) : '') +
-              '</div>' +
-            '</div>';
-        }
-        html += '</div>';
-        $('pinLogBody').innerHTML = html;
-      }, function(err) {
-        $('pinLogBody').innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
-      }, false);
+      $('pinLogRefresh').addEventListener('click', fetchLogs);
+      $('plogTabOnline').addEventListener('click', function() { activeTab = 'online'; renderTab(); });
+      $('plogTabOffline').addEventListener('click', function() { activeTab = 'offline'; renderTab(); });
+      fetchLogs();
     });
   }
 
@@ -12263,6 +12512,22 @@
               }
             }
           }
+          // Notifikasi real-time di Admin saat ada perangkat yang baru login
+          if (state.token && state.role === 'admin') {
+            var le = res.data.latestLoginEvt || null;
+            var leId = (le && le.id) ? String(le.id) : '';
+            if (!state.loginEvtSeeded) {
+              state.loginEvtSeeded = true;
+              state.lastSeenLoginEvtId = leId;
+            } else if (le && leId && leId !== state.lastSeenLoginEvtId) {
+              state.lastSeenLoginEvtId = leId;
+              var lokTxt = le.lokasi ? (' (' + le.lokasi + ')') : '';
+              showToast('PIN "' + (le.label || le.pinId || 'Custom') + '" baru saja login dari ' + (le.deviceInfo || 'Perangkat') + lokTxt + '!', 'info');
+              if (state.activeNav === 'pengaturan' && typeof loadAksesPin === 'function') {
+                loadAksesPin(true);
+              }
+            }
+          }
           // Sinkronisasi REAL-TIME perubahan data dari Spreadsheet / trigger Drive tanpa refresh
           if (state.token && res.data.dataSig && state.activeNav) {
             var navKey = state.activeNav;
@@ -12531,6 +12796,7 @@
             '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
             (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
             (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-playlist" data-id="' + esc(it.id) + '">Edit</button>' +
             '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-playlist" data-id="' + esc(it.id) + '">Pin</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-playlist" data-id="' + esc(it.id) + '">Hapus</button>' +
           '</div>' +
@@ -13115,36 +13381,42 @@
     spPlayIndex(idx);
   }
 
-  function openPlaylistModal() {
+  function openPlaylistModal(editItem) {
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var isDrive = isEdit && editItem.sumber === 'DriveAudio';
+    var urlFieldHtml = isDrive
+      ? '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink-soft);">File MP3 Google Drive tetap tersimpan. Kamu bisa mengubah judul, artis, mood, atau status pin.</div></div>'
+      : '<div class="field form-full"><label for="plUrl">Link YouTube / Spotify / SoundCloud *</label><input id="plUrl" class="input" type="url" required value="' + esc(isEdit ? (editItem.url || '') : '') + '" placeholder="https://youtu.be/... atau https://open.spotify.com/..."></div>';
     var body =
       '<form id="playlistForm"><div class="form-grid">' +
-        '<div class="field form-full"><label for="plJudul">Judul Lagu / Playlist *</label><input id="plJudul" class="input" required placeholder="Contoh: Lo-Fi Beats Fokus Kuliah"></div>' +
-        '<div class="field"><label for="plArtis">Artis / Channel</label><input id="plArtis" class="input" placeholder="Opsional"></div>' +
-        '<div class="field"><label for="plKat">Mood / Kategori</label><input id="plKat" class="input" value="Fokus Belajar" placeholder="Fokus Belajar / Santai / Semangat"></div>' +
-        '<div class="field form-full"><label for="plUrl">Link YouTube / Spotify / SoundCloud *</label><input id="plUrl" class="input" type="url" required placeholder="https://youtu.be/... atau https://open.spotify.com/..."></div>' +
-        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="plPin" type="checkbox"><span>Sematkan (Pin) di paling atas</span></label></div>' +
+        '<div class="field form-full"><label for="plJudul">Judul Lagu / Playlist *</label><input id="plJudul" class="input" required value="' + esc(isEdit ? (editItem.judul || '') : '') + '" placeholder="Contoh: Lo-Fi Beats Fokus Kuliah"></div>' +
+        '<div class="field"><label for="plArtis">Artis / Channel</label><input id="plArtis" class="input" value="' + esc(isEdit ? (editItem.artis || '') : '') + '" placeholder="Opsional"></div>' +
+        '<div class="field"><label for="plKat">Mood / Kategori</label><input id="plKat" class="input" value="' + esc(isEdit ? (editItem.kategori || 'Fokus Belajar') : 'Fokus Belajar') + '" placeholder="Fokus Belajar / Santai / Semangat"></div>' +
+        urlFieldHtml +
+        '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="plPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '><span>Sematkan (Pin) di paling atas</span></label></div>' +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="plCancel">Batal</button>' +
-      '<button type="submit" form="playlistForm" class="btn btn-primary btn-sm" id="plSave">Simpan Lagu</button>';
-    openModal('TAMBAH LINK PLAYLIST', body, foot, true, function() {
+      '<button type="submit" form="playlistForm" class="btn btn-primary btn-sm" id="plSave">' + (isEdit ? 'Simpan Perubahan' : 'Simpan Lagu') + '</button>';
+    openModal(isEdit ? 'EDIT LAGU / PLAYLIST' : 'TAMBAH LINK PLAYLIST', body, foot, true, function() {
       $('plCancel').addEventListener('click', closeModal);
       $('playlistForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
         var btn = $('plSave');
         setBtnBusy(btn, true, 'Menyimpan...');
         gasCall('savePlaylistItem', [state.token, {
+          id: isEdit ? editItem.id : '',
           judul: $('plJudul').value.trim(),
           artis: $('plArtis').value.trim(),
           kategori: $('plKat').value.trim() || 'Fokus Belajar',
-          url: $('plUrl').value.trim(),
+          url: isDrive ? '' : ($('plUrl') ? $('plUrl').value.trim() : ''),
           isPinned: $('plPin').checked
         }], function(res) {
           setBtnBusy(btn, false);
           closeModal();
           invalidateModules(['playlist']);
-          showToast(res.message || 'Lagu tersimpan!', 'ok');
+          showToast(res.message || (isEdit ? 'Lagu diperbarui!' : 'Lagu tersimpan!'), 'ok');
           loadPlaylistView(true);
         }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
       });
@@ -13303,6 +13575,7 @@
       var act = el.getAttribute('data-action');
       var did = el.getAttribute('data-id');
       if (act === 'open-playlist-modal') openPlaylistModal();
+      else if (act === 'edit-playlist') openPlaylistModal(state.records.playlist[did]);
       else if (act === 'pick-drive-audio') { if ($('driveAudioInput')) $('driveAudioInput').click(); }
       else if (act === 'cache-drive-audio') {
         var trC = state.records.playlist[did];
