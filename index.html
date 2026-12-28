@@ -284,6 +284,7 @@
      ===================================================================== */
   .lock-screen {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2214,7 +2215,7 @@
     .form-hint code, .preview-pill code, .link-url-box { word-break: break-all; }
     .badge { max-width: 100%; white-space: normal; }
     .lock-box { width: 100%; max-width: 400px; }
-    .lock-screen { padding: 14px 10px; align-items: flex-start; padding-top: 24px; }
+    .lock-screen { min-height: 100vh; min-height: 100dvh; padding: 16px 12px; align-items: center; justify-content: center; }
     .conn-bar { gap: 6px; padding: 8px; }
     .topbar-left { flex: 1 1 auto; }
     .content { padding: 12px 10px 26px; }
@@ -2900,9 +2901,21 @@
                   <a id="infoSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary mt-12 hidden">Buka Google Sheets</a>
                 </div>
                 <div class="card card-flat tone-blue">
-                  <div class="stat-label">Folder Drive Upload PPT</div>
+                  <div class="stat-label">Folder Drive Utama</div>
                   <div id="infoFolderName" class="mini-item-title mt-8">-</div>
-                  <a id="infoFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm mt-12 hidden">Buka Folder Drive</a>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                    <a id="infoFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm hidden">Drive Utama</a>
+                    <a id="infoMateriFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yellow btn-sm hidden">Materi &amp; PPT</a>
+                    <a id="infoReceiptFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm hidden">Struk</a>
+                    <a id="infoPdfFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-lilac btn-sm hidden">Laporan PDF</a>
+                  </div>
+                </div>
+              </div>
+              <div class="field mt-12">
+                <label for="customDriveFolderInp">Link / ID Folder Drive Utama (Opsional — kosongkan untuk otomatis <code>KotakHub Files</code>)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="customDriveFolderInp" class="input" style="flex:1 1 220px;" placeholder="https://drive.google.com/drive/folders/...">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnSaveDriveFolder">Simpan Folder Drive</button>
                 </div>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
@@ -9747,6 +9760,21 @@
       $('infoFolderLink').href = res.driveFolderUrl;
       $('infoFolderLink').classList.remove('hidden');
     }
+    if (safeUrl(res.materiFolderUrl)) {
+      $('infoMateriFolderLink').href = res.materiFolderUrl;
+      $('infoMateriFolderLink').classList.remove('hidden');
+    }
+    if (safeUrl(res.receiptFolderUrl)) {
+      $('infoReceiptFolderLink').href = res.receiptFolderUrl;
+      $('infoReceiptFolderLink').classList.remove('hidden');
+    }
+    if (safeUrl(res.pdfFolderUrl)) {
+      $('infoPdfFolderLink').href = res.pdfFolderUrl;
+      $('infoPdfFolderLink').classList.remove('hidden');
+    }
+    if ($('customDriveFolderInp') && res.driveFolderUrl) {
+      $('customDriveFolderInp').value = res.driveFolderUrl;
+    }
     var gStatus = $('geminiKeyStatus');
     var gDelBtn = $('btnDelGeminiKey');
     if (gStatus && gDelBtn) {
@@ -10990,6 +11018,20 @@
       gasCall('runSafeMigrate', [state.token], function(res) {
         setBtnBusy(btn, false);
         showToast(res.message || 'Struktur database aman!', 'ok');
+        loadSettings(true);
+      }, function(err) {
+        setBtnBusy(btn, false);
+        showToast(err.message, 'error');
+      });
+    });
+
+    $('btnSaveDriveFolder').addEventListener('click', function() {
+      var btn = this;
+      var val = $('customDriveFolderInp').value.trim();
+      setBtnBusy(btn, true, 'Menyimpan...');
+      gasCall('saveCustomDriveFolder', [state.token, val], function(res) {
+        setBtnBusy(btn, false);
+        showToast(res.message || 'Folder Drive diperbarui!', 'ok');
         loadSettings(true);
       }, function(err) {
         setBtnBusy(btn, false);
