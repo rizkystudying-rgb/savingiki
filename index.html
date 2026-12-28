@@ -2959,10 +2959,250 @@
   }
   .offline-pill.is-offline { background: var(--peach); }
   .nav-btn.active[data-nav="playlist"] { background: var(--yellow); }
+
+  /* =====================================================================
+     V6.4 — UNIFORM NOTE CARDS, FOLDER GRIDS, PLAYLIST FOLDERS & ANIMATIONS
+     ===================================================================== */
+  /* Uniform Catatan cards (match folder box rhythm, clamp long text) */
+  .note-card-uniform {
+    min-height: 222px;
+    height: 222px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .note-card-preview {
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .note-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    padding: 2px 7px;
+    width: fit-content;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .note-read-more:hover { background: #FFF; transform: translateX(2px); }
+  .note-card-uniform .note-actions-row {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1.5px dashed rgba(26, 26, 46, 0.25);
+  }
+  .note-folder-card {
+    min-height: 222px;
+    height: 222px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .note-folder-card .item-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1.5px dashed rgba(26, 26, 46, 0.25);
+  }
+  .folder-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 4px 4px 0 var(--ink);
+    animation: pxFolderEnter 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  }
+  .pl-folder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 960px) { .pl-folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 580px) { .pl-folder-grid { grid-template-columns: 1fr; } }
+  .pl-folder-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 176px;
+    cursor: pointer;
+    animation: pxFolderEnter 0.26s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  }
+  .pl-folder-card .item-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1.5px dashed rgba(26, 26, 46, 0.25);
+  }
+  .pl-section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 14px 0 8px;
+    font-family: 'Silkscreen', monospace;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    color: var(--ink);
+  }
+
+  /* Background pixel floaters & subtle grid drift */
+  @keyframes pxGridDrift {
+    0% { background-position: 0 0; }
+    100% { background-position: 48px 48px; }
+  }
+  @keyframes pxFloatCube {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.34; }
+    50% { transform: translateY(-14px) rotate(12deg); opacity: 0.58; }
+  }
+  @keyframes pxFolderEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pxCardShimmer {
+    0% { transform: translateX(-140%) skewX(-18deg); }
+    100% { transform: translateX(240%) skewX(-18deg); }
+  }
+  @keyframes pxQuadPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.72; transform: scale(0.92); }
+  }
+  @keyframes pxNavBeat {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+  @keyframes pxSparkSpin {
+    0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.45; }
+    50% { transform: scale(1.18) rotate(90deg); opacity: 0.9; }
+  }
+
+  body {
+    animation: pxGridDrift 28s linear infinite;
+  }
+  .px-bg-floaters {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .px-floater {
+    position: absolute;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.3);
+    animation: pxFloatCube 7s ease-in-out infinite;
+    border-radius: 3px;
+  }
+  .px-floater.is-star {
+    border-radius: 1px;
+    animation-name: pxSparkSpin;
+    animation-duration: 4.5s;
+  }
+  .app-shell, .lock-screen { position: relative; z-index: 1; }
+  .px-folder-anim { animation: pxFolderEnter 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
+
+  /* Diagonal pixel shimmer on card hover */
+  .item-card, .folder-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .item-card::after, .folder-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 46%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: translateX(-140%) skewX(-18deg);
+    pointer-events: none;
+  }
+  .item-card:hover::after, .folder-card:hover::after {
+    animation: pxCardShimmer 0.65s ease;
+  }
+
+  /* Alternating quad-square pulse inside app logo */
+  .brand-logo rect, .lock-logo rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pxQuadPulse 2.8s ease-in-out infinite;
+  }
+  .brand-logo rect:nth-of-type(2), .lock-logo rect:nth-of-type(2) { animation-delay: 0.35s; }
+  .brand-logo rect:nth-of-type(3), .lock-logo rect:nth-of-type(3) { animation-delay: 0.7s; }
+  .brand-logo rect:nth-of-type(4), .lock-logo rect:nth-of-type(4) { animation-delay: 1.05s; }
+
+  /* Live mini equalizer on Playlist nav when music plays */
+  .nav-music-eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    margin-left: auto;
+  }
+  .nav-music-eq i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    background: var(--ink);
+    border-radius: 1px;
+    transform-origin: bottom;
+    animation: pxNavBeat 0.58s ease-in-out infinite;
+  }
+  .nav-music-eq i:nth-child(2) { animation-delay: 0.16s; }
+  .nav-music-eq i:nth-child(3) { animation-delay: 0.32s; }
+  body.is-music-playing .nav-btn[data-nav="playlist"] .nav-music-eq { display: inline-flex; }
+
+  /* Extra pixel corner glints on Lock screen */
+  .lock-box { position: relative; }
+  .lock-spark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ink);
+    background: var(--yellow);
+    pointer-events: none;
+    animation: pxSparkSpin 3.6s ease-in-out infinite;
+  }
+  .lock-spark.s1 { top: -12px; left: -10px; background: var(--mint); }
+  .lock-spark.s2 { top: -14px; right: -12px; background: var(--yellow); animation-delay: 0.9s; }
+  .lock-spark.s3 { bottom: -12px; left: -12px; background: var(--lilac); animation-delay: 1.6s; }
+  .lock-spark.s4 { bottom: -10px; right: -10px; background: var(--blue); animation-delay: 2.2s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body, .px-floater, .brand-logo rect, .lock-logo rect, .lock-spark, .nav-music-eq i { animation: none !important; }
+    .px-bg-floaters { display: none; }
+  }
 </style>
 
 </head>
 <body>
+
+  <!-- Decorative subtle floating pixel background shapes -->
+  <div id="pxBgFloaters" class="px-bg-floaters" aria-hidden="true">
+    <span class="px-floater" style="top:12%;left:4%;width:14px;height:14px;background:#FFE066;animation-delay:0s;"></span>
+    <span class="px-floater is-star" style="top:24%;right:5%;width:12px;height:12px;background:#7CC4FA;animation-delay:0.8s;"></span>
+    <span class="px-floater" style="top:58%;left:2.5%;width:11px;height:11px;background:#C9B6FF;animation-delay:1.7s;"></span>
+    <span class="px-floater" style="top:72%;right:4%;width:15px;height:15px;background:#7BE495;animation-delay:2.4s;"></span>
+    <span class="px-floater is-star" style="bottom:14%;left:11%;width:10px;height:10px;background:#FF9F9F;animation-delay:3.1s;"></span>
+    <span class="px-floater" style="top:9%;right:18%;width:10px;height:10px;background:#FFE066;animation-delay:1.2s;"></span>
+  </div>
 
   <!-- Toast notifications -->
   <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
@@ -2972,6 +3212,10 @@
        ===================================================================== -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-box">
+      <span class="lock-spark s1" aria-hidden="true"></span>
+      <span class="lock-spark s2" aria-hidden="true"></span>
+      <span class="lock-spark s3" aria-hidden="true"></span>
+      <span class="lock-spark s4" aria-hidden="true"></span>
       <div class="lock-banner">
         <div class="lock-logo">
           <svg class="px-icon-lg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -3088,6 +3332,7 @@
         <button type="button" class="nav-btn" data-nav="playlist">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><path d="M6 12V3L13 2V11" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="4.5" cy="12" r="2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="11" r="2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.4"/></svg>
           <span>Playlist Musik</span>
+          <span class="nav-music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <button type="button" class="nav-btn" data-nav="kumpulanlink">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5H6L7.5 5H14.5V13H1.5V3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 9H9.8M8.5 7.5H10.3C11.1 7.5 11.7 8.2 11.7 9C11.7 9.8 11.1 10.5 10.3 10.5H8.5M7.5 7.5H5.7C4.9 7.5 4.3 8.2 4.3 9C4.3 9.8 4.9 10.5 5.7 10.5H7.5" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -3422,8 +3667,10 @@
               <button type="button" class="subtab-btn" data-subtab-group="playlist" data-subtab="local">LAGU OFFLINE (HP/PC)</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-lilac btn-sm" id="btnAddFolderPlaylist" data-write="1" data-action="open-folder-playlist-modal">+ Folder Playlist</button>
               <button type="button" class="btn btn-primary btn-sm" id="btnAddMusicLink" data-write="1" data-action="open-playlist-modal">+ Tambah Link</button>
               <button type="button" class="btn btn-blue btn-sm" id="btnAddMusicDrive" data-write="1" data-action="pick-drive-audio">+ Upload MP3 (Sinkron)</button>
+              <button type="button" class="btn btn-yellow btn-sm" id="btnPlayAllPlaylist" data-action="play-all-playlist">&#9654; Putar Semua</button>
               <button type="button" class="btn btn-mint btn-sm hidden" id="btnAddMusicLocal" data-action="pick-local-audio">+ Upload Lagu Offline</button>
               <input id="driveAudioInput" class="hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg">
               <input id="localAudioInput" class="hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple>
@@ -3434,10 +3681,10 @@
 
           <div id="sub-playlist-online">
             <div class="toolbar">
-              <input id="playlistSearch" class="input toolbar-search" type="search" placeholder="Cari judul lagu, artis, atau mood...">
+              <input id="playlistSearch" class="input toolbar-search" type="search" placeholder="Cari folder playlist, judul lagu, artis, atau mood...">
               <select id="playlistKatFilter" class="select toolbar-filter"><option value="">Semua Mood</option></select>
             </div>
-            <div id="playlistOnlineList" class="mini-list"></div>
+            <div id="playlistOnlineList"></div>
           </div>
 
           <div id="sub-playlist-local" class="hidden">
@@ -3463,7 +3710,7 @@
           </div>
 
           <div id="sub-catatan-notes" class="mt-12">
-            <div id="catatanFolderBar" class="folder-chip-bar"></div>
+            <div id="catatanFolderBar" class="hidden"></div>
             <div class="toolbar">
               <input id="catatanSearch" class="input toolbar-search" type="search" placeholder="Cari judul, nomor, atau isi catatan...">
               <select id="catatanKatFilter" class="select toolbar-filter"><option value="">Semua Kategori</option></select>
@@ -3805,6 +4052,8 @@
     selectedLinkFolderId: '',
     selectedLinkFolderObj: null,
     selectedCatatanFolderId: '__ALL__',
+    selectedPlaylistFolderId: '__ALL__',
+    allPlaylistItems: [],
     selectedBelanjaFolderId: '',
     selectedBelanjaFolderObj: null,
     tagihanBulan: '',
@@ -5595,6 +5844,8 @@
     } else if (group === 'playlist') {
       $('sub-playlist-online').classList.toggle('hidden', tab !== 'online');
       $('sub-playlist-local').classList.toggle('hidden', tab !== 'local');
+      if ($('btnAddFolderPlaylist')) $('btnAddFolderPlaylist').classList.toggle('hidden', tab !== 'online');
+      if ($('btnPlayAllPlaylist')) $('btnPlayAllPlaylist').classList.toggle('hidden', tab !== 'online');
       $('btnAddMusicLink').classList.toggle('hidden', tab !== 'online');
       if ($('btnAddMusicDrive')) $('btnAddMusicDrive').classList.toggle('hidden', tab !== 'online');
       $('btnAddMusicLocal').classList.toggle('hidden', tab !== 'local');
@@ -9939,9 +10190,18 @@
   function loadCatatan(force) {
     var box = $('catatanList');
     var f = state.filters.catatan;
-    var key = cacheKey(f);
+    var isRootView = (state.selectedCatatanFolderId === '__ALL__');
+    var hasQuery = !!(String(f.search || '').trim() || String(f.kategori || '').trim());
+    var reqF = {
+      search: f.search || '',
+      kategori: f.kategori || '',
+      folderId: (isRootView && !hasQuery) ? '__PLAIN__' : (isRootView ? '__ALL__' : state.selectedCatatanFolderId),
+      page: f.page || 1,
+      pageSize: f.pageSize || 12
+    };
+    var key = cacheKey(reqF);
     if (!force && state.cache.catatan[key]) {
-      renderCatatan(state.cache.catatan[key]);
+      renderCatatan(state.cache.catatan[key], isRootView, hasQuery);
       return;
     }
     if (!hasBackend()) {
@@ -9950,60 +10210,168 @@
       return;
     }
     if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat catatan...');
-    gasCall('listCatatan', [state.token, f], function(res) {
+    gasCall('listCatatan', [state.token, reqF], function(res) {
       state.cache.catatan[key] = res;
-      renderCatatan(res);
+      renderCatatan(res, isRootView, hasQuery);
     }, function(err) {
       if (!state.cache.catatan[key]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT CATATAN', err.message);
     }, state.isManualRefresh);
   }
 
-  function renderCatatan(res) {
+  function buildCatatanCardHtml(c, showFolderBadge) {
+    var txt = String(c.isi || '');
+    var isLong = (txt.length > 90) || (txt.split('\n').length > 3);
+    return (
+      '<article class="item-card note-card-uniform ' + toneClass(c.warna) + '" data-action="view-catatan-full" data-id="' + esc(c.id) + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+          '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+            '<span class="badge">' + esc(c.kategori) + '</span>' +
+            (showFolderBadge && c.folderNama ? '<span class="badge badge-lilac">' + esc(c.folderNama) + '</span>' : '') +
+          '</div>' +
+          (c.isPinned ? '<span class="badge badge-pixel" style="background:#FFF;">PIN</span>' : '') +
+        '</div>' +
+        '<h3 class="item-title" style="margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;">' + esc(c.judul) + '</h3>' +
+        '<p class="note-card-preview">' + esc(txt || '(Catatan kosong)') + '</p>' +
+        (isLong ? '<button type="button" class="note-read-more" data-action="view-catatan-full" data-id="' + esc(c.id) + '">Lihat Selengkapnya &#9656;</button>' : '') +
+        '<div class="note-actions-row">' +
+          '<button type="button" class="btn btn-blue btn-sm" data-action="copy-catatan" data-id="' + esc(c.id) + '">Salin</button>' +
+          '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
+          '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function openCatatanFullModal(note) {
+    if (!note) return;
+    var body =
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<span class="badge">' + esc(note.kategori) + '</span>' +
+        (note.folderNama ? '<span class="badge badge-lilac">' + esc(note.folderNama) + '</span>' : '') +
+        (note.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') +
+      '</div>' +
+      '<div class="card card-flat ' + toneClass(note.warna) + '" style="white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;max-height:55vh;overflow-y:auto;">' +
+        esc(note.isi || '(Catatan kosong)') +
+      '</div>' +
+      (note.tanggalUpdate ? '<div class="form-hint" style="margin-top:8px;">Diperbarui: ' + esc(note.tanggalUpdate) + '</div>' : '');
+    var foot =
+      '<button type="button" class="btn btn-blue btn-sm" id="cFullCopy">Salin</button>' +
+      (canWrite() ? '<button type="button" class="btn btn-sm" id="cFullEdit">Edit</button>' : '') +
+      (canWrite() ? '<button type="button" class="btn btn-danger btn-sm" id="cFullDel">Hapus</button>' : '') +
+      '<button type="button" class="btn btn-sm" id="cFullClose">Tutup</button>';
+    openModal(note.judul || 'DETAIL CATATAN', body, foot, false, function() {
+      $('cFullClose').addEventListener('click', closeModal);
+      $('cFullCopy').addEventListener('click', function() {
+        copyTextToClipboard(note.isi || note.judul);
+        if (typeof spawnPixelBurst === 'function') spawnPixelBurst(this);
+      });
+      if ($('cFullEdit')) {
+        $('cFullEdit').addEventListener('click', function() {
+          closeModal();
+          openCatatanModal(note);
+        });
+      }
+      if ($('cFullDel')) {
+        $('cFullDel').addEventListener('click', function() {
+          var b = this;
+          setBtnBusy(b, true, 'Menghapus...');
+          gasCall('deleteCatatan', [state.token, note.id], function(res) {
+            setBtnBusy(b, false);
+            closeModal();
+            invalidateModules(['catatan', 'dashboard']);
+            showToast(res.message || 'Catatan dihapus.', 'ok');
+            loadCatatan(true);
+          }, function(err) { setBtnBusy(b, false); showToast(err.message, 'error'); });
+        });
+      }
+    });
+  }
+
+  function renderCatatan(res, isRootView, hasQuery) {
     fillSelectOptions('catatanKatFilter', res.kategoriOptions || [], 'Semua Kategori', state.filters.catatan.kategori);
     var folders = Array.isArray(res.folderOptions) ? res.folderOptions : [];
     state.records.catatanFolders = {};
-    var barHtml = '<button type="button" class="folder-chip-btn' + (state.selectedCatatanFolderId === '__ALL__' ? ' active' : '') + '" data-action="cat-filter-folder" data-folder="__ALL__">Semua Catatan</button>' +
-      '<button type="button" class="folder-chip-btn' + (state.selectedCatatanFolderId === '__PLAIN__' ? ' active' : '') + '" data-action="cat-filter-folder" data-folder="__PLAIN__">Catatan Biasa</button>';
     for (var fi = 0; fi < folders.length; fi++) {
-      var fo = folders[fi];
-      state.records.catatanFolders[fo.id] = fo;
-      barHtml +=
-        '<span style="display:inline-flex;align-items:center;gap:3px;">' +
-          '<button type="button" class="folder-chip-btn ' + (state.selectedCatatanFolderId === fo.id ? 'active' : '') + '" data-action="cat-filter-folder" data-folder="' + esc(fo.id) + '">' + esc(fo.isPinned ? '★ ' : '') + esc(fo.namaFolder) + '</button>' +
-          '<button type="button" class="btn btn-sm btn-icon" style="min-width:26px;min-height:26px;padding:3px;font-size:10px;" data-write="1" data-action="edit-folder-catatan" data-id="' + esc(fo.id) + '" title="Edit folder">E</button>' +
-        '</span>';
+      state.records.catatanFolders[folders[fi].id] = folders[fi];
     }
-    if ($('catatanFolderBar')) $('catatanFolderBar').innerHTML = barHtml;
 
     var items = res.items || [];
     state.records.catatan = {};
-    if (items.length === 0) {
-      $('catatanList').innerHTML = renderEmptyHtml('BELUM ADA CATATAN', 'Klik + Catatan untuk menulis catatan atau simpan nomor penting di dalam folder.');
+    for (var ri = 0; ri < items.length; ri++) {
+      state.records.catatan[items[ri].id] = items[ri];
+    }
+
+    var html = '';
+    if (!isRootView) {
+      var curFo = state.records.catatanFolders[state.selectedCatatanFolderId];
+      if (!curFo) {
+        state.selectedCatatanFolderId = '__ALL__';
+        loadCatatan(true);
+        return;
+      }
+      html +=
+        '<div class="folder-head-bar ' + toneClass(curFo.warna) + '">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">' +
+            '<button type="button" class="btn btn-sm" data-action="back-catatan-root">&larr; Kembali</button>' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="badge badge-pixel" style="background:#FFF;">FOLDER</span>' + (curFo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') + '<strong style="font-size:15px;">' + esc(curFo.namaFolder) + '</strong></div>' +
+              (curFo.deskripsi ? '<div class="form-hint" style="margin:2px 0 0;color:var(--ink);">' + esc(curFo.deskripsi) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;" data-write="1">' +
+            '<button type="button" class="btn btn-sm" data-action="edit-folder-catatan" data-id="' + esc(curFo.id) + '">Edit Folder</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-action="del-folder-catatan" data-id="' + esc(curFo.id) + '">Hapus Folder</button>' +
+          '</div>' +
+        '</div>';
+      if (items.length === 0) {
+        html += renderEmptyHtml('FOLDER MASIH KOSONG', 'Klik + Catatan untuk menambahkan catatan atau nomor penting di dalam folder ini.');
+      } else {
+        html += '<div class="cards-grid-3 px-folder-anim">';
+        for (var j = 0; j < items.length; j++) {
+          html += buildCatatanCardHtml(items[j], false);
+        }
+        html += '</div>';
+      }
+      $('catatanList').innerHTML = html;
       renderPagerHtml('catatanPager', res, 'catatan');
       return;
     }
-    var html = '<div class="cards-grid-3">';
-    for (var i = 0; i < items.length; i++) {
-      var c = items[i];
-      state.records.catatan[c.id] = c;
-      html +=
-        '<article class="item-card ' + toneClass(c.warna) + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-            '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-              '<span class="badge">' + esc(c.kategori) + '</span>' +
-              (c.folderNama ? '<span class="badge badge-lilac">' + esc(c.folderNama) + '</span>' : '') +
+
+    // Root view: Folder Catatan & Catatan Biasa tampil menyatu dalam 1 grid seragam (persis Materi & PPT)
+    var showFolders = !hasQuery && folders.length > 0;
+    if (!showFolders && items.length === 0) {
+      $('catatanList').innerHTML = renderEmptyHtml('BELUM ADA CATATAN', 'Klik + Folder Catatan atau + Catatan untuk mulai menyimpan catatan.');
+      renderPagerHtml('catatanPager', res, 'catatan');
+      return;
+    }
+
+    html += '<div class="cards-grid-3 px-folder-anim">';
+    if (showFolders) {
+      for (var fk = 0; fk < folders.length; fk++) {
+        var fo = folders[fk];
+        html +=
+          '<div class="folder-card note-folder-card ' + toneClass(fo.warna) + (fo.isPinned ? ' folder-card-pinned' : '') + '" data-action="open-catatan-folder" data-id="' + esc(fo.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<span class="badge badge-pixel" style="background:#FFF;">FOLDER</span>' +
+                '<span class="badge" style="background:#FFF;">' + esc(fo.count || 0) + ' CATATAN</span>' +
+              '</div>' +
+              (fo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') +
             '</div>' +
-            (c.isPinned ? '<span class="badge badge-pixel" style="background:#FFF;">PIN</span>' : '') +
-          '</div>' +
-          '<h3 class="item-title">' + esc(c.judul) + '</h3>' +
-          '<p class="item-desc" style="color:var(--ink);white-space:pre-wrap;word-break:break-word;">' + esc(c.isi) + '</p>' +
-          '<div class="note-actions-row">' +
-            '<button type="button" class="btn btn-blue btn-sm" data-action="copy-catatan" data-id="' + esc(c.id) + '">Salin</button>' +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
-          '</div>' +
-        '</article>';
+            '<h3 class="item-title" style="margin:0;">' + esc(fo.namaFolder) + '</h3>' +
+            '<p class="note-card-preview">' + esc(fo.deskripsi || 'Klik untuk membuka isi catatan di dalam folder ini.') + '</p>' +
+            '<div class="mono muted" style="font-size:11px;">Klik untuk buka folder &rarr;</div>' +
+            '<div class="item-actions">' +
+              '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-folder-catatan" data-id="' + esc(fo.id) + '">' + (fo.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
+              '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-folder-catatan" data-id="' + esc(fo.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-folder-catatan" data-id="' + esc(fo.id) + '">Hapus</button>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+    for (var i = 0; i < items.length; i++) {
+      html += buildCatatanCardHtml(items[i], hasQuery);
     }
     html += '</div>';
     $('catatanList').innerHTML = html;
@@ -11633,6 +12001,48 @@
       }
       else if (action === 'open-folder-catatan-modal') openFolderCatatanModal();
       else if (action === 'edit-folder-catatan') openFolderCatatanModal(state.records.catatanFolders[id]);
+      else if (action === 'open-catatan-folder') {
+        state.selectedCatatanFolderId = id || '__ALL__';
+        state.filters.catatan.folderId = state.selectedCatatanFolderId;
+        state.filters.catatan.page = 1;
+        loadCatatan(false);
+      }
+      else if (action === 'back-catatan-root') {
+        state.selectedCatatanFolderId = '__ALL__';
+        state.filters.catatan.folderId = '__ALL__';
+        state.filters.catatan.page = 1;
+        loadCatatan(false);
+      }
+      else if (action === 'pin-folder-catatan') {
+        var fPin = state.records.catatanFolders[id];
+        if (!fPin) return;
+        spawnPixelBurst(actEl);
+        gasCall('togglePinFolderCatatan', [state.token, id, !fPin.isPinned], function() {
+          invalidateModules(['catatan']);
+          loadCatatan(true);
+        }, function(err) { showToast(err.message, 'error'); });
+      }
+      else if (action === 'del-folder-catatan') {
+        var fDel = state.records.catatanFolders[id];
+        if (!fDel) return;
+        openConfirmModal('HAPUS FOLDER CATATAN', 'Hapus folder "' + fDel.namaFolder + '"? Catatan di dalamnya tetap aman dan dipindahkan keluar folder.', '', 'Hapus Folder', function(btn) {
+          gasCall('deleteFolderCatatan', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            if (state.selectedCatatanFolderId === id) {
+              state.selectedCatatanFolderId = '__ALL__';
+              state.filters.catatan.folderId = '__ALL__';
+            }
+            invalidateModules(['catatan']);
+            showToast(res.message || 'Folder dihapus.', 'ok');
+            loadCatatan(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
+      else if (action === 'view-catatan-full') {
+        var fullNote = state.records.catatan[id];
+        if (fullNote) openCatatanFullModal(fullNote);
+      }
       else if (action === 'cat-filter-folder') {
         var ff = actEl.getAttribute('data-folder') || '__ALL__';
         state.selectedCatatanFolderId = ff;
@@ -11642,7 +12052,10 @@
       }
       else if (action === 'copy-catatan') {
         var cpNote = state.records.catatan[id];
-        if (cpNote) copyTextToClipboard(cpNote.isi || cpNote.judul);
+        if (cpNote) {
+          copyTextToClipboard(cpNote.isi || cpNote.judul);
+          spawnPixelBurst(actEl);
+        }
       }
       else if (action === 'open-folder-belanja-modal') openFolderBelanjaModal();
       else if (action === 'edit-folder-belanja') openFolderBelanjaModal(state.records.belanjaFolders[id]);
@@ -11958,6 +12371,7 @@
         var ct = state.records.catatan[id];
         if (!ct) return;
         var nextPin = !ct.isPinned;
+        spawnPixelBurst(actEl);
         // Optimistic UI
         ct.isPinned = nextPin;
         actEl.textContent = nextPin ? 'Lepas Pin' : 'Pin';
@@ -12749,12 +13163,13 @@
     if (!hasBackend()) { box.innerHTML = renderEmptyHtml('MODE PRATINJAU', 'Sambungkan ke Google Apps Script untuk playlist sinkron.'); return; }
     var kw = $('playlistSearch') ? $('playlistSearch').value.trim() : '';
     var kat = $('playlistKatFilter') ? $('playlistKatFilter').value : '';
-    var key = kw + '|' + kat;
+    var curFolder = state.selectedPlaylistFolderId || '__ALL__';
+    var key = kw + '|' + kat + '|' + curFolder;
     if (!force && state.cache.playlist && state.cache.playlist[key]) {
       renderPlaylistOnline(state.cache.playlist[key]);
       return;
     }
-    gasCall('listPlaylist', [state.token, { search: kw, kategori: kat }], function(res) {
+    gasCall('listPlaylist', [state.token, { search: kw, kategori: kat, folderId: (kw || kat) ? '__ALL__' : curFolder }], function(res) {
       if (!state.cache.playlist) state.cache.playlist = {};
       state.cache.playlist[key] = res;
       renderPlaylistOnline(res);
@@ -12763,44 +13178,145 @@
     }, false);
   }
 
+  function buildPlaylistTrackRowHtml(it, cachedSet, showFolderBadge) {
+    var active = (state.nowPlayingKey === it.id);
+    var isDrive = (it.sumber === 'DriveAudio');
+    var isCached = isDrive && !!cachedSet[it.url];
+    var srcBadge = isDrive ? (isCached ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>' : '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>') : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>';
+    return (
+      '<div class="music-track-row' + (active ? ' is-playing' : '') + '">' +
+        '<div style="min-width:0;flex:1 1 180px;">' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">' +
+            srcBadge +
+            '<span class="badge">' + esc(it.kategori) + '</span>' +
+            (showFolderBadge && it.folderNama ? '<span class="badge badge-lilac">' + esc(it.folderNama) + '</span>' : '') +
+            (it.isPinned ? '<span class="badge badge-mint">PIN</span>' : '') +
+          '</div>' +
+          '<div style="font-weight:800;font-size:13.5px;">' + esc(it.judul) + '</div>' +
+          (it.artis ? '<div class="form-hint" style="margin:0;">' + esc(it.artis) + '</div>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
+          (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
+          (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
+          (!it.folderId ? '<button type="button" class="btn btn-lilac btn-sm" data-write="1" data-action="assign-playlist-folder" data-id="' + esc(it.id) + '">+ Playlist</button>' : '') +
+          '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-playlist" data-id="' + esc(it.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-playlist" data-id="' + esc(it.id) + '">Pin</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-playlist" data-id="' + esc(it.id) + '">Hapus</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderPlaylistOnline(res) {
     fillSelectOptions('playlistKatFilter', res.kategoriOptions || ['Fokus Belajar', 'Santai', 'Semangat'], 'Semua Mood', $('playlistKatFilter') ? $('playlistKatFilter').value : '');
+    var folders = Array.isArray(res.folderOptions) ? res.folderOptions : [];
+    var allItems = Array.isArray(res.allItems) ? res.allItems : (res.items || []);
     var items = res.items || [];
+    state.allPlaylistItems = allItems;
+    state.records.playlistFolders = {};
+    for (var fi = 0; fi < folders.length; fi++) state.records.playlistFolders[folders[fi].id] = folders[fi];
     state.records.playlist = {};
+    for (var ai = 0; ai < allItems.length; ai++) state.records.playlist[allItems[ai].id] = allItems[ai];
+
     var box = $('playlistOnlineList');
-    if (items.length === 0) {
-      box.innerHTML = renderEmptyHtml('BELUM ADA LAGU', 'Klik + Tambah Link (YouTube/Spotify) atau + Upload MP3 (Sinkron) untuk musik yang sama di semua HP.');
-      return;
-    }
+    var kw = $('playlistSearch') ? $('playlistSearch').value.trim() : '';
+    var kat = $('playlistKatFilter') ? $('playlistKatFilter').value : '';
+    var hasQuery = !!(kw || kat);
+    var curFolder = state.selectedPlaylistFolderId || '__ALL__';
     var cachedSet = state.driveAudioCachedMap || {};
     var html = '';
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      state.records.playlist[it.id] = it;
-      var active = (state.nowPlayingKey === it.id);
-      var isDrive = (it.sumber === 'DriveAudio');
-      var isCached = isDrive && !!cachedSet[it.url];
-      var srcBadge = isDrive ? (isCached ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>' : '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>') : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>';
+
+    // Sedang membuka 1 Folder Playlist
+    if (curFolder !== '__ALL__' && !hasQuery) {
+      var fo = state.records.playlistFolders[curFolder];
+      if (!fo) {
+        state.selectedPlaylistFolderId = '__ALL__';
+        loadPlaylistView(true);
+        return;
+      }
       html +=
-        '<div class="music-track-row' + (active ? ' is-playing' : '') + '">' +
-          '<div style="min-width:0;flex:1 1 180px;">' +
-            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">' +
-              srcBadge +
-              '<span class="badge">' + esc(it.kategori) + '</span>' +
-              (it.isPinned ? '<span class="badge badge-mint">PIN</span>' : '') +
+        '<div class="folder-head-bar ' + toneClass(fo.warna) + '">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">' +
+            '<button type="button" class="btn btn-sm" data-action="back-playlist-root">&larr; Kembali</button>' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="badge badge-pixel" style="background:#FFF;">PLAYLIST</span><span class="badge" style="background:#FFF;">' + esc(fo.count || items.length) + ' LAGU</span>' + (fo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') + '<strong style="font-size:15px;">' + esc(fo.namaFolder) + '</strong></div>' +
+              (fo.deskripsi ? '<div class="form-hint" style="margin:2px 0 0;color:var(--ink);">' + esc(fo.deskripsi) + '</div>' : '') +
             '</div>' +
-            '<div style="font-weight:800;font-size:13.5px;">' + esc(it.judul) + '</div>' +
-            (it.artis ? '<div class="form-hint" style="margin:0;">' + esc(it.artis) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
-            (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
-            (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-playlist" data-id="' + esc(it.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-playlist" data-id="' + esc(it.id) + '">Pin</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-playlist" data-id="' + esc(it.id) + '">Hapus</button>' +
+            (items.length > 0 ? '<button type="button" class="btn btn-mint btn-sm" data-action="play-playlist-folder" data-id="' + esc(fo.id) + '">&#9654; Putar Playlist Ini</button>' : '') +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-folder-playlist" data-id="' + esc(fo.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-folder-playlist" data-id="' + esc(fo.id) + '">Hapus</button>' +
           '</div>' +
         '</div>';
+      if (items.length === 0) {
+        html += renderEmptyHtml('PLAYLIST MASIH KOSONG', 'Klik + Tambah Link atau + Upload MP3 (Sinkron) untuk menambahkan lagu langsung ke playlist ini.');
+      } else {
+        html += '<div class="mini-list px-folder-anim">';
+        for (var pi = 0; pi < items.length; pi++) html += buildPlaylistTrackRowHtml(items[pi], cachedSet, false);
+        html += '</div>';
+      }
+      box.innerHTML = html;
+      return;
+    }
+
+    // Mode Pencarian / Filter Mood
+    if (hasQuery) {
+      if (items.length === 0) {
+        box.innerHTML = renderEmptyHtml('LAGU TIDAK DITEMUKAN', 'Coba kata kunci atau mood lain.');
+        return;
+      }
+      html = '<div class="mini-list px-folder-anim">';
+      for (var qi = 0; qi < items.length; qi++) html += buildPlaylistTrackRowHtml(items[qi], cachedSet, true);
+      html += '</div>';
+      box.innerHTML = html;
+      return;
+    }
+
+    // Root View: Grid Folder Playlist + Lagu Di Luar Playlist
+    var outside = [];
+    for (var oi = 0; oi < allItems.length; oi++) {
+      if (!allItems[oi].folderId) outside.push(allItems[oi]);
+    }
+
+    if (folders.length === 0 && outside.length === 0) {
+      box.innerHTML = renderEmptyHtml('BELUM ADA PLAYLIST & LAGU', 'Klik + Folder Playlist untuk bikin playlist (misal Fokus / Gym), atau langsung + Tambah Link / + Upload MP3.');
+      return;
+    }
+
+    if (folders.length > 0) {
+      html += '<div class="pl-section-label"><span>FOLDER PLAYLIST (' + folders.length + ')</span></div>';
+      html += '<div class="pl-folder-grid">';
+      for (var fk = 0; fk < folders.length; fk++) {
+        var fp = folders[fk];
+        html +=
+          '<div class="folder-card pl-folder-card ' + toneClass(fp.warna) + (fp.isPinned ? ' folder-card-pinned' : '') + '" data-action="open-playlist-folder" data-id="' + esc(fp.id) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<span class="badge badge-pixel" style="background:#FFF;">PLAYLIST</span>' +
+                '<span class="badge" style="background:#FFF;">' + esc(fp.count || 0) + ' LAGU</span>' +
+              '</div>' +
+              (fp.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') +
+            '</div>' +
+            '<h3 class="item-title" style="margin:0;">' + esc(fp.namaFolder) + '</h3>' +
+            (fp.deskripsi ? '<div class="form-hint" style="margin:0;color:var(--ink);">' + esc(fp.deskripsi) + '</div>' : '') +
+            '<div class="item-actions">' +
+              '<button type="button" class="btn btn-mint btn-sm" data-action="play-playlist-folder" data-id="' + esc(fp.id) + '">&#9654; Putar</button>' +
+              '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-folder-playlist" data-id="' + esc(fp.id) + '">' + (fp.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
+              '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-folder-playlist" data-id="' + esc(fp.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-folder-playlist" data-id="' + esc(fp.id) + '">Hapus</button>' +
+            '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+    }
+
+    if (outside.length > 0) {
+      html += '<div class="pl-section-label"><span>LAGU DI LUAR PLAYLIST (' + outside.length + ')</span></div>';
+      html += '<div class="mini-list px-folder-anim">';
+      for (var ui = 0; ui < outside.length; ui++) html += buildPlaylistTrackRowHtml(outside[ui], cachedSet, false);
+      html += '</div>';
     }
     box.innerHTML = html;
   }
@@ -13132,6 +13648,7 @@
     spState.index = -1;
     spState.source = '';
     state.nowPlayingKey = '';
+    if (document.body) document.body.classList.remove('is-music-playing');
     var wrap = $('musicPlayerWrap');
     if (wrap) { wrap.classList.add('hidden'); wrap.innerHTML = ''; }
     var mini = $('miniPlayerBar');
@@ -13154,6 +13671,7 @@
   }
 
   function spSyncPlayingUi() {
+    if (document.body) document.body.classList.toggle('is-music-playing', !!spState.playing);
     var cov = $('spCoverBox');
     if (cov) cov.classList.toggle('is-playing', spState.playing);
     var pb = $('spPlayBtn');
@@ -13367,39 +13885,169 @@
 
   function playOnlineMusicTrack(it) {
     if (!it) return;
-    // Bangun antrean dari seluruh playlist online yang tampil
+    var all = Array.isArray(state.allPlaylistItems) && state.allPlaylistItems.length ? state.allPlaylistItems : [];
+    var pool = [];
+    if (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') {
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].folderId === state.selectedPlaylistFolderId) pool.push(all[i]);
+      }
+    } else if (it.folderId) {
+      for (var j = 0; j < all.length; j++) {
+        if (all[j].folderId === it.folderId) pool.push(all[j]);
+      }
+    } else {
+      for (var m = 0; m < all.length; m++) {
+        if (!all[m].folderId) pool.push(all[m]);
+      }
+    }
+    if (pool.length === 0) pool = [it];
     var q = [];
     var idx = 0;
-    for (var k in state.records.playlist) {
-      if (!state.records.playlist.hasOwnProperty(k)) continue;
-      var row = state.records.playlist[k];
+    for (var n = 0; n < pool.length; n++) {
+      var row = pool[n];
       if (row.id === it.id) idx = q.length;
       q.push({ id: row.id, judul: row.judul, artis: row.artis, url: row.url, sumber: row.sumber, isLocal: false });
     }
-    if (q.length === 0) q.push({ id: it.id, judul: it.judul, artis: it.artis, url: it.url, sumber: it.sumber, isLocal: false });
     spState.queue = q;
     spPlayIndex(idx);
+  }
+
+  function playAllPlaylistQueue() {
+    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+    if (all.length === 0) { showToast('Belum ada lagu di playlist.', 'info'); return; }
+    var q = [];
+    for (var i = 0; i < all.length; i++) {
+      q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
+    }
+    spState.queue = q;
+    spPlayIndex(0);
+    showToast('Memutar semua ' + q.length + ' lagu!', 'ok');
+  }
+
+  function playPlaylistFolderQueue(folderId) {
+    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+    var q = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].folderId === folderId) {
+        q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
+      }
+    }
+    var fo = (state.records.playlistFolders || {})[folderId];
+    if (q.length === 0) { showToast('Playlist "' + (fo ? fo.namaFolder : '') + '" masih kosong.', 'info'); return; }
+    spState.queue = q;
+    spPlayIndex(0);
+    showToast('Memutar playlist "' + (fo ? fo.namaFolder : '') + '" (' + q.length + ' lagu)!', 'ok');
+  }
+
+  function openFolderPlaylistModal(editItem) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var body =
+      '<form id="folderPlForm"><div class="form-grid">' +
+        '<div class="field form-full"><label for="fpNama">Nama Folder Playlist *</label><input id="fpNama" class="input" required maxlength="60" value="' + esc(isEdit ? editItem.namaFolder : '') + '" placeholder="Contoh: Fokus Kuliah / Gym / Malam Santai"></div>' +
+        '<div class="field"><label for="fpWarna">Warna</label><select id="fpWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'yellow') + '</select></div>' +
+        '<div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="fpPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Pin Playlist</label></div>' +
+        '<div class="field form-full"><label for="fpDesc">Deskripsi (Opsional)</label><input id="fpDesc" class="input" value="' + esc(isEdit ? editItem.deskripsi : '') + '" placeholder="Kumpulan lagu favorit..."></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="fpCancelBtn">Batal</button>' +
+      '<button type="submit" form="folderPlForm" class="btn btn-lilac btn-sm" id="fpSaveBtn">' + (isEdit ? 'Simpan Playlist' : 'Buat Playlist') + '</button>';
+    openModal(isEdit ? 'EDIT FOLDER PLAYLIST' : 'FOLDER PLAYLIST BARU', body, foot, true, function() {
+      $('fpCancelBtn').addEventListener('click', closeModal);
+      $('folderPlForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('fpSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('saveFolderPlaylist', [state.token, {
+          id: isEdit ? editItem.id : '',
+          namaFolder: $('fpNama').value.trim(),
+          warna: $('fpWarna').value,
+          deskripsi: $('fpDesc').value.trim(),
+          isPinned: $('fpPin').checked
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['playlist']);
+          showToast(res.message || 'Folder playlist disimpan!', 'ok');
+          loadPlaylistView(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function openAssignPlaylistModal(track) {
+    if (!canWrite() || !track) return;
+    var fKeys = Object.keys(state.records.playlistFolders || {});
+    if (fKeys.length === 0) {
+      showToast('Buat Folder Playlist dulu untuk memasukkan lagu.', 'info');
+      openFolderPlaylistModal();
+      return;
+    }
+    var opts = '<option value="">(Di luar playlist)</option>';
+    for (var i = 0; i < fKeys.length; i++) {
+      var fp = state.records.playlistFolders[fKeys[i]];
+      opts += '<option value="' + esc(fp.id) + '"' + (fp.id === track.folderId ? ' selected' : '') + '>' + esc(fp.namaFolder) + '</option>';
+    }
+    var body =
+      '<form id="assignPlForm"><div class="form-grid">' +
+        '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink);">Pilih playlist untuk lagu <strong>' + esc(track.judul) + '</strong>:</div></div>' +
+        '<div class="field form-full"><label for="apFolder">Masukkan ke Playlist</label><select id="apFolder" class="select">' + opts + '</select></div>' +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="apCancel">Batal</button>' +
+      '<button type="submit" form="assignPlForm" class="btn btn-lilac btn-sm" id="apSave">Simpan</button>';
+    openModal('MASUKKAN KE PLAYLIST', body, foot, true, function() {
+      $('apCancel').addEventListener('click', closeModal);
+      $('assignPlForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('apSave');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        gasCall('savePlaylistItem', [state.token, {
+          id: track.id,
+          judul: track.judul,
+          artis: track.artis || '',
+          kategori: track.kategori || 'Fokus Belajar',
+          url: track.sumber === 'DriveAudio' ? '' : (track.url || ''),
+          isPinned: !!track.isPinned,
+          folderId: $('apFolder').value
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          invalidateModules(['playlist']);
+          showToast(res.message || 'Lagu dipindahkan!', 'ok');
+          loadPlaylistView(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
   }
 
   function openPlaylistModal(editItem) {
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var isEdit = !!editItem;
     var isDrive = isEdit && editItem.sumber === 'DriveAudio';
+    var curFolder = isEdit ? (editItem.folderId || '') : (state.selectedPlaylistFolderId !== '__ALL__' ? state.selectedPlaylistFolderId : '');
+    var fOpts = '<option value="">(Di luar playlist)</option>';
+    var fKeys = Object.keys(state.records.playlistFolders || {});
+    for (var fi = 0; fi < fKeys.length; fi++) {
+      var fo = state.records.playlistFolders[fKeys[fi]];
+      fOpts += '<option value="' + esc(fo.id) + '"' + (fo.id === curFolder ? ' selected' : '') + '>' + esc(fo.namaFolder) + '</option>';
+    }
     var urlFieldHtml = isDrive
-      ? '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink-soft);">File MP3 Google Drive tetap tersimpan. Kamu bisa mengubah judul, artis, mood, atau status pin.</div></div>'
+      ? '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink-soft);">File MP3 Google Drive tetap tersimpan. Kamu bisa mengubah judul, artis, mood, playlist, atau status pin.</div></div>'
       : '<div class="field form-full"><label for="plUrl">Link YouTube / Spotify / SoundCloud *</label><input id="plUrl" class="input" type="url" required value="' + esc(isEdit ? (editItem.url || '') : '') + '" placeholder="https://youtu.be/... atau https://open.spotify.com/..."></div>';
     var body =
       '<form id="playlistForm"><div class="form-grid">' +
-        '<div class="field form-full"><label for="plJudul">Judul Lagu / Playlist *</label><input id="plJudul" class="input" required value="' + esc(isEdit ? (editItem.judul || '') : '') + '" placeholder="Contoh: Lo-Fi Beats Fokus Kuliah"></div>' +
+        '<div class="field form-full"><label for="plJudul">Judul Lagu *</label><input id="plJudul" class="input" required value="' + esc(isEdit ? (editItem.judul || '') : '') + '" placeholder="Contoh: Lo-Fi Beats Fokus Kuliah"></div>' +
         '<div class="field"><label for="plArtis">Artis / Channel</label><input id="plArtis" class="input" value="' + esc(isEdit ? (editItem.artis || '') : '') + '" placeholder="Opsional"></div>' +
         '<div class="field"><label for="plKat">Mood / Kategori</label><input id="plKat" class="input" value="' + esc(isEdit ? (editItem.kategori || 'Fokus Belajar') : 'Fokus Belajar') + '" placeholder="Fokus Belajar / Santai / Semangat"></div>' +
+        '<div class="field form-full"><label for="plFolder">Masukkan ke Playlist</label><select id="plFolder" class="select">' + fOpts + '</select></div>' +
         urlFieldHtml +
         '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="plPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '><span>Sematkan (Pin) di paling atas</span></label></div>' +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="plCancel">Batal</button>' +
       '<button type="submit" form="playlistForm" class="btn btn-primary btn-sm" id="plSave">' + (isEdit ? 'Simpan Perubahan' : 'Simpan Lagu') + '</button>';
-    openModal(isEdit ? 'EDIT LAGU / PLAYLIST' : 'TAMBAH LINK PLAYLIST', body, foot, true, function() {
+    openModal(isEdit ? 'EDIT LAGU / PLAYLIST' : 'TAMBAH LINK LAGU', body, foot, true, function() {
       $('plCancel').addEventListener('click', closeModal);
       $('playlistForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -13410,6 +14058,7 @@
           judul: $('plJudul').value.trim(),
           artis: $('plArtis').value.trim(),
           kategori: $('plKat').value.trim() || 'Fokus Belajar',
+          folderId: $('plFolder').value,
           url: isDrive ? '' : ($('plUrl') ? $('plUrl').value.trim() : ''),
           isPinned: $('plPin').checked
         }], function(res) {
@@ -13491,6 +14140,7 @@
             judul: defTitle,
             artis: '',
             kategori: 'Fokus Belajar',
+            folderId: (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? state.selectedPlaylistFolderId : '',
             fileName: f.name,
             mimeType: f.type || 'audio/mpeg',
             base64Data: String(rd.result || ''),
@@ -13575,6 +14225,37 @@
       var act = el.getAttribute('data-action');
       var did = el.getAttribute('data-id');
       if (act === 'open-playlist-modal') openPlaylistModal();
+      else if (act === 'open-folder-playlist-modal') openFolderPlaylistModal();
+      else if (act === 'edit-folder-playlist') openFolderPlaylistModal(state.records.playlistFolders[did]);
+      else if (act === 'open-playlist-folder') {
+        state.selectedPlaylistFolderId = did || '__ALL__';
+        loadPlaylistView(false);
+      }
+      else if (act === 'back-playlist-root') {
+        state.selectedPlaylistFolderId = '__ALL__';
+        loadPlaylistView(false);
+      }
+      else if (act === 'play-all-playlist') { spawnPixelBurst(el); playAllPlaylistQueue(); }
+      else if (act === 'play-playlist-folder') { spawnPixelBurst(el); playPlaylistFolderQueue(did); }
+      else if (act === 'pin-folder-playlist') {
+        spawnPixelBurst(el);
+        gasCall('togglePinFolderPlaylist', [state.token, did], function() { invalidateModules(['playlist']); loadPlaylistView(true); });
+      }
+      else if (act === 'del-folder-playlist') {
+        var fpDel = (state.records.playlistFolders || {})[did];
+        if (!fpDel) return;
+        openConfirmModal('HAPUS FOLDER PLAYLIST', 'Hapus playlist "' + fpDel.namaFolder + '"? Semua lagu di dalamnya otomatis keluar ke bagian "Lagu Di Luar Playlist" (tidak hilang).', '', 'Hapus Playlist', function(btn) {
+          gasCall('deleteFolderPlaylist', [state.token, did], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            if (state.selectedPlaylistFolderId === did) state.selectedPlaylistFolderId = '__ALL__';
+            invalidateModules(['playlist']);
+            showToast(res.message || 'Folder playlist dihapus.', 'ok');
+            loadPlaylistView(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
+      else if (act === 'assign-playlist-folder') openAssignPlaylistModal(state.records.playlist[did]);
       else if (act === 'edit-playlist') openPlaylistModal(state.records.playlist[did]);
       else if (act === 'pick-drive-audio') { if ($('driveAudioInput')) $('driveAudioInput').click(); }
       else if (act === 'cache-drive-audio') {
