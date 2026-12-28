@@ -3364,7 +3364,9 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="btnAddMusicLink" data-write="1" data-action="open-playlist-modal">+ Tambah Link</button>
+              <button type="button" class="btn btn-blue btn-sm" id="btnAddMusicDrive" data-write="1" data-action="pick-drive-audio">+ Upload MP3 (Sinkron)</button>
               <button type="button" class="btn btn-mint btn-sm hidden" id="btnAddMusicLocal" data-action="pick-local-audio">+ Upload Lagu Offline</button>
+              <input id="driveAudioInput" class="hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg">
               <input id="localAudioInput" class="hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple>
             </div>
           </div>
@@ -3584,6 +3586,7 @@
                     <a id="infoMateriFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yellow btn-sm hidden">Materi &amp; PPT</a>
                     <a id="infoReceiptFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm hidden">Struk</a>
                     <a id="infoPdfFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-lilac btn-sm hidden">Laporan PDF</a>
+                    <a id="infoMusicFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm hidden">Musik</a>
                   </div>
                 </div>
               </div>
@@ -5386,7 +5389,7 @@
       }
       var btn = $('btnLoginPin');
       setBtnBusy(btn, true, '...');
-      gasCall('loginWithPin', [pin], function(res) {
+      gasCall('loginWithPin', [pin, getClientDeviceInfo()], function(res) {
         setBtnBusy(btn, false);
         saveToken(res.token);
         state.role = res.role || 'admin';
@@ -5528,6 +5531,7 @@
       $('sub-playlist-online').classList.toggle('hidden', tab !== 'online');
       $('sub-playlist-local').classList.toggle('hidden', tab !== 'local');
       $('btnAddMusicLink').classList.toggle('hidden', tab !== 'online');
+      if ($('btnAddMusicDrive')) $('btnAddMusicDrive').classList.toggle('hidden', tab !== 'online');
       $('btnAddMusicLocal').classList.toggle('hidden', tab !== 'local');
       loadPlaylistView();
     }
@@ -6927,11 +6931,16 @@
           if (tx.diLuarBudget) budgetMeta = ' &bull; <span style="color:#B45309;font-weight:800;">Di Luar Budget</span>';
           else if (tx.budgetNama) budgetMeta = ' &bull; Budget: ' + esc(tx.budgetNama);
         }
+        var wObj1 = findWalletById(tx.dompetId);
+        var wLogoMini = wObj1 ? renderWalletMiniLogoHtml(wObj1.logoUrl) : '';
+        var wObj2 = (tx.jenis === 'Transfer' && tx.dompetTujuanId) ? findWalletById(tx.dompetTujuanId) : null;
+        var wLogoMini2 = wObj2 ? renderWalletMiniLogoHtml(wObj2.logoUrl) : '';
+        var metaLineHtml = (wLogoMini ? (wLogoMini + ' ') : '') + esc(subMeta) + (wLogoMini2 ? (' ' + wLogoMini2) : '') + hasFotoBadge + budgetMeta;
         thtml +=
           '<tr>' +
             '<td class="mc-head"><button type="button" class="trx-detail-btn" data-action="open-trx-detail" data-id="' + esc(tx.id) + '">' +
               '<span class="trx-detail-name">' + esc(mainTitle) + '</span>' +
-              '<span class="trx-detail-meta">' + esc(subMeta) + hasFotoBadge + budgetMeta + '</span>' +
+              '<span class="trx-detail-meta" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">' + metaLineHtml + '</span>' +
             '</button></td>' +
             '<td data-label="Tanggal" class="mono" style="white-space:nowrap;">' + esc(tx.tanggal) + ' <span class="muted" style="font-size:10px;">(' + esc(tx.id) + ')</span></td>' +
             '<td data-label="Jenis"><span class="badge ' + jBadge + '">' + esc(trxJenisLabel(tx.jenis)) + '</span></td>' +
@@ -7161,7 +7170,17 @@
     { key: 'cash', label: 'CASH', bg: '#15803D' }
   ];
 
-  function renderWalletLogoHtml(logoUrl, fallbackName) {
+  function findWalletById(wid) {
+    if (!wid) return null;
+    var list = state.latestWallets || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === wid) return list[i];
+    }
+    return null;
+  }
+
+  // Hanya tampilkan logo jika dompet punya logo (preset / foto upload). Jika kosong -> return ''
+  function renderWalletLogoHtml(logoUrl, fallbackName, allowEmptyPlaceholder) {
     var lv = String(logoUrl || '').trim();
     if (lv.indexOf('preset:') === 0) {
       var pk = lv.substring(7);
@@ -7174,8 +7193,27 @@
     if (/^data:image\/(jpeg|png|webp);base64,/i.test(lv) || /^https?:\/\//i.test(lv)) {
       return '<div class="wallet-logo-box"><img src="' + esc(lv) + '" alt="logo"></div>';
     }
-    var abbr = String(fallbackName || 'W').trim().substring(0, 2).toUpperCase();
-    return '<div class="wallet-logo-box" style="background:#FFE066;color:#1A1A2E;">' + esc(abbr) + '</div>';
+    if (allowEmptyPlaceholder) {
+      return '<div class="wallet-logo-box" style="background:var(--surface-alt);color:var(--ink-muted);border-style:dashed;font-size:9px;">No Logo</div>';
+    }
+    return '';
+  }
+
+  function renderWalletMiniLogoHtml(logoUrl) {
+    var lv = String(logoUrl || '').trim();
+    if (lv.indexOf('preset:') === 0) {
+      var pk = lv.substring(7);
+      for (var i = 0; i < WALLET_PRESETS.length; i++) {
+        if (WALLET_PRESETS[i].key === pk) {
+          var shortLbl = WALLET_PRESETS[i].label.substring(0, 3);
+          return '<span style="display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:4px;border:1.5px solid var(--ink);background:' + WALLET_PRESETS[i].bg + ';color:#FFF;font-size:6.5px;font-weight:900;vertical-align:middle;flex-shrink:0;">' + esc(shortLbl) + '</span>';
+        }
+      }
+    }
+    if (/^data:image\/(jpeg|png|webp);base64,/i.test(lv) || /^https?:\/\//i.test(lv)) {
+      return '<img src="' + esc(lv) + '" alt="" style="width:19px;height:19px;border-radius:4px;border:1.5px solid var(--ink);object-fit:cover;vertical-align:middle;flex-shrink:0;">';
+    }
+    return '';
   }
 
   function compressWalletLogo(file, cb) {
@@ -7259,7 +7297,7 @@
         '<div class="field form-full">' +
           '<label>Logo / Gambar Dompet (Opsional — Tanpa Hosting)</label>' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
-            '<div id="wLogoPreview">' + renderWalletLogoHtml(curLogo, isEdit ? editItem.namaDompet : 'W') + '</div>' +
+            '<div id="wLogoPreview">' + renderWalletLogoHtml(curLogo, isEdit ? editItem.namaDompet : 'W', true) + '</div>' +
             '<input id="wLogoFile" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">' +
             '<button type="button" class="btn btn-blue btn-sm" id="btnWLogoUpload">Upload Foto Logo</button>' +
             '<button type="button" class="btn btn-sm" id="btnWLogoClear">Reset</button>' +
@@ -7279,7 +7317,7 @@
     openModal(isEdit ? 'EDIT DOMPET' : 'TAMBAH DOMPET', body, foot, false, function() {
       var selectedLogo = curLogo;
       function refreshLogoPrev() {
-        $('wLogoPreview').innerHTML = renderWalletLogoHtml(selectedLogo, $('wNama').value || 'W');
+        $('wLogoPreview').innerHTML = renderWalletLogoHtml(selectedLogo, $('wNama').value || 'W', true);
         var pBtns = $('wPresetGrid').querySelectorAll('.wallet-preset-btn');
         for (var i = 0; i < pBtns.length; i++) {
           pBtns[i].classList.toggle('active', pBtns[i].getAttribute('data-wpreset') === selectedLogo);
@@ -10714,6 +10752,10 @@
       $('infoPdfFolderLink').href = res.pdfFolderUrl;
       $('infoPdfFolderLink').classList.remove('hidden');
     }
+    if (safeUrl(res.musicFolderUrl) && $('infoMusicFolderLink')) {
+      $('infoMusicFolderLink').href = res.musicFolderUrl;
+      $('infoMusicFolderLink').classList.remove('hidden');
+    }
     if ($('customDriveFolderInp') && res.driveFolderUrl) {
       $('customDriveFolderInp').value = res.driveFolderUrl;
     }
@@ -10780,20 +10822,91 @@
     }, state.isManualRefresh);
   }
 
+  function getClientDeviceInfo() {
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    var os = 'Perangkat';
+    if (/android/i.test(ua)) os = 'HP Android';
+    else if (/iphone/i.test(ua)) os = 'iPhone';
+    else if (/ipad/i.test(ua)) os = 'iPad';
+    else if (/windows/i.test(ua)) os = 'PC Windows';
+    else if (/macintosh|mac os/i.test(ua)) os = 'Mac';
+    else if (/linux/i.test(ua)) os = 'Linux';
+    var br = 'Browser';
+    if (/edg/i.test(ua)) br = 'Edge';
+    else if (/chrome/i.test(ua) && !/opr/i.test(ua)) br = 'Chrome';
+    else if (/firefox/i.test(ua)) br = 'Firefox';
+    else if (/safari/i.test(ua)) br = 'Safari';
+    else if (/opr|opera/i.test(ua)) br = 'Opera';
+    return os + ' • ' + br;
+  }
+
+  function openPinLogModal(pinId, pinLabel) {
+    var body = '<div id="pinLogBody">' + renderLoadingHtml('Memuat riwayat akses...') + '</div>';
+    var foot = '<button type="button" class="btn btn-sm" id="pinLogClose">Tutup</button>';
+    openModal('RIWAYAT AKSES — ' + (pinLabel || pinId), body, foot, true, function() {
+      $('pinLogClose').addEventListener('click', closeModal);
+      gasCall('listLogAksesPin', [state.token, pinId], function(res) {
+        var list = (res && res.items) || [];
+        if (list.length === 0) {
+          $('pinLogBody').innerHTML = renderEmptyHtml('BELUM ADA RIWAYAT', 'Belum tercatat login perangkat untuk PIN ini.');
+          return;
+        }
+        var html = '<div class="mini-list">';
+        for (var i = 0; i < list.length; i++) {
+          var l = list[i];
+          var badge = l.isOnline
+            ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE</span>'
+            : (l.status === 'Logout' ? '<span class="badge">LOGOUT</span>' : '<span class="badge badge-cream">OFFLINE</span>');
+          html +=
+            '<div class="mini-item" style="flex-direction:column;gap:4px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">' +
+                '<strong>' + esc(l.deviceInfo) + '</strong>' + badge +
+              '</div>' +
+              '<div class="mono muted" style="font-size:11px;">' +
+                'Masuk: ' + esc(l.loginTime || '-') +
+                (l.lastSeen ? (' &bull; Aktif: ' + esc(l.lastSeen)) : '') +
+                (l.logoutTime ? (' &bull; Keluar: ' + esc(l.logoutTime)) : '') +
+              '</div>' +
+            '</div>';
+        }
+        html += '</div>';
+        $('pinLogBody').innerHTML = html;
+      }, function(err) {
+        $('pinLogBody').innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
+      }, false);
+    });
+  }
+
   function renderAksesPin(res) {
     var items = (res && res.items) || [];
+    var adm = (res && res.adminOnline) || { onlineCount: 0, onlineDevices: [], totalLogs: 0 };
     state.records.aksesPin = {};
+    var admBadge = adm.onlineCount > 0
+      ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE (' + adm.onlineCount + ')</span>'
+      : '<span class="badge">Offline</span>';
+    var html =
+      '<div class="item-card tone-yellow mb-12">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div><strong>PIN Admin (Pemilik)</strong>' + (adm.onlineDevices && adm.onlineDevices.length ? ('<div class="form-hint" style="margin:2px 0 0;color:var(--ink-soft);">Aktif di: ' + esc(adm.onlineDevices.join(', ')) + '</div>') : '') + '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' + admBadge + '<button type="button" class="btn btn-sm" data-action="view-pin-log" data-id="ADMIN" data-label="PIN Admin">Riwayat (' + esc(adm.totalLogs || 0) + ')</button></div>' +
+        '</div>' +
+      '</div>';
+
     if (items.length === 0) {
-      $('aksesPinList').innerHTML = renderEmptyHtml('BELUM ADA PIN CUSTOM', 'Klik + Buat PIN Custom untuk memberi akses terbatas (misal hanya Materi & PPT).');
+      html += renderEmptyHtml('BELUM ADA PIN CUSTOM', 'Klik + Buat PIN Custom untuk memberi akses terbatas (misal hanya Materi & PPT).');
+      $('aksesPinList').innerHTML = html;
       return;
     }
-    var html = '<div class="cards-grid-2">';
+    html += '<div class="cards-grid-2">';
     for (var i = 0; i < items.length; i++) {
       var p = items[i];
       state.records.aksesPin[p.id] = p;
       var stCls = p.status === 'Aktif' ? 'badge-mint' : 'badge-peach';
       var lvCls = p.accessLevel === 'view' ? 'badge-yellow' : 'badge-blue';
       var lvTxt = p.accessLevel === 'view' ? 'Lihat Saja' : 'Bisa Edit';
+      var onBadge = p.onlineCount > 0
+        ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE (' + p.onlineCount + ')</span>'
+        : '<span class="badge">Offline</span>';
       var chips = '';
       var menus = p.allowedMenus || [];
       for (var m = 0; m < menus.length; m++) {
@@ -10803,12 +10916,14 @@
         '<div class="item-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
             '<span class="badge mono">' + esc(p.id) + '</span>' +
-            '<div style="display:flex;gap:4px;"><span class="badge ' + lvCls + '">' + esc(lvTxt) + '</span><span class="badge ' + stCls + '">' + esc(p.status) + '</span></div>' +
+            '<div style="display:flex;gap:4px;flex-wrap:wrap;">' + onBadge + '<span class="badge ' + lvCls + '">' + esc(lvTxt) + '</span><span class="badge ' + stCls + '">' + esc(p.status) + '</span></div>' +
           '</div>' +
           '<h3 class="item-title" style="margin:0;">' + esc(p.label) + '</h3>' +
+          (p.onlineDevices && p.onlineDevices.length ? ('<div class="form-hint" style="color:#0B7A3E;font-weight:700;margin:0;">Sedang online: ' + esc(p.onlineDevices.join(', ')) + '</div>') : '') +
           '<div class="form-hint">Halaman terbuka:</div>' +
           '<div class="tag-row">' + (chips || '<span class="muted">-</span>') + '</div>' +
           '<div class="item-actions">' +
+            '<button type="button" class="btn btn-blue btn-sm" data-action="view-pin-log" data-id="' + esc(p.id) + '" data-label="' + esc(p.label) + '">Riwayat (' + esc(p.totalLogs || 0) + ')</button>' +
             '<button type="button" class="btn btn-sm" data-action="edit-pin" data-id="' + esc(p.id) + '">Edit</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-action="del-pin" data-id="' + esc(p.id) + '">Hapus</button>' +
           '</div>' +
@@ -12389,19 +12504,23 @@
     state.records.playlist = {};
     var box = $('playlistOnlineList');
     if (items.length === 0) {
-      box.innerHTML = renderEmptyHtml('BELUM ADA LAGU', 'Klik + Tambah Link untuk menempel YouTube, Spotify, atau SoundCloud.');
+      box.innerHTML = renderEmptyHtml('BELUM ADA LAGU', 'Klik + Tambah Link (YouTube/Spotify) atau + Upload MP3 (Sinkron) untuk musik yang sama di semua HP.');
       return;
     }
+    var cachedSet = state.driveAudioCachedMap || {};
     var html = '';
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       state.records.playlist[it.id] = it;
-      var active = (state.nowPlayingType === 'online' && state.nowPlayingKey === it.id);
+      var active = (state.nowPlayingKey === it.id);
+      var isDrive = (it.sumber === 'DriveAudio');
+      var isCached = isDrive && !!cachedSet[it.url];
+      var srcBadge = isDrive ? (isCached ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>' : '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>') : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>';
       html +=
         '<div class="music-track-row' + (active ? ' is-playing' : '') + '">' +
           '<div style="min-width:0;flex:1 1 180px;">' +
             '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">' +
-              '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>' +
+              srcBadge +
               '<span class="badge">' + esc(it.kategori) + '</span>' +
               (it.isPinned ? '<span class="badge badge-mint">PIN</span>' : '') +
             '</div>' +
@@ -12410,7 +12529,8 @@
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
             '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
-            '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' +
+            (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
+            (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
             '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-playlist" data-id="' + esc(it.id) + '">Pin</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-playlist" data-id="' + esc(it.id) + '">Hapus</button>' +
           '</div>' +
@@ -12604,9 +12724,42 @@
         pp.catch(function() { showToast('Tekan tombol Play untuk memulai audio.', 'info'); });
       }
       spState.playing = true;
+      spUpdateMediaSession(tr);
       spRenderPlayerCard();
       spRenderMiniBar();
       loadLocalAudioTracks();
+      return;
+    }
+
+    if (tr.sumber === 'DriveAudio') {
+      // Cek cache IndexedDB dulu agar langsung jalan offline tanpa kuota!
+      getDriveAudioFromCache(tr.url, function(cachedBlob) {
+        if (cachedBlob) {
+          tr.blob = cachedBlob;
+          tr.isLocal = true;
+          spState.source = 'local';
+          var aD = spEnsureAudioEl();
+          if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} }
+          spState.audioUrl = URL.createObjectURL(cachedBlob);
+          aD.src = spState.audioUrl;
+          aD.playbackRate = spState.speed;
+          aD.play().catch(function() { showToast('Tekan Play untuk memulai.', 'info'); });
+          spState.playing = true;
+          spUpdateMediaSession(tr);
+          spRenderPlayerCard();
+          spRenderMiniBar();
+          loadPlaylistView(false);
+          return;
+        }
+        // Belum di-cache -> unduh 1x dari Google Drive & simpan otomatis ke IndexedDB!
+        showToast('Mengunduh lagu ke cache offline perangkat...', 'info');
+        downloadAndCacheDriveAudio(tr.url, tr.judul, function(blobNew) {
+          if (!blobNew) { showToast('Gagal memuat lagu (cek koneksi internet).', 'error'); return; }
+          tr.blob = blobNew;
+          tr.isLocal = true;
+          spPlayIndex(spState.index);
+        });
+      });
       return;
     }
 
@@ -12862,6 +13015,90 @@
     }
   }
 
+  function spUpdateMediaSession(tr) {
+    try {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !window.MediaMetadata) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: tr.judul || 'KotakHub Audio',
+        artist: tr.artis || 'KotakHub Offline Player',
+        album: 'KotakHub'
+      });
+      navigator.mediaSession.setActionHandler('play', function() { if (!spState.playing) spTogglePlay(); });
+      navigator.mediaSession.setActionHandler('pause', function() { if (spState.playing) spTogglePlay(); });
+      navigator.mediaSession.setActionHandler('previoustrack', function() { spPrev(); });
+      navigator.mediaSession.setActionHandler('nexttrack', function() { spNext(); });
+      navigator.mediaSession.setActionHandler('seekto', function(d) { if (d && typeof d.seekTime === 'number') spSeekTo(d.seekTime); });
+    } catch (msErr) {}
+  }
+
+  function dataUrlToBlob(dataUrl, fallbackMime) {
+    var parts = String(dataUrl || '').split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || fallbackMime || 'audio/mpeg';
+    var bin = atob(parts[1] || '');
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function getDriveAudioFromCache(fileId, cb) {
+    openPwaDb(function(db) {
+      if (!db) { cb(null); return; }
+      try {
+        var rq = db.transaction('audio', 'readonly').objectStore('audio').get('DRV-' + fileId);
+        rq.onsuccess = function() {
+          cb((rq.result && rq.result.blob) ? rq.result.blob : null);
+        };
+        rq.onerror = function() { cb(null); };
+      } catch (e) { cb(null); }
+    });
+  }
+
+  function refreshDriveAudioCachedMap(cb) {
+    openPwaDb(function(db) {
+      if (!db) { if (cb) cb(); return; }
+      try {
+        var rq = db.transaction('audio', 'readonly').objectStore('audio').getAllKeys();
+        rq.onsuccess = function() {
+          var keys = rq.result || [];
+          var mp = {};
+          for (var i = 0; i < keys.length; i++) {
+            var ks = String(keys[i] || '');
+            if (ks.indexOf('DRV-') === 0) mp[ks.substring(4)] = true;
+          }
+          state.driveAudioCachedMap = mp;
+          if (cb) cb();
+        };
+        rq.onerror = function() { if (cb) cb(); };
+      } catch (e) { if (cb) cb(); }
+    });
+  }
+
+  function downloadAndCacheDriveAudio(fileId, judul, cb) {
+    gasCall('getPlaylistAudioData', [state.token, fileId], function(res) {
+      if (!res || !res.dataUrl) { cb(null); return; }
+      var blob = dataUrlToBlob(res.dataUrl, res.mimeType || 'audio/mpeg');
+      openPwaDb(function(db) {
+        if (!db) { cb(blob); return; }
+        var tx = db.transaction('audio', 'readwrite');
+        tx.objectStore('audio').put({
+          id: 'DRV-' + fileId,
+          name: judul || 'Lagu',
+          mime: res.mimeType || 'audio/mpeg',
+          sizeMb: res.sizeMb || (blob.size / (1024 * 1024)).toFixed(1),
+          blob: blob
+        });
+        tx.oncomplete = function() {
+          if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+          state.driveAudioCachedMap[fileId] = true;
+          cb(blob);
+        };
+      });
+    }, function(err) {
+      showToast(err.message || 'Gagal mengunduh audio.', 'error');
+      cb(null);
+    }, false);
+  }
+
   function playOnlineMusicTrack(it) {
     if (!it) return;
     // Bangun antrean dari seluruh playlist online yang tampil
@@ -12964,6 +13201,56 @@
     if ('serviceWorker' in navigator && !isGas() && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
     }
+    if ($('driveAudioInput')) {
+      $('driveAudioInput').addEventListener('change', function() {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        if (f.size > MAX_UPLOAD_BYTES) {
+          showToast('Maksimal 10 MB per lagu untuk sinkron antar HP.', 'error');
+          this.value = '';
+          return;
+        }
+        var inp = this;
+        var defTitle = f.name.replace(/\.[a-z0-9]+$/i, '');
+        showToast('Mengunggah "' + defTitle + '" ke Google Drive...', 'info');
+        var rd = new FileReader();
+        rd.onload = function() {
+          gasCall('uploadPlaylistAudio', [state.token, {
+            judul: defTitle,
+            artis: '',
+            kategori: 'Fokus Belajar',
+            fileName: f.name,
+            mimeType: f.type || 'audio/mpeg',
+            base64Data: String(rd.result || ''),
+            isPinned: false
+          }], function(res) {
+            inp.value = '';
+            // Langsung cache di HP pengirim juga!
+            if (res && res.fileId) {
+              openPwaDb(function(db) {
+                if (!db) return;
+                db.transaction('audio', 'readwrite').objectStore('audio').put({
+                  id: 'DRV-' + res.fileId,
+                  name: defTitle,
+                  mime: f.type || 'audio/mpeg',
+                  sizeMb: (f.size / (1024 * 1024)).toFixed(1),
+                  blob: f
+                });
+                if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+                state.driveAudioCachedMap[res.fileId] = true;
+                invalidateModules(['playlist']);
+                loadPlaylistView(true);
+              });
+            }
+            showToast((res && res.message) || 'Lagu tersimpan & sinkron semua HP!', 'ok');
+          }, function(err) {
+            inp.value = '';
+            showToast(err.message, 'error');
+          });
+        };
+        rd.readAsDataURL(f);
+      });
+    }
     if ($('localAudioInput')) {
       $('localAudioInput').addEventListener('change', function() {
         var files = this.files;
@@ -13016,6 +13303,17 @@
       var act = el.getAttribute('data-action');
       var did = el.getAttribute('data-id');
       if (act === 'open-playlist-modal') openPlaylistModal();
+      else if (act === 'pick-drive-audio') { if ($('driveAudioInput')) $('driveAudioInput').click(); }
+      else if (act === 'cache-drive-audio') {
+        var trC = state.records.playlist[did];
+        if (!trC) return;
+        setBtnBusy(el, true, 'Menyimpan...');
+        downloadAndCacheDriveAudio(trC.url, trC.judul, function(bl) {
+          setBtnBusy(el, false);
+          if (bl) { showToast('"' + trC.judul + '" tersimpan offline di perangkat ini!', 'ok'); loadPlaylistView(false); }
+        });
+      }
+      else if (act === 'view-pin-log') openPinLogModal(did, el.getAttribute('data-label') || did);
       else if (act === 'pick-local-audio') { if ($('localAudioInput')) $('localAudioInput').click(); }
       else if (act === 'play-online-music') playOnlineMusicTrack(state.records.playlist[did]);
       else if (act === 'pin-playlist') {
@@ -13037,6 +13335,7 @@
     window.addEventListener('online', function() { updateOfflineUi(false); flushOfflineOutbox(); });
     window.addEventListener('offline', function() { updateOfflineUi(true); });
     refreshOfflineQueueCount(function(cnt) { if (cnt > 0 && navigator.onLine !== false) flushOfflineOutbox(); });
+    refreshDriveAudioCachedMap();
   }
 
   /* =====================================================================
