@@ -2655,14 +2655,17 @@
     gap: 4px;
     padding: 12px 10px;
     flex-shrink: 0;
+    overflow: hidden;
     box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.16);
   }
   .sp-eq-bar {
     width: 6px;
-    height: 10px;
+    height: 100%;
     background: var(--ink);
     border-radius: 2px;
-    transition: height 0.15s ease;
+    transform-origin: bottom center;
+    transform: scaleY(0.28);
+    transition: transform 0.18s ease;
   }
   .sp-cover.is-playing .sp-eq-bar {
     animation: spEqBounce 0.72s ease-in-out infinite;
@@ -2672,8 +2675,128 @@
   .sp-cover.is-playing .sp-eq-bar:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.64s; }
   .sp-cover.is-playing .sp-eq-bar:nth-child(5) { animation-delay: 0.25s; animation-duration: 0.75s; }
   @keyframes spEqBounce {
-    0%, 100% { height: 9px; }
-    50% { height: 40px; }
+    0%, 100% { transform: scaleY(0.22); }
+    50% { transform: scaleY(0.95); }
+  }
+  /* Player Playlist Deck Bar (tampil sedari awal) */
+  .sp-deck-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.22);
+  }
+  .sp-deck-bar.is-standby {
+    padding-top: 0;
+    margin-top: 8px;
+    border-top: none;
+  }
+  .sp-deck-select {
+    flex: 1 1 170px;
+    min-width: 140px;
+    height: 34px;
+    padding: 4px 10px;
+    border: 2px solid #FFFDF5;
+    border-radius: 7px;
+    background: #1E293B;
+    color: #FFFDF5;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  /* v6.7 — Brand pixel glitch (renyek-renyek retro) & smoother spring transitions */
+  @keyframes pxBrandGlitch {
+    0%, 84%, 100% {
+      text-shadow: 0 0 0 transparent;
+      transform: translate(0, 0);
+    }
+    86% {
+      text-shadow: -2px 0 #FF8EC6, 2px 0 #62D8E4;
+      transform: translate(1px, 0);
+    }
+    88% {
+      text-shadow: 2px 0 #FFE066, -2px 0 #B197FC;
+      transform: translate(-1px, 1px);
+    }
+    90% {
+      text-shadow: -1px 1px #5FD673, 1px -1px #FF8787;
+      transform: translate(1px, -1px);
+    }
+    92% {
+      text-shadow: 0 0 0 transparent;
+      transform: translate(0, 0);
+    }
+    95% {
+      text-shadow: -2px 0 #62D8E4, 2px 0 #FF8EC6;
+      transform: translate(-1px, 0);
+    }
+  }
+  @keyframes pxScanSweep {
+    0% { background-position: 0 -100%; }
+    100% { background-position: 0 200%; }
+  }
+  @keyframes pxStaggerIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pxSmoothReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .brand-name, .lock-title {
+    position: relative;
+    display: inline-block;
+    animation: pxBrandGlitch 4.4s steps(1, end) infinite;
+  }
+  .brand-box {
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+    background-size: 100% 42%;
+    background-repeat: no-repeat;
+    animation: pxScanSweep 5.5s linear infinite;
+  }
+  .subtab-btn, .nav-btn, .btn, .item-card, .folder-card, .stat-card, .dl-search-row {
+    transition: transform 0.2s cubic-bezier(0.22, 1.32, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1.32, 0.36, 1), background-color 0.22s ease, opacity 0.2s ease;
+  }
+  .cards-grid-3 > *, .cards-grid-2 > *, .pl-folder-grid > *, .mini-list > * {
+    animation: pxStaggerIn 0.3s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  }
+  .cards-grid-3 > *:nth-child(2), .cards-grid-2 > *:nth-child(2), .pl-folder-grid > *:nth-child(2), .mini-list > *:nth-child(2) { animation-delay: 0.04s; }
+  .cards-grid-3 > *:nth-child(3), .cards-grid-2 > *:nth-child(3), .pl-folder-grid > *:nth-child(3), .mini-list > *:nth-child(3) { animation-delay: 0.08s; }
+  .cards-grid-3 > *:nth-child(4), .cards-grid-2 > *:nth-child(4), .pl-folder-grid > *:nth-child(4), .mini-list > *:nth-child(4) { animation-delay: 0.12s; }
+  .cards-grid-3 > *:nth-child(5), .cards-grid-2 > *:nth-child(5), .pl-folder-grid > *:nth-child(5), .mini-list > *:nth-child(5) { animation-delay: 0.16s; }
+  .cards-grid-3 > *:nth-child(6), .cards-grid-2 > *:nth-child(6), .pl-folder-grid > *:nth-child(6), .mini-list > *:nth-child(6) { animation-delay: 0.20s; }
+  .cards-grid-3 > *:nth-child(n+7), .pl-folder-grid > *:nth-child(n+7), .mini-list > *:nth-child(n+7) { animation-delay: 0.22s; }
+  .view-section:not(.hidden) > *:not(.hidden) {
+    animation: pxSmoothReveal 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+  .modal-box {
+    transition: transform 0.24s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.2s ease;
+  }
+  .receipt-pick-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .receipt-pick-btn {
+    flex: 1 1 120px;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.2;
+    padding: 8px 10px;
+    justify-content: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-name, .lock-title, .brand-box::after, .cards-grid-3 > *, .cards-grid-2 > *, .pl-folder-grid > *, .mini-list > *, .view-section:not(.hidden) > * { animation: none !important; }
   }
   .sp-meta { min-width: 0; flex: 1; }
   .sp-title { font-weight: 800; font-size: 15px; color: #FFFFFF; line-height: 1.25; overflow-wrap: break-word; }
@@ -3847,6 +3970,7 @@
               <button type="button" class="btn btn-lilac btn-sm" id="btnAddFolderPlaylist" data-write="1" data-action="open-folder-playlist-modal">+ Folder Playlist</button>
               <button type="button" class="btn btn-primary btn-sm" id="btnAddMusicLink" data-write="1" data-action="open-playlist-modal">+ Tambah Link</button>
               <button type="button" class="btn btn-blue btn-sm" id="btnAddMusicDrive" data-write="1" data-action="pick-drive-audio">+ Upload MP3 (Sinkron)</button>
+              <button type="button" class="btn btn-aqua btn-sm tone-aqua" id="btnCacheAllDriveAudio" data-action="cache-all-drive-audio">Simpan Offline Semua</button>
               <button type="button" class="btn btn-yellow btn-sm" id="btnPlayAllPlaylist" data-action="play-all-playlist">&#9654; Putar Semua</button>
               <button type="button" class="btn btn-mint btn-sm hidden" id="btnAddMusicLocal" data-action="pick-local-audio">+ Upload Lagu Offline</button>
               <input id="driveAudioInput" class="hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg">
@@ -6094,6 +6218,10 @@
       if ($('btnPlayAllPlaylist')) $('btnPlayAllPlaylist').classList.toggle('hidden', tab !== 'online');
       $('btnAddMusicLink').classList.toggle('hidden', tab !== 'online');
       if ($('btnAddMusicDrive')) $('btnAddMusicDrive').classList.toggle('hidden', tab !== 'online');
+      if ($('btnCacheAllDriveAudio')) {
+        if (tab !== 'online') $('btnCacheAllDriveAudio').classList.add('hidden');
+        else updateCacheAllDriveBtn();
+      }
       $('btnAddMusicLocal').classList.toggle('hidden', tab !== 'local');
       loadPlaylistView();
     } else if (group === 'downloader') {
@@ -8479,7 +8607,7 @@
           '<input id="rFileInputCam" class="hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">' +
           '<input id="rFileInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">' +
           '<div class="receipt-pick-row">' +
-            '<button type="button" class="btn btn-yellow btn-sm receipt-pick-btn" id="btnPickReceiptCam"><svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 5H5L6.5 3H9.5L11 5H14V13H2V5Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="6" y="7" width="4" height="4" stroke="currentColor" stroke-width="1.4"/></svg>Ambil Foto (Kamera)</button>' +
+            '<button type="button" class="btn btn-yellow btn-sm receipt-pick-btn" id="btnPickReceiptCam"><svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none"><path d="M2 5H5L6.5 3H9.5L11 5H14V13H2V5Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="6" y="7" width="4" height="4" stroke="currentColor" stroke-width="1.4"/></svg>Kamera</button>' +
             '<button type="button" class="btn btn-blue btn-sm receipt-pick-btn" id="btnPickReceiptGal"><svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.14"/><path d="M3 11L6 8L9 11L11 9L13 11" stroke="currentColor" stroke-width="1.4"/></svg>Galeri / File</button>' +
           '</div>' +
           '<p id="rFileNameHint" class="form-hint mt-8">Pilih kamera atau galeri/file (maks 5 MB). Metode aktif: <strong>' + esc(activeModeLabel) + '</strong></p>' +
@@ -13542,6 +13670,10 @@
       if (!allItems[oi].folderId) outside.push(allItems[oi]);
     }
 
+    // Update tombol Simpan Offline Semua (N) + pastikan kotak player selalu tampil sedari awal!
+    updateCacheAllDriveBtn();
+    spRenderPlayerCard();
+
     if (folders.length === 0 && outside.length === 0) {
       box.innerHTML = renderEmptyHtml('BELUM ADA PLAYLIST & LAGU', 'Klik + Folder Playlist untuk bikin playlist (misal Fokus / Gym), atau langsung + Tambah Link / + Upload MP3.');
       return;
@@ -13565,6 +13697,7 @@
             (fp.deskripsi ? '<div class="form-hint" style="margin:0;color:var(--ink);">' + esc(fp.deskripsi) + '</div>' : '') +
             '<div class="item-actions">' +
               '<button type="button" class="btn btn-mint btn-sm" data-action="play-playlist-folder" data-id="' + esc(fp.id) + '">&#9654; Putar</button>' +
+              '<button type="button" class="btn btn-blue btn-sm" data-action="open-playlist-folder" data-id="' + esc(fp.id) + '">Buka</button>' +
               '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-folder-playlist" data-id="' + esc(fp.id) + '">' + (fp.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
               '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-folder-playlist" data-id="' + esc(fp.id) + '">Edit</button>' +
               '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-folder-playlist" data-id="' + esc(fp.id) + '">Hapus</button>' +
@@ -13971,10 +14104,173 @@
     if ($('miniPlClose')) $('miniPlClose').addEventListener('click', spClosePlayer);
   }
 
+  function buildSpDeckBarHtml(isStandby) {
+    var folders = state.records.playlistFolders || {};
+    var fKeys = Object.keys(folders);
+    var opts = '<option value="__ALL__">Semua Playlist</option><option value="__OUTSIDE__">Lagu Di Luar Playlist</option>';
+    for (var i = 0; i < fKeys.length; i++) {
+      var fp = folders[fKeys[i]];
+      opts += '<option value="' + esc(fp.id) + '">' + esc(fp.namaFolder) + ' (' + esc(fp.count || 0) + ')</option>';
+    }
+    return (
+      '<div class="sp-deck-bar' + (isStandby ? ' is-standby' : '') + '">' +
+        '<select id="spPlaylistPick" class="sp-deck-select" aria-label="Pilih Playlist">' + opts + '</select>' +
+        '<button type="button" class="btn btn-mint btn-sm" id="spDeckPlayBtn">&#9654; Putar</button>' +
+        '<button type="button" class="btn btn-yellow btn-sm" id="spDeckAllBtn">Putar Semua</button>' +
+        '<button type="button" class="btn btn-lilac btn-sm" id="spDeckMixBtn">Acak Antar Playlist</button>' +
+      '</div>'
+    );
+  }
+
+  function bindSpDeckBar() {
+    var playB = $('spDeckPlayBtn');
+    var allB = $('spDeckAllBtn');
+    var mixB = $('spDeckMixBtn');
+    var sel = $('spPlaylistPick');
+    if (sel && state.lastDeckPick) sel.value = state.lastDeckPick;
+    if (sel) sel.addEventListener('change', function() { state.lastDeckPick = this.value; });
+    if (playB) playB.addEventListener('click', function() {
+      var pick = sel ? sel.value : '__ALL__';
+      state.lastDeckPick = pick;
+      if (pick === '__ALL__') playAllPlaylistQueue();
+      else if (pick === '__OUTSIDE__') playOutsidePlaylistQueue();
+      else playPlaylistFolderQueue(pick);
+    });
+    if (allB) allB.addEventListener('click', function() { playAllPlaylistQueue(); });
+    if (mixB) mixB.addEventListener('click', function() { playInterleavedMixQueue(); });
+  }
+
+  function playOutsidePlaylistQueue() {
+    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+    var q = [];
+    for (var i = 0; i < all.length; i++) {
+      if (!all[i].folderId) q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
+    }
+    if (q.length === 0) { showToast('Tidak ada lagu di luar playlist.', 'info'); return; }
+    spState.queue = q;
+    spPlayIndex(0);
+    spRenderPlayerCard();
+    showToast('Memutar ' + q.length + ' lagu di luar playlist!', 'ok');
+  }
+
+  function playInterleavedMixQueue() {
+    var all = Array.isArray(state.allPlaylistItems) && state.allPlaylistItems.length ? state.allPlaylistItems : [];
+    if (all.length === 0) { showToast('Belum ada lagu di playlist.', 'info'); return; }
+    // Kelompokkan per folderId lalu acak isi masing-masing grup
+    var groups = {};
+    var gKeys = [];
+    for (var i = 0; i < all.length; i++) {
+      var gk = all[i].folderId || '__OUTSIDE__';
+      if (!groups[gk]) { groups[gk] = []; gKeys.push(gk); }
+      groups[gk].push(all[i]);
+    }
+    function shuf(arr) {
+      for (var s = arr.length - 1; s > 0; s--) {
+        var r = Math.floor(Math.random() * (s + 1));
+        var tmp = arr[s]; arr[s] = arr[r]; arr[r] = tmp;
+      }
+    }
+    shuf(gKeys);
+    for (var g = 0; g < gKeys.length; g++) shuf(groups[gKeys[g]]);
+    // Round-robin selang-seling antar playlist!
+    var mixed = [];
+    var more = true;
+    var ptr = 0;
+    while (more) {
+      more = false;
+      for (var k = 0; k < gKeys.length; k++) {
+        var bucket = groups[gKeys[k]];
+        if (ptr < bucket.length) {
+          var t = bucket[ptr];
+          mixed.push({ id: t.id, judul: t.judul, artis: t.artis, url: t.url, sumber: t.sumber, isLocal: false });
+          more = true;
+        }
+      }
+      ptr++;
+    }
+    spState.queue = mixed;
+    spPlayIndex(0);
+    spRenderPlayerCard();
+    showToast('Acak selang-seling dari ' + gKeys.length + ' playlist (' + mixed.length + ' lagu)!', 'ok');
+  }
+
+  function updateCacheAllDriveBtn() {
+    var btn = $('btnCacheAllDriveAudio');
+    if (!btn) return;
+    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+    var cached = state.driveAudioCachedMap || {};
+    var missing = 0;
+    var totalDrive = 0;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].sumber === 'DriveAudio') {
+        totalDrive++;
+        if (!cached[all[i].url]) missing++;
+      }
+    }
+    if (totalDrive === 0) {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    if (missing === 0) {
+      btn.textContent = 'Semua Offline (' + totalDrive + ') ✓';
+      btn.disabled = true;
+    } else {
+      btn.textContent = 'Simpan Offline Semua (' + missing + ' lagu)';
+      btn.disabled = false;
+    }
+  }
+
+  function cacheAllMissingDriveAudio() {
+    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+    var cached = state.driveAudioCachedMap || {};
+    var todo = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].sumber === 'DriveAudio' && !cached[all[i].url]) todo.push(all[i]);
+    }
+    if (todo.length === 0) { showToast('Semua lagu Drive sudah tersimpan offline di perangkat ini!', 'ok'); return; }
+    var btn = $('btnCacheAllDriveAudio');
+    var done = 0;
+    function next(idx) {
+      if (idx >= todo.length) {
+        if (btn) btn.disabled = false;
+        showToast('Selesai! ' + done + ' lagu tersimpan offline di perangkat ini.', 'ok');
+        loadPlaylistView(false);
+        return;
+      }
+      var tr = todo[idx];
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan ' + (idx + 1) + '/' + todo.length + '...'; }
+      downloadAndCacheDriveAudio(tr.url, tr.judul, function(bl) {
+        if (bl) {
+          done++;
+          if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+          state.driveAudioCachedMap[tr.url] = true;
+        }
+        next(idx + 1);
+      });
+    }
+    next(0);
+  }
+
   function spRenderPlayerCard() {
     var wrap = $('musicPlayerWrap');
     var tr = spCurrentTrack();
-    if (!wrap || !tr) return;
+    if (!wrap) return;
+    if (!tr) {
+      // Mode standby — player selalu tampil sedari awal dengan pemilih playlist!
+      wrap.innerHTML =
+        '<div style="display:flex;align-items:center;gap:12px;">' +
+          '<div class="sp-cover" style="width:48px;height:48px;padding:8px 6px;"><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span></div>' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-family:\'Silkscreen\',monospace;font-size:11.5px;color:#FFE066;">KOTAKHUB PLAYER</div>' +
+            '<div style="font-size:12px;color:#CBD5E1;margin-top:2px;">Pilih playlist, putar semua, atau acak selang-seling antar playlist!</div>' +
+          '</div>' +
+        '</div>' +
+        buildSpDeckBarHtml(true);
+      wrap.classList.remove('hidden');
+      bindSpDeckBar();
+      return;
+    }
 
     if (spState.source === 'embed') {
       var emb = getMusicEmbedUrl(tr.url);
@@ -14025,9 +14321,11 @@
         '<button type="button" class="sp-ctrl-btn" id="spNextBtn" title="Lagu Berikutnya">⏭</button>' +
         '<button type="button" class="sp-ctrl-btn' + (spState.repeat !== 'off' ? ' is-active' : '') + '" id="spRepeatBtn" title="Mode Ulang">' + repLabel + '</button>' +
       '</div>' +
-      '<div class="sp-speed-row"><span style="font-size:10.5px;color:#94A3B8;font-weight:700;">Speed:</span>' + speedBtns + '</div>';
+      '<div class="sp-speed-row"><span style="font-size:10.5px;color:#94A3B8;font-weight:700;">Speed:</span>' + speedBtns + '</div>' +
+      buildSpDeckBarHtml(false);
 
     wrap.classList.remove('hidden');
+    bindSpDeckBar();
     if ($('btnCloseMusicPlayer')) $('btnCloseMusicPlayer').addEventListener('click', spClosePlayer);
     if ($('spPlayBtn')) $('spPlayBtn').addEventListener('click', spTogglePlay);
     if ($('spPrevBtn')) $('spPrevBtn').addEventListener('click', spPrev);
@@ -14852,10 +15150,25 @@
         if (box) box.innerHTML = '<div class="form-hint" style="color:var(--ink);font-weight:700;">Mencari "' + esc(q) + '" di YouTube...</div>';
         gasCall('searchYoutubeMusic', [state.token, q], function(res) {
           setBtnBusy(btn, false);
-          renderDlSearchResults((res && res.items) || []);
+          var list = (res && res.items) || [];
+          if (list.length === 0) {
+            var ytUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+            var warnTxt = (res && res.warnings && res.warnings.length) ? (' (' + esc(res.warnings[0]) + ')') : '';
+            if (box) box.innerHTML =
+              '<div class="card card-flat tone-yellow" style="padding:10px 12px;">' +
+                '<div style="font-weight:800;font-size:12.5px;">Pencarian otomatis sedang dibatasi YouTube/API publik' + warnTxt + '.</div>' +
+                '<div class="form-hint" style="margin:4px 0 8px;color:var(--ink);">Buka pencarian YouTube langsung di tab baru, salin link lagunya, lalu tempel di kolom bawah untuk Download MP3.</div>' +
+                '<a class="btn btn-primary btn-sm" href="' + esc(ytUrl) + '" target="_blank" rel="noopener noreferrer">Buka Pencarian YouTube &#8599;</a>' +
+              '</div>';
+            return;
+          }
+          renderDlSearchResults(list);
         }, function(err) {
           setBtnBusy(btn, false);
-          if (box) box.innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
+          var ytUrl2 = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+          if (box) box.innerHTML =
+            '<div class="error-pill">' + esc(err.message) + '</div>' +
+            '<div style="margin-top:6px;"><a class="btn btn-primary btn-sm" href="' + esc(ytUrl2) + '" target="_blank" rel="noopener noreferrer">Buka Pencarian YouTube &#8599;</a></div>';
         }, false);
       });
     }
@@ -14889,8 +15202,9 @@
       var did = el.getAttribute('data-id');
       if (act === 'open-playlist-modal') openPlaylistModal();
       else if (act === 'open-folder-playlist-modal') openFolderPlaylistModal();
-      else if (act === 'edit-folder-playlist') openFolderPlaylistModal(state.records.playlistFolders[did]);
+      else if (act === 'edit-folder-playlist') { ev.stopPropagation(); openFolderPlaylistModal(state.records.playlistFolders[did]); }
       else if (act === 'open-playlist-folder') {
+        ev.stopPropagation();
         state.selectedPlaylistFolderId = did || '__ALL__';
         loadPlaylistView(false);
       }
@@ -14898,11 +15212,25 @@
         state.selectedPlaylistFolderId = '__ALL__';
         loadPlaylistView(false);
       }
+      else if (act === 'cache-all-drive-audio') { spawnPixelBurst(el); cacheAllMissingDriveAudio(); }
       else if (act === 'play-all-playlist') { spawnPixelBurst(el); playAllPlaylistQueue(); }
-      else if (act === 'play-playlist-folder') { spawnPixelBurst(el); playPlaylistFolderQueue(did); }
+      else if (act === 'play-playlist-folder') { ev.stopPropagation(); spawnPixelBurst(el); playPlaylistFolderQueue(did); }
       else if (act === 'pin-folder-playlist') {
+        ev.stopPropagation();
         spawnPixelBurst(el);
-        gasCall('togglePinFolderPlaylist', [state.token, did], function() { invalidateModules(['playlist']); loadPlaylistView(true); });
+        var fpObj = (state.records.playlistFolders || {})[did];
+        if (fpObj) {
+          fpObj.isPinned = !fpObj.isPinned;
+          el.textContent = fpObj.isPinned ? 'Lepas Pin' : 'Pin';
+        }
+        gasCall('togglePinFolderPlaylist', [state.token, did], function(res) {
+          invalidateModules(['playlist']);
+          showToast((res && res.isPinned) ? 'Playlist disematkan di atas!' : 'Pin playlist dilepas.', 'ok');
+          loadPlaylistView(true);
+        }, function(err) {
+          showToast('Gagal mengubah pin: ' + err.message, 'error');
+          loadPlaylistView(true);
+        });
       }
       else if (act === 'del-folder-playlist') {
         var fpDel = (state.records.playlistFolders || {})[did];
