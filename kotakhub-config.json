@@ -1,6 +1,15 @@
 {
   "active": true,
-  "webAppUrl": "https://script.google.com/macros/s/AKfycbwE6rqMdEj3FOnx5AyzJkDc3N61c5zw_2JnWhE6-nXBCZtjWfQPfIrxJjHni6DBHoSW/exec",
+  "webAppUrl": "https://script.google.com/macros/s/AKfycbw88hSX5s97tDSD32MICXk5W0iRO1gC53rqzqguvX9TlsUu8pZseKDRNnw4CxHPWt1t/exec",
   "repo": "rizkystudying-rgb/savingiki",
-  "updatedAt": "2026-12-28 20:52:40"
+  "maintenance": {
+    "enabled": false,
+    "title": "Sedang Maintenance",
+    "message": "Website sedang dalam perbaikan dan pembaruan fitur. Mohon tunggu sebentar ya!",
+    "etaIso": "",
+    "allowAdminBypass": true,
+    "updatedAt": "",
+    "updatedBy": "Admin"
+  },
+  "updatedAt": "2026-12-28 22:01:00"
 }
