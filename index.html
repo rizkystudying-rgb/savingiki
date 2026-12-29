@@ -3360,6 +3360,47 @@
     letter-spacing: 0.4px;
     color: var(--ink);
   }
+  .pl-multi-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .pl-multi-box {
+    max-height: 180px;
+    overflow-y: auto;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 6px;
+    background: var(--surface-alt);
+    display: grid;
+    gap: 5px;
+  }
+  .pl-multi-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1.5px solid rgba(26, 26, 46, 0.2);
+    border-radius: 4px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .pl-multi-item:hover {
+    background: #FFFDF0;
+    border-color: var(--ink);
+  }
+  .pl-multi-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ink);
+    flex-shrink: 0;
+  }
 
   /* Background pixel floaters & subtle grid drift */
   @keyframes pxGridDrift {
@@ -14189,18 +14230,115 @@
     }, false);
   }
 
-  function buildPlaylistTrackRowHtml(it, cachedSet, showFolderBadge) {
+  function getTrackFolderIds(it) {
+    var out = [];
+    var seen = {};
+    if (!it) return out;
+    var src = Array.isArray(it.folderIds) ? it.folderIds : (it.folderId ? String(it.folderId).split(',') : []);
+    for (var i = 0; i < src.length; i++) {
+      var id = String(src[i] || '').trim();
+      if (id && !seen[id]) { seen[id] = true; out.push(id); }
+    }
+    return out;
+  }
+
+  function trackInFolder(it, folderId) {
+    if (!folderId) return false;
+    return getTrackFolderIds(it).indexOf(folderId) !== -1;
+  }
+
+  function buildPlaylistMultiPickerHtml(prefix, foldersArr, selectedIds) {
+    var arr = Array.isArray(foldersArr) ? foldersArr : [];
+    if (arr.length === 0) {
+      return '<div class="form-hint" style="margin:0;">Belum ada folder playlist. Lagu akan disimpan di <strong>Lagu Di Luar Playlist</strong>.</div>';
+    }
+    var selMap = {};
+    var sList = Array.isArray(selectedIds) ? selectedIds : [];
+    for (var s = 0; s < sList.length; s++) {
+      if (sList[s]) selMap[sList[s]] = true;
+    }
+    var html =
+      '<div class="pl-multi-actions">' +
+        '<span class="form-hint" style="margin:0;color:var(--ink-soft);">Centang 1, beberapa, atau semua playlist (kosongkan = di luar playlist):</span>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-mint btn-sm" id="' + esc(prefix) + 'PickAll" style="padding:3px 8px;font-size:11px;">Pilih Semua</button>' +
+          '<button type="button" class="btn btn-sm" id="' + esc(prefix) + 'PickNone" style="padding:3px 8px;font-size:11px;">Kosongkan</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pl-multi-box" id="' + esc(prefix) + 'Box">';
+    for (var i = 0; i < arr.length; i++) {
+      var fp = arr[i];
+      html +=
+        '<label class="pl-multi-item">' +
+          '<input type="checkbox" data-pl-pick="' + esc(prefix) + '" value="' + esc(fp.id) + '"' + (selMap[fp.id] ? ' checked' : '') + '>' +
+          '<span>' + esc(fp.namaFolder) + '</span>' +
+        '</label>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function bindPlaylistMultiPicker(prefix) {
+    var allBtn = $(prefix + 'PickAll');
+    var noneBtn = $(prefix + 'PickNone');
+    if (allBtn) allBtn.addEventListener('click', function() {
+      var boxes = document.querySelectorAll('input[data-pl-pick="' + prefix + '"]');
+      for (var i = 0; i < boxes.length; i++) boxes[i].checked = true;
+    });
+    if (noneBtn) noneBtn.addEventListener('click', function() {
+      var boxes = document.querySelectorAll('input[data-pl-pick="' + prefix + '"]');
+      for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
+    });
+  }
+
+  function readPlaylistMultiPicker(prefix) {
+    var out = [];
+    var boxes = document.querySelectorAll('input[data-pl-pick="' + prefix + '"]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked && boxes[i].value) out.push(boxes[i].value);
+    }
+    return out;
+  }
+
+  function idbAudioRecordToBlob(rec) {
+    if (!rec) return null;
+    if (rec.blob && typeof Blob !== 'undefined' && rec.blob instanceof Blob) return rec.blob;
+    if (rec.buf) {
+      try {
+        return new Blob([rec.buf], { type: rec.mime || 'audio/mpeg' });
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function reRenderPlaylistFromState() {
+    if (state.lastPlaylistRes && state.activeNav === 'playlist' && (state.subtabs.playlist || 'online') === 'online') {
+      renderPlaylistOnline(state.lastPlaylistRes);
+    } else {
+      updateCacheAllDriveBtn();
+    }
+  }
+
+  function buildPlaylistTrackRowHtml(it, cachedSet, showFolderBadge, activeFolderId) {
     var active = (state.nowPlayingKey === it.id);
     var isDrive = (it.sumber === 'DriveAudio');
     var isCached = isDrive && !!cachedSet[it.url];
     var srcBadge = isDrive ? (isCached ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>' : '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>') : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>';
+    var fBadgeHtml = '';
+    if (showFolderBadge) {
+      var fNames = Array.isArray(it.folderNamas) ? it.folderNamas : (it.folderNama ? String(it.folderNama).split(',') : []);
+      for (var fn = 0; fn < fNames.length; fn++) {
+        var fnt = String(fNames[fn] || '').trim();
+        if (fnt) fBadgeHtml += '<span class="badge badge-lilac">' + esc(fnt) + '</span>';
+      }
+    }
     return (
       '<div class="music-track-row' + (active ? ' is-playing' : '') + '">' +
         '<div style="min-width:0;flex:1 1 180px;">' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">' +
             srcBadge +
-            '<span class="badge">' + esc(it.kategori) + '</span>' +
-            (showFolderBadge && it.folderNama ? '<span class="badge badge-lilac">' + esc(it.folderNama) + '</span>' : '') +
+            (it.kategori ? '<span class="badge">' + esc(it.kategori) + '</span>' : '') +
+            fBadgeHtml +
             (it.isPinned ? '<span class="badge badge-mint">PIN</span>' : '') +
           '</div>' +
           '<div style="font-weight:800;font-size:13.5px;">' + esc(it.judul) + '</div>' +
@@ -14210,7 +14348,8 @@
           '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
           (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
           (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
-          (!it.folderId ? '<button type="button" class="btn btn-lilac btn-sm" data-write="1" data-action="assign-playlist-folder" data-id="' + esc(it.id) + '">+ Playlist</button>' : '') +
+          (activeFolderId ? '<button type="button" class="btn btn-peach btn-sm" data-write="1" data-action="remove-from-playlist-folder" data-id="' + esc(it.id) + '" data-folder="' + esc(activeFolderId) + '">Keluarkan</button>' : '') +
+          '<button type="button" class="btn btn-lilac btn-sm" data-write="1" data-action="assign-playlist-folder" data-id="' + esc(it.id) + '">Atur Playlist</button>' +
           '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-playlist" data-id="' + esc(it.id) + '">Edit</button>' +
           '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-playlist" data-id="' + esc(it.id) + '">Pin</button>' +
           '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-playlist" data-id="' + esc(it.id) + '">Hapus</button>' +
@@ -14220,7 +14359,8 @@
   }
 
   function renderPlaylistOnline(res) {
-    fillSelectOptions('playlistKatFilter', res.kategoriOptions || ['Fokus Belajar', 'Santai', 'Semangat'], 'Semua Mood', $('playlistKatFilter') ? $('playlistKatFilter').value : '');
+    state.lastPlaylistRes = res;
+    fillSelectOptions('playlistKatFilter', res.kategoriOptions || [], 'Semua Mood', $('playlistKatFilter') ? $('playlistKatFilter').value : '');
     var folders = Array.isArray(res.folderOptions) ? res.folderOptions : [];
     var allItems = Array.isArray(res.allItems) ? res.allItems : (res.items || []);
     var items = res.items || [];
@@ -14237,6 +14377,10 @@
     var curFolder = state.selectedPlaylistFolderId || '__ALL__';
     var cachedSet = state.driveAudioCachedMap || {};
     var html = '';
+
+    // Pastikan tombol Simpan Offline Semua & player deck selalu sinkron di semua tampilan
+    updateCacheAllDriveBtn();
+    spRenderPlayerCard();
 
     // Sedang membuka 1 Folder Playlist
     if (curFolder !== '__ALL__' && !hasQuery) {
@@ -14265,7 +14409,7 @@
         html += renderEmptyHtml('PLAYLIST MASIH KOSONG', 'Klik + Tambah Link atau + Upload MP3 (Sinkron) untuk menambahkan lagu langsung ke playlist ini.');
       } else {
         html += '<div class="mini-list px-folder-anim">';
-        for (var pi = 0; pi < items.length; pi++) html += buildPlaylistTrackRowHtml(items[pi], cachedSet, false);
+        for (var pi = 0; pi < items.length; pi++) html += buildPlaylistTrackRowHtml(items[pi], cachedSet, false, fo.id);
         html += '</div>';
       }
       box.innerHTML = html;
@@ -14279,7 +14423,7 @@
         return;
       }
       html = '<div class="mini-list px-folder-anim">';
-      for (var qi = 0; qi < items.length; qi++) html += buildPlaylistTrackRowHtml(items[qi], cachedSet, true);
+      for (var qi = 0; qi < items.length; qi++) html += buildPlaylistTrackRowHtml(items[qi], cachedSet, true, '');
       html += '</div>';
       box.innerHTML = html;
       return;
@@ -14288,12 +14432,8 @@
     // Root View: Grid Folder Playlist + Lagu Di Luar Playlist
     var outside = [];
     for (var oi = 0; oi < allItems.length; oi++) {
-      if (!allItems[oi].folderId) outside.push(allItems[oi]);
+      if (getTrackFolderIds(allItems[oi]).length === 0) outside.push(allItems[oi]);
     }
-
-    // Update tombol Simpan Offline Semua (N) + pastikan kotak player selalu tampil sedari awal!
-    updateCacheAllDriveBtn();
-    spRenderPlayerCard();
 
     if (folders.length === 0 && outside.length === 0) {
       box.innerHTML = renderEmptyHtml('BELUM ADA PLAYLIST & LAGU', 'Klik + Folder Playlist untuk bikin playlist (misal Fokus / Gym), atau langsung + Tambah Link / + Upload MP3.');
@@ -14331,7 +14471,7 @@
     if (outside.length > 0) {
       html += '<div class="pl-section-label"><span>LAGU DI LUAR PLAYLIST (' + outside.length + ')</span></div>';
       html += '<div class="mini-list px-folder-anim">';
-      for (var ui = 0; ui < outside.length; ui++) html += buildPlaylistTrackRowHtml(outside[ui], cachedSet, false);
+      for (var ui = 0; ui < outside.length; ui++) html += buildPlaylistTrackRowHtml(outside[ui], cachedSet, false, '');
       html += '</div>';
     }
     box.innerHTML = html;
@@ -14765,7 +14905,7 @@
     var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
     var q = [];
     for (var i = 0; i < all.length; i++) {
-      if (!all[i].folderId) q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
+      if (getTrackFolderIds(all[i]).length === 0) q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
     }
     if (q.length === 0) { showToast('Tidak ada lagu di luar playlist.', 'info'); return; }
     spState.queue = q;
@@ -14777,13 +14917,17 @@
   function playInterleavedMixQueue() {
     var all = Array.isArray(state.allPlaylistItems) && state.allPlaylistItems.length ? state.allPlaylistItems : [];
     if (all.length === 0) { showToast('Belum ada lagu di playlist.', 'info'); return; }
-    // Kelompokkan per folderId lalu acak isi masing-masing grup
+    // Kelompokkan per folder playlist (multi-playlist diikutkan di tiap bucket lalu dideduplikasi saat putar)
     var groups = {};
     var gKeys = [];
     for (var i = 0; i < all.length; i++) {
-      var gk = all[i].folderId || '__OUTSIDE__';
-      if (!groups[gk]) { groups[gk] = []; gKeys.push(gk); }
-      groups[gk].push(all[i]);
+      var fids = getTrackFolderIds(all[i]);
+      if (fids.length === 0) fids = ['__OUTSIDE__'];
+      for (var f = 0; f < fids.length; f++) {
+        var gk = fids[f];
+        if (!groups[gk]) { groups[gk] = []; gKeys.push(gk); }
+        groups[gk].push(all[i]);
+      }
     }
     function shuf(arr) {
       for (var s = arr.length - 1; s > 0; s--) {
@@ -14793,8 +14937,9 @@
     }
     shuf(gKeys);
     for (var g = 0; g < gKeys.length; g++) shuf(groups[gKeys[g]]);
-    // Round-robin selang-seling antar playlist!
+    // Round-robin selang-seling antar playlist tanpa mengulang lagu yang sama
     var mixed = [];
+    var seen = {};
     var more = true;
     var ptr = 0;
     while (more) {
@@ -14803,8 +14948,11 @@
         var bucket = groups[gKeys[k]];
         if (ptr < bucket.length) {
           var t = bucket[ptr];
-          mixed.push({ id: t.id, judul: t.judul, artis: t.artis, url: t.url, sumber: t.sumber, isLocal: false });
           more = true;
+          if (!seen[t.id]) {
+            seen[t.id] = true;
+            mixed.push({ id: t.id, judul: t.judul, artis: t.artis, url: t.url, sumber: t.sumber, isLocal: false });
+          }
         }
       }
       ptr++;
@@ -14815,9 +14963,21 @@
     showToast('Acak selang-seling dari ' + gKeys.length + ' playlist (' + mixed.length + ' lagu)!', 'ok');
   }
 
+  var bulkCacheRunning = false;
+  var bulkCacheCancel = false;
+
   function updateCacheAllDriveBtn() {
     var btn = $('btnCacheAllDriveAudio');
     if (!btn) return;
+    if (bulkCacheRunning) {
+      btn.classList.remove('hidden');
+      btn.disabled = false;
+      btn.classList.remove('btn-aqua', 'tone-aqua');
+      btn.classList.add('btn-peach');
+      return;
+    }
+    btn.classList.remove('btn-peach');
+    btn.classList.add('btn-aqua', 'tone-aqua');
     var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
     var cached = state.driveAudioCachedMap || {};
     var missing = 0;
@@ -14842,34 +15002,67 @@
   }
 
   function cacheAllMissingDriveAudio() {
-    var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
-    var cached = state.driveAudioCachedMap || {};
-    var todo = [];
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].sumber === 'DriveAudio' && !cached[all[i].url]) todo.push(all[i]);
-    }
-    if (todo.length === 0) { showToast('Semua lagu Drive sudah tersimpan offline di perangkat ini!', 'ok'); return; }
     var btn = $('btnCacheAllDriveAudio');
-    var done = 0;
-    function next(idx) {
-      if (idx >= todo.length) {
-        if (btn) btn.disabled = false;
-        showToast('Selesai! ' + done + ' lagu tersimpan offline di perangkat ini.', 'ok');
-        loadPlaylistView(false);
+    if (bulkCacheRunning) {
+      bulkCacheCancel = true;
+      if (btn) btn.textContent = 'Membatalkan...';
+      showToast('Menghentikan unduhan setelah lagu ini selesai...', 'info');
+      return;
+    }
+    refreshDriveAudioCachedMap(function() {
+      var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+      var cached = state.driveAudioCachedMap || {};
+      var todo = [];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].sumber === 'DriveAudio' && !cached[all[i].url]) todo.push(all[i]);
+      }
+      if (todo.length === 0) {
+        updateCacheAllDriveBtn();
+        reRenderPlaylistFromState();
+        showToast('Semua lagu Drive sudah tersimpan offline di perangkat ini!', 'ok');
         return;
       }
-      var tr = todo[idx];
-      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan ' + (idx + 1) + '/' + todo.length + '...'; }
-      downloadAndCacheDriveAudio(tr.url, tr.judul, function(bl) {
-        if (bl) {
-          done++;
-          if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
-          state.driveAudioCachedMap[tr.url] = true;
+      bulkCacheRunning = true;
+      bulkCacheCancel = false;
+      var done = 0;
+      var failed = [];
+      function finishBulk(wasCancelled) {
+        bulkCacheRunning = false;
+        bulkCacheCancel = false;
+        updateCacheAllDriveBtn();
+        reRenderPlaylistFromState();
+        if (wasCancelled) {
+          showToast('Dibatalkan. ' + done + '/' + todo.length + ' lagu berhasil disimpan offline.', 'info');
+        } else if (failed.length === 0) {
+          showToast('Selesai! ' + done + '/' + todo.length + ' lagu tersimpan offline di perangkat ini.', 'ok');
+        } else {
+          var sampleErr = failed[0].judul + (failed[0].reason ? ' (' + failed[0].reason + ')' : '');
+          showToast('Tersimpan ' + done + '/' + todo.length + ' lagu. Gagal ' + failed.length + ': ' + sampleErr, 'error');
         }
-        next(idx + 1);
-      });
-    }
-    next(0);
+      }
+      function next(idx) {
+        if (bulkCacheCancel) { finishBulk(true); return; }
+        if (idx >= todo.length) { finishBulk(false); return; }
+        var tr = todo[idx];
+        updateCacheAllDriveBtn();
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Batal (' + (idx + 1) + '/' + todo.length + ')';
+        }
+        downloadAndCacheDriveAudio(tr.url, tr.judul, function(bl, errMsg) {
+          if (bl) {
+            done++;
+            if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+            state.driveAudioCachedMap[tr.url] = true;
+            reRenderPlaylistFromState();
+          } else {
+            failed.push({ judul: tr.judul || 'Lagu', reason: errMsg || 'gagal' });
+          }
+          next(idx + 1);
+        }, { silent: true, timeoutMs: 45000 });
+      }
+      next(0);
+    });
   }
 
   function spRenderPlayerCard() {
@@ -14996,12 +15189,16 @@
   }
 
   function dataUrlToBlob(dataUrl, fallbackMime) {
-    var parts = String(dataUrl || '').split(',');
-    var mime = (parts[0].match(/:(.*?);/) || [])[1] || fallbackMime || 'audio/mpeg';
-    var bin = atob(parts[1] || '');
+    var raw = String(dataUrl || '');
+    var parts = raw.split(',');
+    var mimeMatch = parts[0].match(/:(.*?);/);
+    var mime = (mimeMatch && mimeMatch[1]) ? mimeMatch[1] : (fallbackMime || 'audio/mpeg');
+    var b64 = String(parts.length > 1 ? parts.slice(1).join(',') : '').replace(/\s+/g, '');
+    if (!b64) throw new Error('Data audio kosong.');
+    var bin = atob(b64);
     var arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return new Blob([arr], { type: mime });
+    return { blob: new Blob([arr], { type: mime }), buf: arr.buffer, mime: mime };
   }
 
   function getDriveAudioFromCache(fileId, cb) {
@@ -15010,7 +15207,7 @@
       try {
         var rq = db.transaction('audio', 'readonly').objectStore('audio').get('DRV-' + fileId);
         rq.onsuccess = function() {
-          cb((rq.result && rq.result.blob) ? rq.result.blob : null);
+          cb(idbAudioRecordToBlob(rq.result));
         };
         rq.onerror = function() { cb(null); };
       } catch (e) { cb(null); }
@@ -15037,47 +15234,105 @@
     });
   }
 
-  function downloadAndCacheDriveAudio(fileId, judul, cb) {
-    gasCall('getPlaylistAudioData', [state.token, fileId], function(res) {
-      if (!res || !res.dataUrl) { cb(null); return; }
-      var blob = dataUrlToBlob(res.dataUrl, res.mimeType || 'audio/mpeg');
-      openPwaDb(function(db) {
-        if (!db) { cb(blob); return; }
+  function downloadAndCacheDriveAudio(fileId, judul, cb, opts) {
+    var o = opts || {};
+    var timeoutMs = o.timeoutMs || 45000;
+    var silent = !!o.silent;
+    var settled = false;
+    var timer = setTimeout(function() {
+      finish(null, 'Timeout koneksi (' + Math.round(timeoutMs / 1000) + ' dtk)');
+    }, timeoutMs);
+
+    function finish(blobVal, errMsg) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!blobVal && !silent && errMsg) showToast(errMsg, 'error');
+      if (cb) cb(blobVal, errMsg || '');
+    }
+
+    function saveRecord(db, rec, blobOut, allowFallback, buf, mime, sizeMb) {
+      try {
         var tx = db.transaction('audio', 'readwrite');
-        tx.objectStore('audio').put({
-          id: 'DRV-' + fileId,
-          name: judul || 'Lagu',
-          mime: res.mimeType || 'audio/mpeg',
-          sizeMb: res.sizeMb || (blob.size / (1024 * 1024)).toFixed(1),
-          blob: blob
-        });
+        var rq = tx.objectStore('audio').put(rec);
+        rq.onerror = function() {
+          if (allowFallback) {
+            saveRecord(db, { id: 'DRV-' + fileId, name: judul || 'Lagu', mime: mime, sizeMb: sizeMb, buf: buf }, blobOut, false, buf, mime, sizeMb);
+          } else {
+            finish(null, 'Gagal simpan ke memori offline (kuota penuh?)');
+          }
+        };
         tx.oncomplete = function() {
           if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
           state.driveAudioCachedMap[fileId] = true;
-          cb(blob);
+          finish(blobOut, '');
         };
+        tx.onerror = function() {
+          if (allowFallback) {
+            saveRecord(db, { id: 'DRV-' + fileId, name: judul || 'Lagu', mime: mime, sizeMb: sizeMb, buf: buf }, blobOut, false, buf, mime, sizeMb);
+          } else {
+            finish(null, 'Memori offline perangkat menolak file audio');
+          }
+        };
+        tx.onabort = function() {
+          if (allowFallback) {
+            saveRecord(db, { id: 'DRV-' + fileId, name: judul || 'Lagu', mime: mime, sizeMb: sizeMb, buf: buf }, blobOut, false, buf, mime, sizeMb);
+          } else {
+            finish(null, 'Penyimpanan offline dibatalkan oleh browser');
+          }
+        };
+      } catch (idbErr) {
+        if (allowFallback) {
+          saveRecord(db, { id: 'DRV-' + fileId, name: judul || 'Lagu', mime: mime, sizeMb: sizeMb, buf: buf }, blobOut, false, buf, mime, sizeMb);
+        } else {
+          finish(null, 'Error IndexedDB: ' + (idbErr.message || 'gagal'));
+        }
+      }
+    }
+
+    gasCall('getPlaylistAudioData', [state.token, fileId], function(res) {
+      if (settled) return;
+      if (!res || !res.dataUrl) { finish(null, 'Data audio dari server kosong.'); return; }
+      var parsed = null;
+      try {
+        parsed = dataUrlToBlob(res.dataUrl, res.mimeType || 'audio/mpeg');
+      } catch (convErr) {
+        finish(null, 'Gagal membaca file audio (' + (convErr.message || 'corrupt') + ')');
+        return;
+      }
+      var sizeMb = res.sizeMb || (parsed.blob.size / (1024 * 1024)).toFixed(1);
+      openPwaDb(function(db) {
+        if (settled) return;
+        if (!db) { finish(null, 'Browser tidak mendukung penyimpanan offline.'); return; }
+        saveRecord(db, {
+          id: 'DRV-' + fileId,
+          name: judul || 'Lagu',
+          mime: parsed.mime,
+          sizeMb: sizeMb,
+          blob: parsed.blob
+        }, parsed.blob, true, parsed.buf, parsed.mime, sizeMb);
       });
     }, function(err) {
-      showToast(err.message || 'Gagal mengunduh audio.', 'error');
-      cb(null);
+      finish(null, (err && err.message) ? err.message : 'Gagal mengunduh audio.');
     }, false);
   }
 
   function playOnlineMusicTrack(it) {
     if (!it) return;
     var all = Array.isArray(state.allPlaylistItems) && state.allPlaylistItems.length ? state.allPlaylistItems : [];
+    var itFids = getTrackFolderIds(it);
     var pool = [];
     if (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') {
       for (var i = 0; i < all.length; i++) {
-        if (all[i].folderId === state.selectedPlaylistFolderId) pool.push(all[i]);
+        if (trackInFolder(all[i], state.selectedPlaylistFolderId)) pool.push(all[i]);
       }
-    } else if (it.folderId) {
+    } else if (itFids.length > 0) {
       for (var j = 0; j < all.length; j++) {
-        if (all[j].folderId === it.folderId) pool.push(all[j]);
+        if (trackInFolder(all[j], itFids[0])) pool.push(all[j]);
       }
     } else {
       for (var m = 0; m < all.length; m++) {
-        if (!all[m].folderId) pool.push(all[m]);
+        if (getTrackFolderIds(all[m]).length === 0) pool.push(all[m]);
       }
     }
     if (pool.length === 0) pool = [it];
@@ -15123,7 +15378,7 @@
     var all = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
     var q = [];
     for (var i = 0; i < all.length; i++) {
-      if (all[i].folderId === folderId) {
+      if (trackInFolder(all[i], folderId)) {
         q.push({ id: all[i].id, judul: all[i].judul, artis: all[i].artis, url: all[i].url, sumber: all[i].sumber, isLocal: false });
       }
     }
@@ -15178,38 +15433,37 @@
       openFolderPlaylistModal();
       return;
     }
-    var opts = '<option value="">(Di luar playlist)</option>';
-    for (var i = 0; i < fKeys.length; i++) {
-      var fp = state.records.playlistFolders[fKeys[i]];
-      opts += '<option value="' + esc(fp.id) + '"' + (fp.id === track.folderId ? ' selected' : '') + '>' + esc(fp.namaFolder) + '</option>';
-    }
+    var foldersArr = [];
+    for (var i = 0; i < fKeys.length; i++) foldersArr.push(state.records.playlistFolders[fKeys[i]]);
     var body =
       '<form id="assignPlForm"><div class="form-grid">' +
-        '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink);">Pilih playlist untuk lagu <strong>' + esc(track.judul) + '</strong>:</div></div>' +
-        '<div class="field form-full"><label for="apFolder">Masukkan ke Playlist</label><select id="apFolder" class="select">' + opts + '</select></div>' +
+        '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink);">Atur playlist untuk lagu <strong>' + esc(track.judul) + '</strong>:</div></div>' +
+        '<div class="field form-full"><label>Pilih Playlist (Bisa Lebih Dari 1 / Semua)</label>' + buildPlaylistMultiPickerHtml('ap', foldersArr, getTrackFolderIds(track)) + '</div>' +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="apCancel">Batal</button>' +
       '<button type="submit" form="assignPlForm" class="btn btn-lilac btn-sm" id="apSave">Simpan</button>';
-    openModal('MASUKKAN KE PLAYLIST', body, foot, true, function() {
+    openModal('ATUR PLAYLIST LAGU', body, foot, true, function() {
+      bindPlaylistMultiPicker('ap');
       $('apCancel').addEventListener('click', closeModal);
       $('assignPlForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
         var btn = $('apSave');
+        var picked = readPlaylistMultiPicker('ap');
         setBtnBusy(btn, true, 'Menyimpan...');
         gasCall('savePlaylistItem', [state.token, {
           id: track.id,
           judul: track.judul,
           artis: track.artis || '',
-          kategori: track.kategori || 'Fokus Belajar',
+          kategori: track.kategori || '',
           url: track.sumber === 'DriveAudio' ? '' : (track.url || ''),
           isPinned: !!track.isPinned,
-          folderId: $('apFolder').value
+          folderIds: picked
         }], function(res) {
           setBtnBusy(btn, false);
           closeModal();
           invalidateModules(['playlist']);
-          showToast(res.message || 'Lagu dipindahkan!', 'ok');
+          showToast(picked.length > 0 ? ('Lagu masuk ke ' + picked.length + ' playlist!') : 'Lagu dikeluarkan ke Lagu Di Luar Playlist.', 'ok');
           loadPlaylistView(true);
         }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
       });
@@ -15220,13 +15474,10 @@
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var isEdit = !!editItem;
     var isDrive = isEdit && editItem.sumber === 'DriveAudio';
-    var curFolder = isEdit ? (editItem.folderId || '') : (state.selectedPlaylistFolderId !== '__ALL__' ? state.selectedPlaylistFolderId : '');
-    var fOpts = '<option value="">(Di luar playlist)</option>';
+    var selIds = isEdit ? getTrackFolderIds(editItem) : ((state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? [state.selectedPlaylistFolderId] : []);
+    var foldersArr = [];
     var fKeys = Object.keys(state.records.playlistFolders || {});
-    for (var fi = 0; fi < fKeys.length; fi++) {
-      var fo = state.records.playlistFolders[fKeys[fi]];
-      fOpts += '<option value="' + esc(fo.id) + '"' + (fo.id === curFolder ? ' selected' : '') + '>' + esc(fo.namaFolder) + '</option>';
-    }
+    for (var fi = 0; fi < fKeys.length; fi++) foldersArr.push(state.records.playlistFolders[fKeys[fi]]);
     var urlFieldHtml = isDrive
       ? '<div class="field form-full"><div class="form-hint" style="margin:0;color:var(--ink-soft);">File MP3 Google Drive tetap tersimpan. Kamu bisa mengubah judul, artis, mood, playlist, atau status pin.</div></div>'
       : '<div class="field form-full"><label for="plUrl">Link YouTube / Spotify / SoundCloud *</label><input id="plUrl" class="input" type="url" required value="' + esc(isEdit ? (editItem.url || '') : '') + '" placeholder="https://youtu.be/... atau https://open.spotify.com/..."></div>';
@@ -15234,8 +15485,8 @@
       '<form id="playlistForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="plJudul">Judul Lagu *</label><input id="plJudul" class="input" required value="' + esc(isEdit ? (editItem.judul || '') : '') + '" placeholder="Contoh: Lo-Fi Beats Fokus Kuliah"></div>' +
         '<div class="field"><label for="plArtis">Artis / Channel</label><input id="plArtis" class="input" value="' + esc(isEdit ? (editItem.artis || '') : '') + '" placeholder="Opsional"></div>' +
-        '<div class="field"><label for="plKat">Mood / Kategori</label><input id="plKat" class="input" value="' + esc(isEdit ? (editItem.kategori || 'Fokus Belajar') : 'Fokus Belajar') + '" placeholder="Fokus Belajar / Santai / Semangat"></div>' +
-        '<div class="field form-full"><label for="plFolder">Masukkan ke Playlist</label><select id="plFolder" class="select">' + fOpts + '</select></div>' +
+        '<div class="field"><label for="plKat">Mood / Kategori (Opsional)</label><input id="plKat" class="input" value="' + esc(isEdit ? (editItem.kategori || '') : '') + '" placeholder="Contoh: Fokus Belajar, Santai, Semangat"></div>' +
+        '<div class="field form-full"><label>Masukkan ke Playlist (Bisa Lebih Dari 1 / Semua)</label>' + buildPlaylistMultiPickerHtml('pl', foldersArr, selIds) + '</div>' +
         urlFieldHtml +
         '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="plPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '><span>Sematkan (Pin) di paling atas</span></label></div>' +
       '</div></form>';
@@ -15243,6 +15494,7 @@
       '<button type="button" class="btn btn-sm" id="plCancel">Batal</button>' +
       '<button type="submit" form="playlistForm" class="btn btn-primary btn-sm" id="plSave">' + (isEdit ? 'Simpan Perubahan' : 'Simpan Lagu') + '</button>';
     openModal(isEdit ? 'EDIT LAGU / PLAYLIST' : 'TAMBAH LINK LAGU', body, foot, true, function() {
+      bindPlaylistMultiPicker('pl');
       $('plCancel').addEventListener('click', closeModal);
       $('playlistForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -15252,8 +15504,8 @@
           id: isEdit ? editItem.id : '',
           judul: $('plJudul').value.trim(),
           artis: $('plArtis').value.trim(),
-          kategori: $('plKat').value.trim() || 'Fokus Belajar',
-          folderId: $('plFolder').value,
+          kategori: $('plKat').value.trim(),
+          folderIds: readPlaylistMultiPicker('pl'),
           url: isDrive ? '' : ($('plUrl') ? $('plUrl').value.trim() : ''),
           isPinned: $('plPin').checked
         }], function(res) {
@@ -15305,8 +15557,10 @@
     var idx = -1;
     for (var i = 0; i < state.localTracks.length; i++) {
       var tr = state.localTracks[i];
+      var bl = idbAudioRecordToBlob(tr);
+      if (!bl) continue;
       if (tr.id === trackId) idx = q.length;
-      q.push({ id: tr.id, judul: tr.name, artis: 'Lagu Offline (' + tr.sizeMb + ' MB)', blob: tr.blob, isLocal: true });
+      q.push({ id: tr.id, judul: tr.name, artis: 'Lagu Offline (' + tr.sizeMb + ' MB)', blob: bl, isLocal: true });
     }
     if (idx === -1 || q.length === 0) return;
     spState.queue = q;
@@ -15488,16 +15742,12 @@
     if (!item || !item.downloadUrl) return;
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var plFolders = (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
-    var fOpts = '<option value="">(Di luar playlist)</option>';
-    for (var i = 0; i < plFolders.length; i++) {
-      fOpts += '<option value="' + esc(plFolders[i].id) + '">' + esc(plFolders[i].namaFolder) + '</option>';
-    }
     var body =
       '<form id="dlToPlForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="dtpJudul">Judul Lagu *</label><input id="dtpJudul" class="input" required value="' + esc(item.judul || 'Lagu Download') + '"></div>' +
         '<div class="field"><label for="dtpArtis">Artis / Channel</label><input id="dtpArtis" class="input" placeholder="Opsional"></div>' +
-        '<div class="field"><label for="dtpMood">Mood / Kategori</label><input id="dtpMood" class="input" value="Fokus Belajar"></div>' +
-        '<div class="field form-full"><label for="dtpFolder">Masukkan ke Folder Playlist</label><select id="dtpFolder" class="select">' + fOpts + '</select></div>' +
+        '<div class="field"><label for="dtpMood">Mood / Kategori (Opsional)</label><input id="dtpMood" class="input" value="" placeholder="Contoh: Fokus Belajar, Santai, Semangat"></div>' +
+        '<div class="field form-full"><label>Masukkan ke Folder Playlist (Bisa Lebih Dari 1 / Semua)</label>' + buildPlaylistMultiPickerHtml('dtp', plFolders, []) + '</div>' +
         '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="dtpPin" type="checkbox"><span>Sematkan (Pin) di paling atas</span></label></div>' +
         '<div class="field form-full"><div class="form-hint" style="margin:0;">File MP3 akan disimpan ke Google Drive <strong>KotakHub Files / Musik</strong> (batas aman 10 MB) agar sinkron di semua HP &amp; bisa offline!</div></div>' +
       '</div></form>';
@@ -15505,6 +15755,7 @@
       '<button type="button" class="btn btn-sm" id="dtpCancel">Batal</button>' +
       '<button type="submit" form="dlToPlForm" class="btn btn-lilac btn-sm" id="dtpSave">Simpan ke Playlist</button>';
     openModal('TAMBAH MP3 KE PLAYLIST MUSIK', body, foot, true, function() {
+      bindPlaylistMultiPicker('dtp');
       $('dtpCancel').addEventListener('click', closeModal);
       $('dlToPlForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -15515,8 +15766,8 @@
           downloadUrl: item.downloadUrl,
           judul: $('dtpJudul').value.trim(),
           artis: $('dtpArtis').value.trim(),
-          kategoriMood: $('dtpMood').value.trim() || 'Fokus Belajar',
-          folderId: $('dtpFolder').value,
+          kategoriMood: $('dtpMood').value.trim(),
+          folderIds: readPlaylistMultiPicker('dtp'),
           isPinned: $('dtpPin').checked
         }], function(res) {
           setBtnBusy(btn, false);
@@ -15668,18 +15919,14 @@
   function openSearchToPlaylistModal(sr) {
     if (!sr || !canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var plFolders = (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
-    var fOpts = '<option value="">(Di luar playlist)</option>';
-    for (var i = 0; i < plFolders.length; i++) {
-      fOpts += '<option value="' + esc(plFolders[i].id) + '">' + esc(plFolders[i].namaFolder) + '</option>';
-    }
     var converted = null;
     var body =
       '<div id="stpStatusBox" class="dl-progress-box" style="margin-bottom:10px;"><span class="px-spinner"></span><span>Mengonversi MP3 dari YouTube...</span></div>' +
       '<form id="stpForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="stpJudul">Judul Lagu *</label><input id="stpJudul" class="input" required value="' + esc(sr.title || '') + '"></div>' +
         '<div class="field"><label for="stpArtis">Artis / Channel</label><input id="stpArtis" class="input" value="' + esc(sr.channel || '') + '"></div>' +
-        '<div class="field"><label for="stpMood">Mood / Kategori</label><input id="stpMood" class="input" value="Fokus Belajar"></div>' +
-        '<div class="field form-full"><label for="stpFolder">Pilih Folder Playlist</label><select id="stpFolder" class="select">' + fOpts + '</select></div>' +
+        '<div class="field"><label for="stpMood">Mood / Kategori (Opsional)</label><input id="stpMood" class="input" value="" placeholder="Contoh: Fokus Belajar, Santai, Semangat"></div>' +
+        '<div class="field form-full"><label>Pilih Folder Playlist (Bisa Lebih Dari 1 / Semua)</label>' + buildPlaylistMultiPickerHtml('stp', plFolders, []) + '</div>' +
         '<div class="field form-full"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="stpPin" type="checkbox"><span>Sematkan (Pin) di paling atas</span></label></div>' +
       '</div></form>';
     var foot =
@@ -15689,6 +15936,7 @@
 
     openModal('TAMBAH KE PLAYLIST MUSIK', body, foot, true, function() {
       var alive = true;
+      bindPlaylistMultiPicker('stp');
       $('stpCancel').addEventListener('click', function() { alive = false; closeModal(); });
       $('stpForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -15700,8 +15948,8 @@
           downloadUrl: converted.link,
           judul: $('stpJudul').value.trim(),
           artis: $('stpArtis').value.trim(),
-          kategoriMood: $('stpMood').value.trim() || 'Fokus Belajar',
-          folderId: $('stpFolder').value,
+          kategoriMood: $('stpMood').value.trim(),
+          folderIds: readPlaylistMultiPicker('stp'),
           isPinned: $('stpPin').checked
         }], function(res) {
           setBtnBusy(btn, false);
@@ -15793,8 +16041,8 @@
           gasCall('uploadPlaylistAudio', [state.token, {
             judul: defTitle,
             artis: '',
-            kategori: 'Fokus Belajar',
-            folderId: (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? state.selectedPlaylistFolderId : '',
+            kategori: '',
+            folderIds: (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? [state.selectedPlaylistFolderId] : [],
             fileName: f.name,
             mimeType: f.type || 'audio/mpeg',
             base64Data: String(rd.result || ''),
@@ -15804,18 +16052,28 @@
             // Langsung cache di HP pengirim juga!
             if (res && res.fileId) {
               openPwaDb(function(db) {
-                if (!db) return;
-                db.transaction('audio', 'readwrite').objectStore('audio').put({
-                  id: 'DRV-' + res.fileId,
-                  name: defTitle,
-                  mime: f.type || 'audio/mpeg',
-                  sizeMb: (f.size / (1024 * 1024)).toFixed(1),
-                  blob: f
-                });
-                if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
-                state.driveAudioCachedMap[res.fileId] = true;
-                invalidateModules(['playlist']);
-                loadPlaylistView(true);
+                if (!db) { invalidateModules(['playlist']); loadPlaylistView(true); return; }
+                try {
+                  var tx = db.transaction('audio', 'readwrite');
+                  tx.objectStore('audio').put({
+                    id: 'DRV-' + res.fileId,
+                    name: defTitle,
+                    mime: f.type || 'audio/mpeg',
+                    sizeMb: (f.size / (1024 * 1024)).toFixed(1),
+                    blob: f
+                  });
+                  tx.oncomplete = function() {
+                    if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+                    state.driveAudioCachedMap[res.fileId] = true;
+                    invalidateModules(['playlist']);
+                    loadPlaylistView(true);
+                  };
+                  tx.onerror = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
+                  tx.onabort = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
+                } catch (e) {
+                  invalidateModules(['playlist']);
+                  loadPlaylistView(true);
+                }
               });
             }
             showToast((res && res.message) || 'Lagu tersimpan & sinkron semua HP!', 'ok');
@@ -15990,6 +16248,35 @@
           }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
         });
       }
+      else if (act === 'remove-from-playlist-folder') {
+        var trRem = (state.records.playlist || {})[did];
+        var fRem = el.getAttribute('data-folder') || '';
+        if (!trRem || !fRem) return;
+        var curFids = getTrackFolderIds(trRem);
+        var nextFids = [];
+        for (var rfi = 0; rfi < curFids.length; rfi++) {
+          if (curFids[rfi] !== fRem) nextFids.push(curFids[rfi]);
+        }
+        setBtnBusy(el, true, 'Mengeluarkan...');
+        gasCall('savePlaylistItem', [state.token, {
+          id: trRem.id,
+          judul: trRem.judul,
+          artis: trRem.artis || '',
+          kategori: trRem.kategori || '',
+          url: trRem.sumber === 'DriveAudio' ? '' : (trRem.url || ''),
+          isPinned: !!trRem.isPinned,
+          folderIds: nextFids
+        }], function() {
+          setBtnBusy(el, false);
+          spawnPixelBurst(el);
+          invalidateModules(['playlist']);
+          showToast(nextFids.length > 0 ? 'Lagu dikeluarkan dari playlist ini.' : 'Lagu dipindahkan ke Lagu Di Luar Playlist.', 'ok');
+          loadPlaylistView(true);
+        }, function(err) {
+          setBtnBusy(el, false);
+          showToast(err.message, 'error');
+        });
+      }
       else if (act === 'assign-playlist-folder') openAssignPlaylistModal(state.records.playlist[did]);
       else if (act === 'edit-playlist') openPlaylistModal(state.records.playlist[did]);
       else if (act === 'pick-drive-audio') { if ($('driveAudioInput')) $('driveAudioInput').click(); }
@@ -16044,9 +16331,9 @@
         gasCall('savePlaylistItem', [state.token, {
           judul: sr3.title,
           artis: sr3.channel || '',
-          kategori: 'Fokus Belajar',
+          kategori: '',
           url: sr3.url,
-          folderId: '',
+          folderIds: [],
           isPinned: false
         }], function() {
           setBtnBusy(el, false);
