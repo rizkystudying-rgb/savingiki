@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='6' fill='%23FFE066' stroke='%231A1A2E' stroke-width='3'/%3E%3Crect x='6' y='6' width='8.5' height='8.5' rx='1.5' fill='%239AD3FF' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='6' width='8.5' height='8.5' rx='1.5' fill='%238CE99A' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='6' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23FFB3B3' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23D0BFFF' stroke='%231A1A2E' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='6' fill='%23FFE066' stroke='%231A1A2E' stroke-width='3'/%3E%3Crect x='6' y='6' width='8.5' height='8.5' rx='1.5' fill='%239AD3FF' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='6' width='8.5' height='8.5' rx='1.5' fill='%238CE99A' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='6' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23FFB3B3' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23D0BFFF' stroke='%231A1A2E' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='6' fill='%23FFE066' stroke='%231A1A2E' stroke-width='3'/%3E%3Crect x='6' y='6' width='8.5' height='8.5' rx='1.5' fill='%239AD3FF' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='6' width='8.5' height='8.5' rx='1.5' fill='%238CE99A' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='6' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23FFB3B3' stroke='%231A1A2E' stroke-width='2'/%3E%3Crect x='17.5' y='17.5' width='8.5' height='8.5' rx='1.5' fill='%23D0BFFF' stroke='%231A1A2E' stroke-width='2'/%3E%3C/svg%3E">
   <title>KotakHub — Personal Pixel Database</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6023,11 +6026,41 @@
     saveToken('');
   }
 
+  var PAGE_TITLE_LABELS = {
+    beranda: 'Beranda',
+    materi: 'Materi & PPT',
+    akademik: 'Tugas & Jadwal',
+    tabungan: 'Tabungan',
+    xauusd: 'XAUUSD',
+    rutinitas: 'Rutinitas',
+    pomodoro: 'Fokus Pomodoro',
+    playlist: 'Playlist Musik',
+    downloader: 'Downloader',
+    kumpulanlink: 'Link & Bookmark',
+    catatan: 'Catatan & Proyek',
+    pengaturan: 'Pengaturan'
+  };
+
+  function updatePageTitle() {
+    var app = state.appName || 'KotakHub';
+    if (state.maintenanceVisible) {
+      document.title = 'Maintenance - ' + app;
+      return;
+    }
+    var ls = $('lockScreen');
+    if (ls && !ls.classList.contains('hidden')) {
+      document.title = 'Masuk PIN - ' + app;
+      return;
+    }
+    var lbl = PAGE_TITLE_LABELS[state.activeNav] || '';
+    document.title = lbl ? (lbl + ' - ' + app) : app;
+  }
+
   function applyBrand() {
     $('lockAppName').textContent = state.appName || 'KotakHub';
     $('sideAppName').textContent = state.appName || 'KotakHub';
     $('sideOwnerName').textContent = state.ownerName || 'Workspace Pribadi';
-    document.title = (state.appName || 'KotakHub') + ' — Personal Pixel Database';
+    updatePageTitle();
   }
 
   function invalidateModules(list) {
@@ -6117,6 +6150,7 @@
     $('lockScreen').classList.remove('hidden');
     $('lockLoading').classList.add('hidden');
     $('loginError').classList.add('hidden');
+    updatePageTitle();
     updateConnectionUi();
     if (mode === 'preview') {
       $('lockSubtitle').textContent = 'Mode Hosting Terpisah — Hubungkan Server';
@@ -6398,6 +6432,7 @@
 
     $('pageTitle').textContent = NAV_META[nav].title;
     $('pageSub').textContent = NAV_META[nav].sub;
+    updatePageTitle();
 
     if (nav === 'beranda') loadDashboard(false);
     else if (nav === 'materi') loadMateri(false);
@@ -11559,7 +11594,7 @@
     if (pomo.running) {
       document.title = fmtPomoClock(pomo.remainingSec) + ' — ' + pomo.mode + ' | ' + (state.appName || 'KotakHub');
     } else {
-      document.title = (state.appName || 'KotakHub') + ' — Personal Pixel Database';
+      updatePageTitle();
     }
   }
 
@@ -13797,6 +13832,7 @@
     if ($('btnMtnOpenBypass')) $('btnMtnOpenBypass').classList.toggle('hidden', !allowBp);
     if (!allowBp && $('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
     if ($('maintenanceOverlay')) $('maintenanceOverlay').classList.remove('hidden');
+    updatePageTitle();
     syncMaintenanceAdminBanner();
     tickMaintenanceCountdown();
     if (mtnCountdownTimer) clearInterval(mtnCountdownTimer);
@@ -13813,6 +13849,7 @@
     if ($('maintenanceOverlay')) $('maintenanceOverlay').classList.add('hidden');
     if ($('mtnBypassForm')) $('mtnBypassForm').classList.add('hidden');
     if ($('mtnBypassError')) $('mtnBypassError').classList.add('hidden');
+    updatePageTitle();
     syncMaintenanceAdminBanner();
     if (wasVisible) {
       if (state.token && state.accessLabel !== 'Preview') {
