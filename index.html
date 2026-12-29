@@ -1374,7 +1374,7 @@
     position: fixed;
     top: 16px;
     right: 16px;
-    z-index: 120;
+    z-index: 60;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -3152,6 +3152,15 @@
   .dl-plat-dd {
     position: relative;
     display: inline-block;
+    z-index: 80;
+  }
+  .dl-header-bar {
+    position: relative;
+    z-index: 80;
+  }
+  #sub-downloader-convert {
+    position: relative;
+    z-index: 1;
   }
   .dl-plat-trigger {
     display: inline-flex;
@@ -3183,7 +3192,7 @@
     border-radius: 8px;
     box-shadow: 6px 6px 0 var(--ink);
     padding: 6px;
-    z-index: 60;
+    z-index: 120;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -3879,11 +3888,11 @@
             <span id="lockConnDot" class="live-dot dot-warn"></span>
             <span id="lockConnText" style="font-size:11.5px;font-weight:800;">Mengecek koneksi server...</span>
           </div>
-          <button type="button" class="btn btn-blue btn-sm" id="btnLockServerCfg" data-action="open-server-modal">Atur Link Server</button>
+          <a href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-cream btn-sm" id="btnLockServerCfg">Panel DEV &#8599;</a>
         </div>
 
         <div id="lockPreviewNotice" class="preview-pill hidden">
-          <span>Belum terhubung ke database: Klik <strong>Atur Link Server</strong> di atas lalu tempel URL Web App (<code>/exec</code>) dari Google Apps Script Anda.</span>
+          <span>Belum terhubung ke server. Silakan atur link Web App (<code>/exec</code>) di <strong>dev.savingiki.my.id</strong>, lalu klik <strong>Cek Ulang</strong>.</span>
         </div>
 
         <div id="lockLoading" class="mt-8" style="text-align:center;">
@@ -4021,10 +4030,10 @@
         </div>
         <div class="topbar-actions">
           <button type="button" class="offline-pill hidden" id="offlineQueueBadge" title="Status Offline &amp; Antrean Sinkronisasi">Offline</button>
-          <button type="button" class="conn-pill" id="topConnBadge" data-action="open-server-modal" title="Status koneksi server Google Apps Script">
+          <div class="conn-pill" id="topConnBadge" style="cursor:default;" title="Status koneksi server (pengaturan dikelola di dev.savingiki.my.id)">
             <span id="topConnDot" class="live-dot"></span>
             <span id="topConnText" class="hide-sm">Server</span>
-          </button>
+          </div>
           <span id="syncIndicator" class="loading-bar hidden"><span class="px-spinner"></span> Sinkron</span>
           <button type="button" class="btn btn-sm" id="btnTopRefresh" title="Ambil ulang data terbaru dari server">
             <svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none"><path d="M13 8A5 5 0 1 1 11.5 4.5M13 2V5.5H9.5" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -4035,8 +4044,8 @@
 
       <main class="content">
         <div id="previewBanner" class="preview-pill hidden" style="justify-content:space-between;flex-wrap:wrap;">
-          <span>Mode Pratinjau Offline — Hubungkan URL Web App Google Apps Script untuk membaca dan menyimpan data asli.</span>
-          <button type="button" class="btn btn-blue btn-sm" data-action="open-server-modal">Hubungkan Server</button>
+          <span>Mode Pratinjau Offline — Atur koneksi server Google Apps Script dari <strong>dev.savingiki.my.id</strong>.</span>
+          <a href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">Buka DEV &#8599;</a>
         </div>
         <div id="maintenanceAdminBanner" class="mtn-admin-banner hidden">
           <span>MODE MAINTENANCE AKTIF — Pengguna biasa sedang diblokir (Anda masuk via Akses Bypass Admin).</span>
@@ -4348,7 +4357,7 @@
 
         <!-- VIEW: DOWNLOADER HUB (MULTI-PLATFORM BERLOGO & TEMA TERPISAH) -->
         <section id="view-downloader" class="view-section hidden">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;" class="mb-12">
+          <div class="dl-header-bar mb-12" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div class="subtabs">
               <button type="button" class="subtab-btn active" data-subtab-group="downloader" data-subtab="convert" id="dlHeaderPlatformBtn">YT TO MP3</button>
             </div>
@@ -6171,9 +6180,11 @@
       $('lockLoading').classList.remove('hidden');
       $('lockLoading').innerHTML =
         '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">' +
-          '<button type="button" class="btn btn-mint" data-action="open-server-modal">Hubungkan Link Apps Script</button>' +
+          '<a href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-mint">Buka Panel DEV &#8599;</a>' +
+          '<button type="button" class="btn btn-blue" id="btnRetryConnLock">Cek Ulang</button>' +
           '<button type="button" class="btn btn-primary" id="btnEnterPreview">Lihat Pratinjau UI</button>' +
         '</div>';
+      $('btnRetryConnLock').addEventListener('click', function() { window.location.reload(); });
       $('btnEnterPreview').addEventListener('click', function() {
         enterApp(true);
       });
@@ -6339,7 +6350,8 @@
       $('lockSubtitle').textContent = 'Gagal terhubung ke server Apps Script';
       $('lockLoading').innerHTML =
         '<div class="error-pill mb-12">' + esc(err && err.message ? err.message : String(err)) + '</div>' +
-        (!isGas() ? '<button type="button" class="btn btn-blue btn-sm" data-action="open-server-modal">Periksa / Ubah Link Server</button>' : '');
+        (!isGas() ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><a href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">Atur di Panel DEV &#8599;</a><button type="button" class="btn btn-cream btn-sm" id="btnLockReloadErr">Cek Ulang</button></div>' : '');
+      if ($('btnLockReloadErr')) $('btnLockReloadErr').addEventListener('click', function() { window.location.reload(); });
       $('lockLoading').classList.remove('hidden');
     }, true);
   }
@@ -12612,7 +12624,9 @@
         });
       }
       else if (action === 'open-trx-detail') openTrxDetailModal(state.records.trx[id]);
-      else if (action === 'open-server-modal') openServerModal();
+      else if (action === 'open-server-modal') {
+        showToast('Pengaturan server kini dipusatkan di dev.savingiki.my.id.', 'info');
+      }
       else if (action === 'dash-go-olahraga') {
         state.subtabs.rutinitas = 'olahraga';
         navigateTo('rutinitas');
