@@ -15669,7 +15669,7 @@
     var sel = $('dlApiSelect');
     if (sel) {
       var prev = sel.value || 'auto';
-      var optHtml = '<option value="auto">Otomatis (' + (['TIKTOK','INSTAGRAM','FACEBOOK','TWITTER','PINTEREST','AIO'].indexOf(pm.kat) !== -1 ? 'AIO v2 / Fallback' : 'Fallback Berurutan') + ')</option>';
+      var optHtml = '<option value="auto">Otomatis (Fallback Berurutan)</option>';
       var activeCount = 0;
       for (var ai = 0; ai < apis.length; ai++) {
         var a = apis[ai];
@@ -15683,6 +15683,8 @@
       if (sel.value !== prev) sel.value = 'auto';
       var hintBtn = $('btnDlConvert');
       if (hintBtn) {
+        delete hintBtn.dataset.origText;
+        hintBtn.disabled = false;
         hintBtn.className = 'btn ' + pm.btnCls;
         hintBtn.style.width = '100%';
         hintBtn.textContent = pm.btnText;
@@ -15893,14 +15895,9 @@
         cands.push(a);
       }
     }
-    var aioCats = { TIKTOK: 1, INSTAGRAM: 1, FACEBOOK: 1, TWITTER: 1, X: 1, PINTEREST: 1, AIO: 1 };
-    if (cands.length === 0 && (!forcedApiId || forcedApiId === 'auto')) {
-      if (aioCats[kategori]) cands.push({ id: 'auto', nama: 'Izuka AIO v2', kategori: kategori });
-      else if (kategori === 'MP4') cands.push({ id: 'auto', nama: 'Izuka (YT MP4)', kategori: 'MP4' });
-    }
     if (cands.length === 0) {
       if (wrap) wrap.innerHTML = '';
-      showToast('Belum ada API aktif untuk ' + kategori + '. Tambahkan di dev.savingiki.my.id.', 'error');
+      showToast('Tidak ada API aktif untuk ' + kategori + '. Aktifkan di dev.savingiki.my.id.', 'error');
       return;
     }
     var btn = $('btnDlConvert');
@@ -16381,6 +16378,7 @@
       else if (act === 'dl-pick-platform') {
         state.dlPlatformKey = el.getAttribute('data-plat') || 'ytmp3';
         state.dlLastResult = null;
+        if ($('btnDlConvert')) { delete $('btnDlConvert').dataset.origText; $('btnDlConvert').disabled = false; }
         if ($('dlPlatformMenu')) $('dlPlatformMenu').classList.add('hidden');
         if ($('dlPlatformTrigger')) $('dlPlatformTrigger').setAttribute('aria-expanded', 'false');
         spawnPixelBurst(el);
