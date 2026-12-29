@@ -15720,7 +15720,8 @@
                 '</div>' +
               '</div>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                '<a class="btn btn-mint btn-sm" href="' + esc(safeUrl(rw.downloadUrl) || '#') + '" target="_blank" rel="noopener noreferrer" download>Download ' + esc(rw.kategori) + '</a>' +
+                '<button type="button" class="btn btn-mint btn-sm" data-action="dl-direct-fetch" data-url="' + esc(rw.downloadUrl) + '" data-title="' + esc(rw.judul) + '" data-ext="' + esc(rw.kategori) + '">&#11015; Download ' + esc(rw.kategori) + '</button>' +
+                '<a class="btn btn-sm" href="' + esc(safeUrl(rw.downloadUrl) || '#') + '" target="_blank" rel="noopener noreferrer" title="Buka link langsung">Buka &#8599;</a>' +
                 (isMp3 && canWrite() ? '<button type="button" class="btn btn-lilac btn-sm" data-action="dl-add-playlist" data-id="' + esc(rw.id) + '">' + (rw.addedToPlaylist ? '+ Playlist Lagi' : '+ Playlist') + '</button>' : '') +
                 '<button type="button" class="btn btn-sm" data-action="dl-copy-link" data-url="' + esc(rw.downloadUrl) + '">Salin</button>' +
                 (canWrite() ? '<button type="button" class="btn btn-danger btn-sm" data-action="dl-del-history" data-id="' + esc(rw.id) + '">Hapus</button>' : '') +
@@ -15730,6 +15731,59 @@
         hBox.innerHTML = hHtml;
       }
     }
+  }
+
+  function triggerDirectDownload(fileUrl, title, extHint, btnEl) {
+    var u = safeUrl(fileUrl);
+    if (!u) { showToast('Link download tidak valid.', 'error'); return; }
+    if (!/^https:\/\//i.test(u)) {
+      window.open(u, '_blank', 'noopener');
+      return;
+    }
+    setBtnBusy(btnEl, true, 'Mengunduh...');
+    gasCall('fetchDownloaderFile', [state.token, u], function(res) {
+      setBtnBusy(btnEl, false);
+      if (!res || !res.data) { showToast('File kosong atau gagal diambil.', 'error'); return; }
+      try {
+        var mime = res.type || 'application/octet-stream';
+        var bin = atob(String(res.data).replace(/\s+/g, ''));
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var blob = new Blob([arr], { type: mime });
+        var ext = '';
+        if (/mpeg|mp3/i.test(mime)) ext = '.mp3';
+        else if (/mp4/i.test(mime)) ext = '.mp4';
+        else if (/m4a|audio\/mp4/i.test(mime)) ext = '.m4a';
+        else if (/jpeg|jpg/i.test(mime)) ext = '.jpg';
+        else if (/png/i.test(mime)) ext = '.png';
+        else if (/webp/i.test(mime)) ext = '.webp';
+        else if (/pdf/i.test(mime)) ext = '.pdf';
+        else {
+          var eh = String(extHint || '').toUpperCase();
+          if (eh === 'MP3' || eh === 'AUDIO') ext = '.mp3';
+          else if (eh === 'MP4' || eh === 'TIKTOK' || eh === 'INSTAGRAM' || eh === 'FACEBOOK' || eh === 'TWITTER') ext = '.mp4';
+          else if (eh === 'IMG' || eh === 'FOTO') ext = '.jpg';
+          else if (eh === 'PDF') ext = '.pdf';
+        }
+        var baseName = String(title || 'kotakhub-download').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 64) || 'kotakhub-download';
+        if (ext && baseName.toLowerCase().slice(-ext.length) !== ext) baseName += ext;
+        var objUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = objUrl;
+        a.download = baseName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 4000);
+        if (btnEl) spawnPixelBurst(btnEl);
+        showToast('Download langsung dimulai: ' + baseName, 'ok');
+      } catch (e) {
+        showToast('Gagal menyimpan file di browser. Coba tombol Buka.', 'error');
+      }
+    }, function(err) {
+      setBtnBusy(btnEl, false);
+      showToast((err && err.message ? err.message : 'Direct download gagal.') + ' Gunakan tombol Buka.', 'error');
+    }, false);
   }
 
   function renderDlResultCard() {
@@ -15750,13 +15804,15 @@
         var md = medias[mi];
         if (!md || !safeUrl(md.url)) continue;
         if (md.ipLocked) hasIpLock = true;
-        btnsHtml += '<a class="btn ' + (md.isAudio ? 'btn-lilac' : 'btn-primary') + ' btn-sm" href="' + esc(safeUrl(md.url)) + '" target="_blank" rel="noopener noreferrer" download>&#11015; ' + esc(md.label || ('File ' + (mi + 1))) + '</a>';
+        var mExt = md.isAudio ? 'MP3' : (md.ext || r.kategori);
+        btnsHtml += '<button type="button" class="btn ' + (md.isAudio ? 'btn-lilac' : 'btn-primary') + ' btn-sm" data-action="dl-direct-fetch" data-url="' + esc(safeUrl(md.url)) + '" data-title="' + esc(r.title) + '" data-ext="' + esc(mExt) + '">&#11015; ' + esc(md.label || ('File ' + (mi + 1))) + '</button>';
       }
       btnsHtml += '</div>';
     } else {
       btnsHtml =
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<a class="btn btn-primary btn-sm" href="' + esc(safeUrl(r.link) || '#') + '" target="_blank" rel="noopener noreferrer" download>&#11015; Download ' + esc(r.kategori) + '</a>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="dl-direct-fetch" data-url="' + esc(safeUrl(r.link) || '') + '" data-title="' + esc(r.title) + '" data-ext="' + esc(r.kategori) + '">&#11015; Download ' + esc(r.kategori) + '</button>' +
+          '<a class="btn btn-sm" href="' + esc(safeUrl(r.link) || '#') + '" target="_blank" rel="noopener noreferrer">Buka &#8599;</a>' +
           (isMp3 ? '<button type="button" class="btn btn-lilac btn-sm" data-action="dl-add-result-playlist">+ Tambah ke Playlist Musik</button>' : '') +
           '<button type="button" class="btn btn-sm" data-action="dl-copy-link" data-url="' + esc(r.link) + '">Salin Link</button>' +
         '</div>';
@@ -15781,8 +15837,8 @@
             '<div style="margin-top:10px;">' + btnsHtml + '</div>' +
           '</div>' +
         '</div>' +
-        (medias.length > 1 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' + (isMp3 ? '<button type="button" class="btn btn-lilac btn-sm" data-action="dl-add-result-playlist">+ Tambah ke Playlist Musik</button>' : '') + '<button type="button" class="btn btn-sm" data-action="dl-copy-link" data-url="' + esc(r.link) + '">Salin Link Utama</button></div>' : '') +
-        (hasIpLock ? '<div class="dl-warn-box">&#9888; <strong>Catatan:</strong> Link <code>googlevideo.com</code> dari API ini terkunci ke IP server API (rawan error <strong>HTTP 403</strong> saat dibuka di browser &amp; video kemungkinan tanpa suara). Untuk hasil stabil, pakai API MP4 lain yang mengembalikan link CDN sendiri (bisa ditambah di <strong>dev.savingiki.my.id</strong>).</div>' : '') +
+        (medias.length > 1 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"><a class="btn btn-sm" href="' + esc(safeUrl(r.link) || '#') + '" target="_blank" rel="noopener noreferrer">Buka Link Utama &#8599;</a>' + (isMp3 ? '<button type="button" class="btn btn-lilac btn-sm" data-action="dl-add-result-playlist">+ Tambah ke Playlist Musik</button>' : '') + '<button type="button" class="btn btn-sm" data-action="dl-copy-link" data-url="' + esc(r.link) + '">Salin Link Utama</button></div>' : '') +
+        (hasIpLock ? '<div class="dl-warn-box">&#9888; <strong>Catatan:</strong> Link <code>googlevideo.com</code> dari API ini terkunci ke IP server API (rawan error <strong>HTTP 403</strong> &amp; kemungkinan tanpa suara). Pilih varian yang bertanda <strong>ada suara</strong> jika tersedia.</div>' : '') +
       '</div>';
   }
 
@@ -16424,6 +16480,14 @@
         });
       }
       else if (act === 'dl-clear-result') { state.dlLastResult = null; renderDlResultCard(); }
+      else if (act === 'dl-direct-fetch') {
+        triggerDirectDownload(
+          el.getAttribute('data-url') || '',
+          el.getAttribute('data-title') || 'kotakhub-download',
+          el.getAttribute('data-ext') || '',
+          el
+        );
+      }
       else if (act === 'dl-copy-link') {
         var cUrl = el.getAttribute('data-url') || '';
         if (cUrl) { copyTextToClipboard(cUrl); spawnPixelBurst(el); }
