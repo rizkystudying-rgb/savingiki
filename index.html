@@ -4227,9 +4227,8 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;" class="mb-12">
             <div class="subtabs">
               <button type="button" class="subtab-btn active" data-subtab-group="downloader" data-subtab="convert">KONVERSI &amp; UNDUH</button>
-              <button type="button" class="subtab-btn hidden" id="dlTabApiBtn" data-subtab-group="downloader" data-subtab="apis">KELOLA API</button>
             </div>
-            <button type="button" class="btn btn-primary btn-sm hidden" id="btnAddDlApi" data-action="open-dl-api-modal">+ Tambah API</button>
+            <a id="dlDevApiLink" href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-cream btn-sm hidden">Kelola API di DEV &#8599;</a>
           </div>
 
           <div id="sub-downloader-convert">
@@ -4274,13 +4273,6 @@
             </div>
             <div id="dlHistoryList" class="mini-list"></div>
           </div>
-
-          <div id="sub-downloader-apis" class="hidden">
-            <div class="card card-flat tone-yellow mb-12">
-              <p class="form-hint" style="margin:0;color:var(--ink);"><strong>Khusus Admin:</strong> Tambah API Downloader baru untuk format <strong>MP3</strong>, <strong>MP4</strong>, <strong>PDF</strong>, atau <strong>kategori baru buatanmu sendiri</strong> tanpa perlu ubah codingan. Header/API Key disimpan aman di server (<code>ScriptProperties</code>) &amp; tidak pernah tampil ke PIN Custom.</p>
-            </div>
-            <div id="dlApiList" class="cards-grid-2"></div>
-          </div>
         </section>
 
         <!-- VIEW: CATATAN & PROYEK BELANJA -->
@@ -4315,189 +4307,29 @@
           </div>
         </section>
 
-        <!-- VIEW: PENGATURAN -->
+        <!-- VIEW: PENGATURAN (DIPUSATKAN DI CONTROL CENTER dev.savingiki.my.id) -->
         <section id="view-pengaturan" class="view-section hidden">
-          <div class="cards-grid-2">
-            <div class="card" style="grid-column:1 / -1;">
-              <div class="card-head">
-                <div>
-                  <h2 class="card-title">KONEKSI SERVER APPS SCRIPT (SINKRON SEMUA PERANGKAT)</h2>
-                  <p class="form-hint" style="margin-top:4px;">Sekali disimpan di 1 perangkat (misal Laptop), otomatis tersambung ke <strong>semua HP &amp; perangkat lain</strong> lewat GitHub Pages (<code>rizkystudying-rgb/savingiki</code>). Jika diputus dari 1 perangkat, semua perangkat otomatis ikut terputus.</p>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <span id="globalSyncBadge" class="badge badge-blue">Repo: rizkystudying-rgb/savingiki</span>
-                  <span id="settingsConnBadge" class="badge badge-yellow">Mengecek...</span>
-                </div>
-              </div>
-              <form id="serverUrlForm">
-                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-                  <div class="field" style="flex:1 1 320px;">
-                    <label for="serverUrlInput">Link Aplikasi Web Google Apps Script (<code>/exec</code>) <span id="serverSavedTag" class="badge badge-mint hidden" style="margin-left:6px;">Tersimpan</span></label>
-                    <input id="serverUrlInput" class="input mono" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
-                  </div>
-                  <button type="button" id="btnEditServerUrl" class="btn btn-primary btn-sm hidden">Ganti Link</button>
-                  <button type="submit" id="btnSaveServerUrl" class="btn btn-mint btn-sm">Simpan ke Semua Perangkat</button>
-                  <button type="button" id="btnCancelEditServerUrl" class="btn btn-sm hidden">Batal</button>
-                  <button type="button" id="btnPingServer" class="btn btn-blue btn-sm">Tes Koneksi</button>
-                  <button type="button" id="btnClearServerUrl" class="btn btn-danger btn-sm">Putuskan Semua</button>
-                </div>
-                <div id="ghSyncFieldsWrap" class="form-grid mt-12">
-                  <div class="field">
-                    <label for="setGhRepoInput">Repo GitHub Pages (Otomatis)</label>
-                    <input id="setGhRepoInput" class="input mono" type="text" value="rizkystudying-rgb/savingiki" placeholder="rizkystudying-rgb/savingiki">
-                  </div>
-                  <div class="field">
-                    <label for="setGhTokenInput">GitHub Token (Cukup 1x di Awal) <span id="setGhTokenStatus" class="badge" style="margin-left:6px;">Cek...</span></label>
-                    <input id="setGhTokenInput" class="input mono" type="password" placeholder="github_pat_... (kosongkan jika sudah tersimpan)">
-                  </div>
-                </div>
-              </form>
-              <details class="receipt-raw-box mt-12">
-                <summary>Cara buat GitHub Token gratis (30 detik, cukup 1x seumur hidup)</summary>
-                <div class="form-hint mt-8" style="color:var(--ink);line-height:1.55;">
-                  1. Buka GitHub &rarr; klik foto profil kanan atas &rarr; <strong>Settings</strong> &rarr; scroll paling bawah kiri klik <strong>Developer settings</strong>.<br>
-                  2. Klik <strong>Personal access tokens &rarr; Fine-grained tokens &rarr; Generate new token</strong>.<br>
-                  3. Isi Token name bebas (misal <code>kotakhub</code>), di bagian <strong>Repository access</strong> pilih <strong>Only select repositories</strong> lalu pilih <strong><code>rizkystudying-rgb/savingiki</code></strong>.<br>
-                  4. Klik <strong>Repository permissions</strong> &rarr; cari <strong>Contents</strong> &rarr; ubah menjadi <strong>Read and write</strong> &rarr; klik <strong>Generate token</strong>.<br>
-                  5. Tempel tokennya di atas 1x saja (token disimpan tersembunyi di server Google Apps Script, aman tidak bocor ke publik).
-                </div>
-              </details>
-              <div id="serverShareRow" class="mt-12 hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1.5px dashed var(--ink);border-radius:6px;background:var(--surface-alt);">
-                <span class="form-hint" style="color:var(--ink);font-weight:700;">Opsi cadangan manual (jika dipakai di luar GitHub Pages):</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" id="btnCopyAutoConnectUrl" class="btn btn-sm tone-yellow">Salin Link Auto-Connect</button>
-                  <button type="button" id="btnDownloadEmbeddedHtml" class="btn btn-sm tone-blue">Unduh index.html Tertanam</button>
-                </div>
-              </div>
-              <p id="settingsConnHint" class="form-hint mt-8">Saat sinkron GitHub aktif: simpan/ganti di Laptop otomatis berlaku di semua HP, dan klik <strong>Putuskan Semua</strong> otomatis memutus semua perangkat serentak.</p>
+          <div class="card" style="max-width:720px;margin:0 auto;padding:24px;text-align:center;">
+            <div style="width:56px;height:56px;margin:0 auto 12px;border:3px solid var(--ink);border-radius:10px;background:#1A1A2E;box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;">
+              <svg width="30" height="30" viewBox="0 0 16 16" fill="none" style="shape-rendering:crispEdges;">
+                <rect x="2" y="2" width="5" height="5" fill="#FFE066"/>
+                <rect x="9" y="2" width="5" height="5" fill="#8CE99A"/>
+                <rect x="2" y="9" width="5" height="5" fill="#9AD3FF"/>
+                <rect x="9" y="9" width="5" height="5" fill="#FFB3B3"/>
+              </svg>
             </div>
-
-            <div class="card">
-              <h2 class="card-title mb-12">PROFIL WORKSPACE</h2>
-              <form id="settingsForm">
-                <div class="field mb-12">
-                  <label for="setAppName">Nama Aplikasi</label>
-                  <input id="setAppName" class="input" type="text" required placeholder="KotakHub">
-                </div>
-                <div class="field mb-12">
-                  <label for="setOwnerName">Nama Pemilik</label>
-                  <input id="setOwnerName" class="input" type="text" required placeholder="Nama Anda">
-                </div>
-                <div class="field mb-12">
-                  <label for="setCurrency">Simbol Mata Uang</label>
-                  <input id="setCurrency" class="input mono" type="text" required placeholder="Rp">
-                </div>
-                <button type="submit" id="btnSaveSettings" class="btn btn-primary">Simpan Profil</button>
-              </form>
+            <span class="badge badge-pixel badge-yellow mb-8">CONTROL CENTER TERPISAH</span>
+            <h2 class="card-title" style="font-size:15px;margin-bottom:8px;">SEMUA PENGATURAN PINDAH KE DEV PANEL</h2>
+            <p class="form-hint" style="max-width:520px;margin:0 auto 16px;color:var(--ink-soft);font-size:13px;line-height:1.55;">
+              Agar website utama <strong>savingiki.my.id</strong> lebih bersih, ringan, dan aman, seluruh pengaturan (<strong>Maintenance Mode</strong>, <strong>Koneksi Server &amp; GitHub</strong>, <strong>Profil &amp; PIN Admin</strong>, <strong>PIN Custom &amp; Monitoring Online</strong>, <strong>OCR Struk &amp; Gemini Key</strong>, <strong>API Downloader</strong>, serta <strong>Database &amp; Drive</strong>) sekarang dikelola penuh di <strong>dev.savingiki.my.id</strong>.
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+              <a href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Buka Control Center (dev.savingiki.my.id) &#8599;</a>
+              <button type="button" class="btn btn-mint" id="btnClearCache">Refresh Cache Layar</button>
             </div>
-
-            <div class="card">
-              <h2 class="card-title mb-12">GANTI PIN KEAMANAN</h2>
-              <form id="changePinForm">
-                <div class="field mb-12">
-                  <label for="oldPinInput">PIN Lama</label>
-                  <input id="oldPinInput" class="input mono" type="password" inputmode="numeric" maxlength="6" required>
-                </div>
-                <div class="field mb-12">
-                  <label for="newPinInput">PIN Baru (4-6 digit angka)</label>
-                  <input id="newPinInput" class="input mono" type="password" inputmode="numeric" maxlength="6" required>
-                </div>
-                <div class="field mb-12">
-                  <label for="confirmNewPinInput">Ulangi PIN Baru</label>
-                  <input id="confirmNewPinInput" class="input mono" type="password" inputmode="numeric" maxlength="6" required>
-                </div>
-                <button type="submit" id="btnChangePin" class="btn btn-lilac">Perbarui PIN</button>
-              </form>
-            </div>
-
-            <div class="card" style="grid-column:1 / -1;">
-              <div class="card-head">
-                <h2 class="card-title">KELOLA PIN CUSTOM (AKSES TERBATAS)</h2>
-                <button type="button" class="btn btn-mint btn-sm" data-action="open-pin-modal">+ Buat PIN Custom</button>
-              </div>
-              <p class="form-hint mb-12">Buat PIN khusus untuk orang lain (misal hanya bisa membuka <strong>Materi &amp; PPT</strong> saja — halaman lain otomatis terkunci di server &amp; layar).</p>
-              <div id="aksesPinList"></div>
-            </div>
-
-            <div class="card" style="grid-column:1 / -1;">
-              <div class="card-head">
-                <h2 class="card-title">OCR STRUK BELANJA (PILIH METODE SCAN)</h2>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <span id="driveApiStatus" class="badge">Drive API: Cek...</span>
-                  <span id="ocrModeBadge" class="badge badge-yellow">Mode: Drive OCR</span>
-                </div>
-              </div>
-              <p class="form-hint mb-12">Pilih mesin pembaca foto struk yang dipakai di menu <strong>Tabungan &rarr; Scan Struk</strong>. Untuk <strong>Drive OCR</strong>, aktifkan 1x di editor Apps Script: menu <strong>Services (+) &rarr; Drive API &rarr; Add</strong> (gratis tanpa API Key).</p>
-              <form id="receiptModeForm" class="mb-12">
-                <div class="ocr-mode-grid">
-                  <label class="ocr-mode-opt">
-                    <input type="radio" name="receiptOcrMode" value="drive" checked>
-                    <div>
-                      <div class="ocr-mode-title">Drive OCR Saja</div>
-                      <div class="ocr-mode-desc">100% gratis tanpa API Key. Pakai Drive API.</div>
-                    </div>
-                  </label>
-                  <label class="ocr-mode-opt">
-                    <input type="radio" name="receiptOcrMode" value="gemini">
-                    <div>
-                      <div class="ocr-mode-title">Gemini API Key Saja</div>
-                      <div class="ocr-mode-desc">Langsung baca foto. Lebih tahan struk buram/miring.</div>
-                    </div>
-                  </label>
-                  <label class="ocr-mode-opt">
-                    <input type="radio" name="receiptOcrMode" value="hybrid">
-                    <div>
-                      <div class="ocr-mode-title">Keduanya (Hybrid)</div>
-                      <div class="ocr-mode-desc">Drive OCR + Gemini verifikasi silang. Paling akurat (~1-3 dtk lebih lama).</div>
-                    </div>
-                  </label>
-                </div>
-                <button type="submit" id="btnSaveReceiptMode" class="btn btn-primary btn-sm mt-12">Simpan Mode Scan</button>
-              </form>
-              <form id="geminiKeyForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-                <div class="field" style="flex:1 1 240px;">
-                  <label for="geminiKeyInput">Gemini API Key <span id="geminiKeyStatus" class="badge" style="margin-left:6px;">Belum diisi</span></label>
-                  <input id="geminiKeyInput" class="input mono" type="password" placeholder="AIza...">
-                </div>
-                <button type="submit" id="btnSaveGeminiKey" class="btn btn-blue btn-sm">Simpan Key</button>
-                <button type="button" id="btnDelGeminiKey" class="btn btn-danger btn-sm hidden">Hapus Key</button>
-              </form>
-            </div>
-
-            <div class="card" style="grid-column:1 / -1;">
-              <h2 class="card-title mb-12">DATABASE &amp; GOOGLE DRIVE</h2>
-              <div id="dbInfoBox" class="form-grid">
-                <div class="card card-flat tone-cream">
-                  <div class="stat-label">Google Sheets Database</div>
-                  <div id="infoSheetName" class="mini-item-title mt-8">-</div>
-                  <a id="infoSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary mt-12 hidden">Buka Google Sheets</a>
-                </div>
-                <div class="card card-flat tone-blue">
-                  <div class="stat-label">Folder Drive Utama</div>
-                  <div id="infoFolderName" class="mini-item-title mt-8">-</div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-                    <a id="infoFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm hidden">Drive Utama</a>
-                    <a id="infoMateriFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-yellow btn-sm hidden">Materi &amp; PPT</a>
-                    <a id="infoReceiptFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm hidden">Struk</a>
-                    <a id="infoPdfFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-lilac btn-sm hidden">Laporan PDF</a>
-                    <a id="infoMusicFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm hidden">Musik</a>
-                  </div>
-                </div>
-              </div>
-              <div class="field mt-12">
-                <label for="customDriveFolderInp">Link / ID Folder Drive Utama (Opsional — kosongkan untuk otomatis <code>KotakHub Files</code>)</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <input id="customDriveFolderInp" class="input" style="flex:1 1 220px;" placeholder="https://drive.google.com/drive/folders/...">
-                  <button type="button" class="btn btn-primary btn-sm" id="btnSaveDriveFolder">Simpan Folder Drive</button>
-                </div>
-              </div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-                <button type="button" class="btn btn-mint btn-sm" id="btnRunMigrate">Cek &amp; Sinkron Struktur Database</button>
-                <button type="button" class="btn btn-blue btn-sm" id="btnSyncDriveNow">Rapikan &amp; Sinkron Drive</button>
-                <button type="button" class="btn btn-yellow btn-sm" id="btnEnableDriveTrigger">Auto-Sinkron Drive (5 mnt)</button>
-                <button type="button" class="btn btn-sm" id="btnClearCache">Refresh Cache Layar</button>
-              </div>
-              <p class="form-hint mt-8">Catatan: Jika lupa PIN Admin, buka editor Google Apps Script lalu jalankan fungsi <code>resetAdminPinKeDefault()</code>.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <span id="settingsConnBadge" class="badge badge-blue">Status: Terhubung</span>
+              <span class="badge badge-lilac">1 Backend Google Apps Script</span>
             </div>
           </div>
         </section>
@@ -6562,10 +6394,8 @@
       $('btnAddMusicLocal').classList.toggle('hidden', tab !== 'local');
       loadPlaylistView();
     } else if (group === 'downloader') {
-      var showApis = (tab === 'apis' && state.role === 'admin');
-      $('sub-downloader-convert').classList.toggle('hidden', showApis);
-      $('sub-downloader-apis').classList.toggle('hidden', !showApis);
-      if ($('btnAddDlApi')) $('btnAddDlApi').classList.toggle('hidden', !showApis);
+      if ($('sub-downloader-convert')) $('sub-downloader-convert').classList.remove('hidden');
+      if ($('dlDevApiLink')) $('dlDevApiLink').classList.toggle('hidden', state.role !== 'admin');
       loadDownloader(false);
     }
   }
@@ -11893,45 +11723,29 @@
      MODUL 5: PENGATURAN, PIN CUSTOM & GEMINI API KEY (ADMIN ONLY)
      ===================================================================== */
   function loadSettings(force) {
-    if (state.role !== 'admin') {
-      showToast('Halaman Pengaturan hanya untuk Admin.', 'error');
-      return;
-    }
-    state.editingServerUrl = false;
     updateConnectionUi();
-
     if (!force && state.cache.settings) {
       applySettingsView(state.cache.settings);
-      loadAksesPin(false);
       return;
     }
-    if (!hasBackend()) {
-      $('setAppName').value = state.appName;
-      $('setOwnerName').value = state.ownerName;
-      $('setCurrency').value = state.currency;
-      $('aksesPinList').innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Tempel link Web App (/exec) pada kartu Koneksi Server di atas 1x untuk menyimpan permanen & memuat Pengaturan.');
-      return;
-    }
+    if (!hasBackend() || state.role !== 'admin') return;
     gasCall('getSettings', [state.token], function(res) {
       state.cache.settings = res;
-      if (!isGas() && state.apiUrl && res && !res.savedWebAppUrl) {
-        gasCall('saveWebAppIntegrationUrl', [state.token, state.apiUrl], function() {}, function() {}, false);
-      }
       applySettingsView(res);
-    }, function(err) {
-      showToast(err.message, 'error');
-    });
-    loadAksesPin(force);
+    }, function() {}, false);
   }
 
   function applySettingsView(res) {
+    if (!res) return;
     state.appName = res.appName || state.appName;
     state.ownerName = res.ownerName || state.ownerName;
     state.currency = res.currency || state.currency;
     state.hasGithubSync = !!res.hasGithubSync;
     state.githubTokenMask = res.githubTokenMask || '';
     if (res.githubRepo) state.githubRepo = res.githubRepo;
+    if (res.receiptOcrMode) state.receiptOcrMode = res.receiptOcrMode;
     applyBrand();
+    if (!$('setAppName')) return;
     syncSettingsServerFormUi();
     $('setAppName').value = state.appName;
     $('setOwnerName').value = state.ownerName;
@@ -12213,6 +12027,7 @@
   }
 
   function renderAksesPin(res) {
+    if (!$('aksesPinList')) return;
     var items = (res && res.items) || [];
     var adm = (res && res.adminOnline) || { onlineCount: 0, onlineDevices: [], totalLogs: 0 };
     state.records.aksesPin = {};
@@ -13386,8 +13201,8 @@
       });
     }
 
-    // Receipt OCR mode form (Admin only)
-    $('receiptModeForm').addEventListener('submit', function(ev) {
+    // Receipt OCR mode form (Admin only — dipindahkan ke dev.savingiki.my.id)
+    if ($('receiptModeForm')) $('receiptModeForm').addEventListener('submit', function(ev) {
       ev.preventDefault();
       var checked = document.querySelector('#receiptModeForm input[name="receiptOcrMode"]:checked');
       var chosen = checked ? checked.value : 'drive';
@@ -13410,8 +13225,8 @@
       });
     });
 
-    // Gemini API Key form (Admin only)
-    $('geminiKeyForm').addEventListener('submit', function(ev) {
+    // Gemini API Key form (Admin only — dipindahkan ke dev.savingiki.my.id)
+    if ($('geminiKeyForm')) $('geminiKeyForm').addEventListener('submit', function(ev) {
       ev.preventDefault();
       var keyVal = $('geminiKeyInput').value.trim();
       if (!keyVal) { showToast('Masukkan Gemini API Key terlebih dahulu.', 'error'); return; }
@@ -13435,7 +13250,7 @@
       });
     });
 
-    $('btnDelGeminiKey').addEventListener('click', function() {
+    if ($('btnDelGeminiKey')) $('btnDelGeminiKey').addEventListener('click', function() {
       openConfirmModal('HAPUS GEMINI API KEY', 'Hapus Gemini API Key dari Script Properties? Fitur baca teks struk gratis tetap bisa dipakai.', '', 'Hapus Key', function(btn) {
         gasCall('deleteGeminiApiKey', [state.token], function(res) {
           setBtnBusy(btn, false);
@@ -13456,8 +13271,8 @@
       });
     });
 
-    // Settings forms
-    $('settingsForm').addEventListener('submit', function(ev) {
+    // Settings forms (dipindahkan ke dev.savingiki.my.id)
+    if ($('settingsForm')) $('settingsForm').addEventListener('submit', function(ev) {
       ev.preventDefault();
       var btn = $('btnSaveSettings');
       setBtnBusy(btn, true, 'Menyimpan...');
@@ -13479,7 +13294,7 @@
       });
     });
 
-    $('changePinForm').addEventListener('submit', function(ev) {
+    if ($('changePinForm')) $('changePinForm').addEventListener('submit', function(ev) {
       ev.preventDefault();
       var btn = $('btnChangePin');
       setBtnBusy(btn, true, 'Memperbarui...');
@@ -13498,7 +13313,7 @@
       });
     });
 
-    $('btnRunMigrate').addEventListener('click', function() {
+    if ($('btnRunMigrate')) $('btnRunMigrate').addEventListener('click', function() {
       var btn = this;
       setBtnBusy(btn, true, 'Mengecek...');
       gasCall('runSafeMigrate', [state.token], function(res) {
@@ -13511,7 +13326,7 @@
       });
     });
 
-    $('btnSaveDriveFolder').addEventListener('click', function() {
+    if ($('btnSaveDriveFolder')) $('btnSaveDriveFolder').addEventListener('click', function() {
       var btn = this;
       var val = $('customDriveFolderInp').value.trim();
       setBtnBusy(btn, true, 'Menyimpan...');
@@ -13525,7 +13340,7 @@
       });
     });
 
-    $('btnSyncDriveNow').addEventListener('click', function() {
+    if ($('btnSyncDriveNow')) $('btnSyncDriveNow').addEventListener('click', function() {
       var btn = this;
       setBtnBusy(btn, true, 'Merapikan Drive...');
       gasCall('syncDriveAndOrganize', [state.token, true], function(res) {
@@ -13538,7 +13353,7 @@
       });
     });
 
-    $('btnEnableDriveTrigger').addEventListener('click', function() {
+    if ($('btnEnableDriveTrigger')) $('btnEnableDriveTrigger').addEventListener('click', function() {
       var btn = this;
       setBtnBusy(btn, true, 'Mengaktifkan...');
       gasCall('setupDriveAutoSyncTrigger', [state.token], function(res) {
@@ -13550,7 +13365,7 @@
       });
     });
 
-    $('btnClearCache').addEventListener('click', function() {
+    if ($('btnClearCache')) $('btnClearCache').addEventListener('click', function() {
       clearAllCache();
       showToast('Cache memori dibersihkan.', 'info');
     });
@@ -15571,13 +15386,8 @@
      MODUL 13: DOWNLOADER HUB (YT TO MP3 + API MANAGER FLEKSIBEL)
      ===================================================================== */
   function loadDownloader(force) {
-    if ($('dlTabApiBtn')) $('dlTabApiBtn').classList.toggle('hidden', state.role !== 'admin');
-    var curSub = state.subtabs.downloader || 'convert';
-    if (curSub === 'apis' && state.role !== 'admin') {
-      state.subtabs.downloader = 'convert';
-      curSub = 'convert';
-    }
-    if ($('btnAddDlApi')) $('btnAddDlApi').classList.toggle('hidden', !(curSub === 'apis' && state.role === 'admin'));
+    if ($('dlDevApiLink')) $('dlDevApiLink').classList.toggle('hidden', state.role !== 'admin');
+    state.subtabs.downloader = 'convert';
     if (!hasBackend()) {
       if ($('dlHistoryList')) $('dlHistoryList').innerHTML = renderEmptyHtml('MODE PRATINJAU', 'Hubungkan ke Google Apps Script untuk menggunakan Downloader Hub.');
       if ($('dlApiList')) $('dlApiList').innerHTML = '';
