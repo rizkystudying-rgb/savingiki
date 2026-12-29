@@ -1,6 +1,6 @@
 {
   "active": true,
-  "webAppUrl": "https://script.google.com/macros/s/AKfycbwlv2909LI7cQv0cL6YCdZhC0lZbt-VltVCpVA3o6wOtGkFe-3J0O7FLzk9nnNT1tr_/exec",
+  "webAppUrl": "https://script.google.com/macros/s/AKfycbwkfA_zDFmoq0GbQOhLnQOQ4_LTL2cmiVLakqaNSdWDrxl1etWCXaRP4488vIbsDpoU/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
     "enabled": false,
@@ -11,5 +11,5 @@
     "updatedAt": "2026-12-29 15:16:41",
     "updatedBy": "Admin (dev.savingiki.my.id)"
   },
-  "updatedAt": "2026-12-29 18:45:03"
+  "updatedAt": "2026-12-29 18:50:00"
 }
