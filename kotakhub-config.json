@@ -1,6 +1,6 @@
 {
-  "active": false,
-  "webAppUrl": "",
+  "active": true,
+  "webAppUrl": "https://script.google.com/macros/s/AKfycbzAm5m3qmoMttiGsyRw2LGlNtKqCtWZSQmxhoPVPBuBx9IqlE8bm8EpnFLiPgORp3LG/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
     "enabled": false,
@@ -11,5 +11,5 @@
     "updatedAt": "2026-12-29 15:16:41",
     "updatedBy": "Admin (dev.savingiki.my.id)"
   },
-  "updatedAt": "2026-12-29 15:52:13"
+  "updatedAt": "2026-12-29 15:53:02"
 }
