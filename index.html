@@ -13655,7 +13655,11 @@
               else if (navKey === 'rutinitas') { invalidateModules(['sholat', 'olahraga', 'puasa']); if (state.subtabs.rutinitas === 'olahraga') loadOlahraga(true); else if (state.subtabs.rutinitas === 'puasa') loadPuasa(true); else loadSholat(true); }
               else if (navKey === 'pomodoro') { invalidateModules(['pomodoro']); loadPomodoro(true); }
               else if (navKey === 'playlist') { invalidateModules(['playlist']); loadPlaylistView(true); }
-              else if (navKey === 'downloader') { invalidateModules(['downloader']); loadDownloader(true); }
+              else if (navKey === 'downloader') {
+                invalidateModules(['downloader']);
+                loadDownloader(true);
+                showToast('Daftar API Downloader diperbarui real-time!', 'info');
+              }
               else if (navKey === 'kumpulanlink') { invalidateModules(['kumpulanlink', 'bookmark']); if (state.subtabs.linkhub === 'bookmarks') loadBookmark(true); else loadLinkHub(true); }
               else if (navKey === 'catatan') { invalidateModules(['catatan', 'belanja']); if (state.subtabs.catatan === 'belanja') loadBelanja(true); else loadCatatan(true); }
               else if (navKey === 'beranda') { invalidateModules(['dashboard']); loadDashboard(true); }
@@ -16305,14 +16309,24 @@
         var pmCur = getDlPlatformMeta(state.dlPlatformKey || state.dlActiveKategori || 'ytmp3');
         var kat = pmCur.kat;
         var apiId = $('dlApiSelect') ? $('dlApiSelect').value : 'auto';
-        if (!state.cache.downloader) {
-          gasCall('getDownloaderOverview', [state.token], function(ov) {
-            state.cache.downloader = ov;
-            runDlSequentialFallback(url, kat, apiId);
-          }, function(err) { showToast(err.message, 'error'); }, false);
-        } else {
-          runDlSequentialFallback(url, kat, apiId);
-        }
+        var btnC = $('btnDlConvert');
+        setBtnBusy(btnC, true, 'Menyinkronkan API...');
+        gasCall('getDownloaderOverview', [state.token], function(ov) {
+          setBtnBusy(btnC, false);
+          state.cache.downloader = ov;
+          renderDownloader(ov);
+          var freshSel = $('dlApiSelect');
+          var useApiId = (freshSel && apiId && apiId !== 'auto') ? apiId : 'auto';
+          if (freshSel && freshSel.value !== useApiId) {
+            freshSel.value = useApiId;
+            if (freshSel.value !== useApiId) useApiId = 'auto';
+          }
+          runDlSequentialFallback(url, kat, useApiId);
+        }, function() {
+          setBtnBusy(btnC, false);
+          if (state.cache.downloader) runDlSequentialFallback(url, kat, apiId);
+          else showToast('Gagal memuat daftar API terbaru.', 'error');
+        }, false);
       });
     }
     if ($('offlineQueueBadge')) {
