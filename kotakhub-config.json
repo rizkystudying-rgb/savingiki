@@ -3,13 +3,13 @@
   "webAppUrl": "https://script.google.com/macros/s/AKfycbymDnS6Qs-ifsBmEYqNxTCasNkG2WvlUP1gx71OyOr_39PGw6W2sRoUzXzCcRiguC4Q/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
-    "enabled": true,
+    "enabled": false,
     "title": "Sedang Update Fitur Baru",
     "message": "KotakHub sedang diperbarui ke versi terbaru untuk pengalaman yang lebih nyaman. Mohon tunggu sebentar ya!",
     "etaIso": "2027-01-31T20:56",
-    "allowAdminBypass": true,
-    "updatedAt": "2026-12-30 16:07:39",
+    "allowAdminBypass": false,
+    "updatedAt": "2026-12-30 16:07:41",
     "updatedBy": "Admin (dev.savingiki.my.id)"
   },
-  "updatedAt": "2026-12-30 16:07:39"
+  "updatedAt": "2026-12-30 16:07:41"
 }
