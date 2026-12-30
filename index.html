@@ -8457,7 +8457,7 @@
     } else {
       var thtml =
         '<div class="table-wrap"><table class="px-table px-table-cards">' +
-        '<thead><tr><th>TANGGAL</th><th>JENIS</th><th>DETAIL</th><th>KATEGORI</th><th>NOMINAL</th><th>AKSI</th></tr></thead><tbody>';
+        '<thead><tr><th>TOKO / CATATAN</th><th>TANGGAL</th><th>JENIS</th><th>KATEGORI</th><th>NOMINAL</th><th>AKSI</th></tr></thead><tbody>';
       for (var i = 0; i < txItems.length; i++) {
         var tx = txItems[i];
         state.records.trx[tx.id] = tx;
@@ -8466,8 +8466,9 @@
         var prefix = '';
         var mainTitle = tx.merchantName || tx.dompetNama || '-';
         var subMeta = tx.dompetNama || '-';
-        if (tx.jenis === 'Pemasukan') { jBadge = 'badge-mint'; amtCls = 'amt-pos'; prefix = '+'; mainTitle = tx.merchantName || tx.kategori || 'Pemasukan'; }
-        else if (tx.jenis === 'Pengeluaran') { jBadge = 'badge-peach'; amtCls = 'amt-neg'; prefix = '-'; mainTitle = tx.merchantName || tx.kategori || 'Pengeluaran'; }
+        var cleanCat = (tx.catatan && tx.catatan.indexOf('Via Telegram:') !== 0) ? tx.catatan : '';
+        if (tx.jenis === 'Pemasukan') { jBadge = 'badge-mint'; amtCls = 'amt-pos'; prefix = '+'; mainTitle = tx.merchantName || cleanCat || tx.kategori || 'Pemasukan'; }
+        else if (tx.jenis === 'Pengeluaran') { jBadge = 'badge-peach'; amtCls = 'amt-neg'; prefix = '-'; mainTitle = tx.merchantName || cleanCat || tx.kategori || 'Pengeluaran'; }
         else if (tx.jenis === 'Transfer') { mainTitle = (tx.dompetNama || '-') + ' → ' + (tx.dompetTujuanNama || '-'); subMeta = tx.catatan || 'Transfer antar dompet'; }
         else if (tx.jenis === 'SetorTarget') { jBadge = 'badge-lilac'; mainTitle = 'Target: ' + (tx.targetNama || '-'); subMeta = (tx.dompetNama ? ('Dari ' + tx.dompetNama + ' → Target') : 'Setor tabungan target'); }
         else if (tx.jenis === 'TarikTarget') { jBadge = 'badge-yellow'; mainTitle = 'Tarik Target: ' + (tx.targetNama || '-'); subMeta = (tx.dompetNama ? ('Target → Ke ' + tx.dompetNama) : 'Tarik dana target'); }
@@ -9311,10 +9312,9 @@
     var parsed = parseTrxDetailItems(tx);
     var rawMerc = String(parsed.merchant || '').trim();
     var rawCat = String(tx.catatan || '').trim();
+    var cleanCatModal = (rawCat && rawCat.indexOf('Via Telegram:') !== 0) ? rawCat : '';
     var rawKat = String(tx.kategori || '').trim();
-    var storeTitle = (rawMerc && rawMerc.toLowerCase() !== rawCat.toLowerCase())
-      ? rawMerc
-      : (rawKat || rawMerc || tx.dompetNama || tx.jenis);
+    var storeTitle = rawMerc || cleanCatModal || rawKat || tx.dompetNama || tx.jenis;
     var itemsHtml = '';
     if (parsed.items.length > 0) {
       itemsHtml = '<div class="receipt-paper-items">';
@@ -9329,7 +9329,8 @@
       }
       itemsHtml += '</div>';
     } else if (tx.catatan) {
-      itemsHtml = '<div class="receipt-paper-items"><div style="font-size:12px;">' + esc(tx.catatan) + '</div></div>';
+      var bodyNote = (tx.catatan === storeTitle && tx.kategori) ? tx.kategori : tx.catatan;
+      itemsHtml = '<div class="receipt-paper-items"><div style="font-size:12px;">' + esc(bodyNote) + '</div></div>';
     }
 
     var hasPhoto = !!(tx.strukFileId || tx.strukUrl);
