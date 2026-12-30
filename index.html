@@ -3304,10 +3304,26 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
   }
-  .j2p-card.j2p-dragging { opacity: 0.5; transform: scale(0.97); }
-  .j2p-card.j2p-drop-over { outline: 3px dashed var(--blue-strong); outline-offset: 2px; }
+  .j2p-card button, .j2p-card input, .j2p-card select { cursor: pointer; }
+  .j2p-card input[type="range"] { touch-action: pan-x; }
+  .j2p-card.j2p-dragging { opacity: 0.32; border-style: dashed; transform: scale(0.96); }
+  .j2p-card.j2p-drop-over { outline: 3px dashed var(--blue-strong); outline-offset: 2px; background: #EEF8FF; transform: scale(1.015); }
+  .j2p-drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0.94;
+    box-shadow: 8px 8px 0 var(--ink);
+    transform: rotate(1.5deg) scale(1.02);
+    margin: 0 !important;
+  }
   .j2p-head {
     display: flex;
     align-items: center;
@@ -3327,6 +3343,17 @@
     font-family: var(--font-pixel);
     font-size: 13px;
     box-shadow: 2px 2px 0 var(--ink);
+    touch-action: none;
+    cursor: grab;
+  }
+  .j2p-drag-grip {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-muted);
+    font-weight: 900;
+    letter-spacing: -1px;
+    font-size: 13px;
+    margin-right: 1px;
   }
   .j2p-preview-wrap {
     width: 100%;
@@ -3339,6 +3366,8 @@
     justify-content: center;
     overflow: hidden;
     padding: 6px;
+    touch-action: none;
+    cursor: grab;
   }
   .j2p-preview-wrap img {
     max-width: 100%;
@@ -3347,6 +3376,8 @@
     display: block;
     box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.25);
     background: #FFF;
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
   .j2p-ctrl-row {
     display: flex;
@@ -16359,7 +16390,7 @@
         '<div class="j2p-card" data-j2p-idx="' + i + '" data-j2p-id="' + esc(it.id) + '">' +
           '<div class="j2p-head">' +
             '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
-              '<span class="j2p-num-badge" draggable="true" data-j2p-handle="' + i + '" title="Tarik untuk urutkan" style="cursor:grab;">' + (i + 1) + '</span>' +
+              '<span class="j2p-num-badge" data-j2p-handle="' + i + '" title="Tarik kotak/angka untuk mengurutkan"><span class="j2p-drag-grip">&#8942;&#8942;</span>' + (i + 1) + '</span>' +
               '<select class="j2p-jump-sel" data-j2p-jump="' + i + '" title="Pindah ke urutan nomor">' + jumpOpts + '</select>' +
             '</div>' +
             '<div style="display:flex;gap:4px;">' +
@@ -17314,40 +17345,137 @@
         }
       }
     });
-    document.addEventListener('dragstart', function(ev) {
-      var handle = ev.target && ev.target.closest ? ev.target.closest('[data-j2p-handle]') : null;
-      if (!handle) return;
-      var card = handle.closest('.j2p-card');
-      if (!card) return;
-      j2pState.dragIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
-      card.classList.add('j2p-dragging');
-    });
-    document.addEventListener('dragend', function(ev) {
-      var card = ev.target.closest('.j2p-card');
-      if (card) card.classList.remove('j2p-dragging');
-      j2pState.dragIdx = -1;
-      var overs = document.querySelectorAll('.j2p-drop-over');
-      for (var oi = 0; oi < overs.length; oi++) overs[oi].classList.remove('j2p-drop-over');
-    });
-    document.addEventListener('dragover', function(ev) {
-      var card = ev.target.closest('.j2p-card');
-      if (!card || j2pState.dragIdx < 0) return;
-      ev.preventDefault();
-      card.classList.add('j2p-drop-over');
-    });
-    document.addEventListener('dragleave', function(ev) {
-      var card = ev.target.closest('.j2p-card');
-      if (card) card.classList.remove('j2p-drop-over');
-    });
-    document.addEventListener('drop', function(ev) {
-      var card = ev.target.closest('.j2p-card');
-      if (!card || j2pState.dragIdx < 0) return;
-      ev.preventDefault();
-      card.classList.remove('j2p-drop-over');
-      var toIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
-      if (!isNaN(toIdx) && toIdx !== j2pState.dragIdx) j2pMoveItem(j2pState.dragIdx, toIdx);
-      j2pState.dragIdx = -1;
-    });
+    // Universal Drag-and-Drop pakai Pointer Events (jalan mulus di HP sentuh & PC kursor!)
+    (function bindJ2pPointerDrag() {
+      var drag = null;
+
+      function clearDropHighlights() {
+        var overs = document.querySelectorAll('.j2p-drop-over');
+        for (var oi = 0; oi < overs.length; oi++) overs[oi].classList.remove('j2p-drop-over');
+      }
+
+      function cancelPending() {
+        if (!drag) return;
+        if (drag.timer) { clearTimeout(drag.timer); drag.timer = null; }
+        if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+        if (drag.card) drag.card.classList.remove('j2p-dragging');
+        clearDropHighlights();
+        drag = null;
+        j2pState.dragIdx = -1;
+      }
+
+      function activateDrag(cx, cy) {
+        if (!drag || drag.active || !drag.card) return;
+        drag.active = true;
+        j2pState.dragIdx = drag.fromIdx;
+        var rect = drag.card.getBoundingClientRect();
+        drag.offX = cx - rect.left;
+        drag.offY = cy - rect.top;
+        var ghost = drag.card.cloneNode(true);
+        ghost.classList.add('j2p-drag-ghost');
+        ghost.style.width = Math.round(rect.width) + 'px';
+        ghost.style.height = Math.round(rect.height) + 'px';
+        ghost.style.left = Math.round(cx - drag.offX) + 'px';
+        ghost.style.top = Math.round(cy - drag.offY) + 'px';
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+        drag.card.classList.add('j2p-dragging');
+      }
+
+      document.addEventListener('pointerdown', function(ev) {
+        if (j2pState.items.length < 2) return;
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        var tg = ev.target;
+        if (!tg || !tg.closest) return;
+        if (tg.closest('button, input, select, a, label')) return;
+        var card = tg.closest('.j2p-card');
+        if (!card) return;
+        var fromIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
+        if (isNaN(fromIdx)) return;
+
+        var isQuickZone = !!tg.closest('.j2p-num-badge, .j2p-preview-wrap');
+        drag = {
+          pointerId: ev.pointerId,
+          pointerType: ev.pointerType || 'mouse',
+          card: card,
+          fromIdx: fromIdx,
+          targetIdx: fromIdx,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          offX: 0,
+          offY: 0,
+          active: false,
+          quick: isQuickZone,
+          ghost: null,
+          timer: null
+        };
+        if (drag.pointerType !== 'mouse' && !isQuickZone) {
+          drag.timer = setTimeout(function() {
+            if (drag && !drag.active) activateDrag(drag.startX, drag.startY);
+          }, 180);
+        }
+      });
+
+      document.addEventListener('pointermove', function(ev) {
+        if (!drag || ev.pointerId !== drag.pointerId) return;
+        var dx = ev.clientX - drag.startX;
+        var dy = ev.clientY - drag.startY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (!drag.active) {
+          if (drag.pointerType === 'mouse' || drag.quick) {
+            if (dist >= 6) activateDrag(ev.clientX, ev.clientY);
+            else return;
+          } else {
+            if (dist > 10) cancelPending();
+            return;
+          }
+        }
+
+        if (ev.cancelable) ev.preventDefault();
+        if (drag.ghost) {
+          drag.ghost.style.left = Math.round(ev.clientX - drag.offX) + 'px';
+          drag.ghost.style.top = Math.round(ev.clientY - drag.offY) + 'px';
+        }
+        // Auto-scroll lembut saat menarik dekat tepi atas/bawah layar
+        var edge = 72;
+        if (ev.clientY < edge) window.scrollBy(0, -10);
+        else if (ev.clientY > window.innerHeight - edge) window.scrollBy(0, 10);
+
+        clearDropHighlights();
+        var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+        var overCard = (hit && hit.closest) ? hit.closest('.j2p-card') : null;
+        if (overCard && overCard !== drag.card) {
+          var tIdx = parseInt(overCard.getAttribute('data-j2p-idx'), 10);
+          if (!isNaN(tIdx)) {
+            drag.targetIdx = tIdx;
+            overCard.classList.add('j2p-drop-over');
+            return;
+          }
+        }
+        drag.targetIdx = drag.fromIdx;
+      }, { passive: false });
+
+      function finishDrag(ev) {
+        if (!drag || (ev && ev.pointerId !== drag.pointerId)) return;
+        var wasActive = drag.active;
+        var fIdx = drag.fromIdx;
+        var tIdx = drag.targetIdx;
+        cancelPending();
+        if (wasActive && !isNaN(fIdx) && !isNaN(tIdx) && fIdx !== tIdx) {
+          j2pMoveItem(fIdx, tIdx);
+          showToast('Urutan foto diubah: #' + (fIdx + 1) + ' → #' + (tIdx + 1), 'ok');
+        }
+      }
+
+      document.addEventListener('pointerup', finishDrag);
+      document.addEventListener('pointercancel', cancelPending);
+      document.addEventListener('dragstart', function(ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('.j2p-card')) {
+          ev.preventDefault();
+        }
+      });
+    })();
     if ($('dlPlatformTrigger')) {
       $('dlPlatformTrigger').addEventListener('click', function(ev) {
         ev.stopPropagation();
