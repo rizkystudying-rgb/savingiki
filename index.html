@@ -3462,6 +3462,153 @@
     box-shadow: 4px 4px 0 var(--ink);
     animation: pxFolderEnter 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
   }
+  /* Versi Nomor — Daftar baris vertikal 1-1 dengan kotak Salin di kanan */
+  .note-num-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .note-num-row {
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .note-num-row:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .note-num-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .note-num-main {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .note-num-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .note-num-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .note-num-val {
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.45px;
+    line-height: 1.35;
+    word-break: break-all;
+    user-select: all;
+  }
+  .note-num-copy-box {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 82px;
+    height: 40px;
+    padding: 0 12px;
+    border: var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease;
+  }
+  .note-num-copy-box:hover {
+    background: var(--blue);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .note-num-copy-box:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .note-num-copy-box.copied {
+    background: var(--mint);
+  }
+  .note-num-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1.5px dashed rgba(26, 26, 46, 0.25);
+  }
+  .note-type-picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .note-type-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 11px;
+    border: var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.15);
+    transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+  }
+  .note-type-opt:hover {
+    background: var(--cream);
+    transform: translate(-1px, -1px);
+  }
+  .note-type-opt.active {
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+  }
+  .note-type-opt input[type="radio"] {
+    margin-top: 2px;
+    accent-color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .note-type-opt strong {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+  .note-type-opt span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+  @media (max-width: 520px) {
+    .note-num-row { padding: 11px 12px; }
+    .note-num-val { font-size: 14px; }
+    .note-num-copy-box { min-width: 68px; height: 38px; padding: 0 9px; font-size: 12px; }
+    .note-type-picker { grid-template-columns: 1fr; }
+  }
   .pl-folder-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4678,6 +4825,8 @@
     selectedLinkFolderId: '',
     selectedLinkFolderObj: null,
     selectedCatatanFolderId: '__ALL__',
+    catatanNumManageMode: false,
+    lastCatatanRes: null,
     selectedPlaylistFolderId: '__ALL__',
     allPlaylistItems: [],
     selectedBelanjaFolderId: '',
@@ -10599,21 +10748,22 @@
   /* =====================================================================
      MODUL 3E: KUMPULAN LINK BERFOLDER (TERPISAH DARI CATATAN)
      ===================================================================== */
-  function copyTextToClipboard(txt) {
+  function copyTextToClipboard(txt, customMsg) {
     var val = String(txt || '').trim();
     if (!val) return;
+    var okMsg = customMsg || 'Link berhasil disalin!';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(val).then(function() {
-        showToast('Link berhasil disalin!', 'ok');
+        showToast(okMsg, 'ok');
       }).catch(function() {
-        fallbackCopyText(val);
+        fallbackCopyText(val, okMsg);
       });
       return;
     }
-    fallbackCopyText(val);
+    fallbackCopyText(val, okMsg);
   }
 
-  function fallbackCopyText(val) {
+  function fallbackCopyText(val, customMsg) {
     var ta = document.createElement('textarea');
     ta.value = val;
     ta.style.position = 'fixed';
@@ -10622,9 +10772,9 @@
     ta.select();
     try {
       document.execCommand('copy');
-      showToast('Link berhasil disalin!', 'ok');
+      showToast(customMsg || 'Link berhasil disalin!', 'ok');
     } catch (e) {
-      showToast('Gagal menyalin link otomatis.', 'error');
+      showToast('Gagal menyalin otomatis.', 'error');
     }
     document.body.removeChild(ta);
   }
@@ -10987,7 +11137,41 @@
     });
   }
 
+  function buildCatatanNumberRowHtml(c, isManage) {
+    var numVal = String(c.isi || '').trim();
+    var showKat = c.kategori && String(c.kategori).toLowerCase() !== 'umum';
+    return (
+      '<div class="note-num-row ' + toneClass(c.warna) + '">' +
+        '<div class="note-num-row-top">' +
+          '<div class="note-num-main">' +
+            '<div class="note-num-name-row">' +
+              '<span class="note-num-name">' + esc(c.judul) + '</span>' +
+              (c.isPinned ? '<span class="badge badge-pixel" style="background:#FFF;">PIN</span>' : '') +
+              (showKat ? '<span class="badge" style="background:rgba(255,255,255,0.75);">' + esc(c.kategori) + '</span>' : '') +
+            '</div>' +
+            '<div class="note-num-val">' + esc(numVal || '(Nomor belum diisi)') + '</div>' +
+          '</div>' +
+          '<button type="button" class="note-num-copy-box" data-action="copy-catatan-nomor" data-id="' + esc(c.id) + '" aria-label="Salin nomor ' + esc(c.judul) + '">' +
+            '<svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+              '<rect x="5" y="5" width="9" height="9" fill="#FFF" stroke="currentColor" stroke-width="1.6"/>' +
+              '<path d="M11 5V2H2V11H5" stroke="currentColor" stroke-width="1.6"/>' +
+            '</svg>' +
+            '<span class="copy-lbl">Salin</span>' +
+          '</button>' +
+        '</div>' +
+        (isManage ? (
+          '<div class="note-num-tools" data-write="1">' +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
+            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
+          '</div>'
+        ) : '') +
+      '</div>'
+    );
+  }
+
   function renderCatatan(res, isRootView, hasQuery) {
+    state.lastCatatanRes = { res: res, isRootView: isRootView, hasQuery: hasQuery };
     fillSelectOptions('catatanKatFilter', res.kategoriOptions || [], 'Semua Kategori', state.filters.catatan.kategori);
     var folders = Array.isArray(res.folderOptions) ? res.folderOptions : [];
     state.records.catatanFolders = {};
@@ -11001,30 +11185,49 @@
       state.records.catatan[items[ri].id] = items[ri];
     }
 
+    var addBtn = $('btnAddCatatan');
     var html = '';
     if (!isRootView) {
       var curFo = state.records.catatanFolders[state.selectedCatatanFolderId];
       if (!curFo) {
         state.selectedCatatanFolderId = '__ALL__';
+        state.catatanNumManageMode = false;
         loadCatatan(true);
         return;
       }
+      var isNumFolder = (curFo.tipeFolder === 'nomor');
+      if (addBtn) addBtn.textContent = isNumFolder ? '+ Nomor' : '+ Catatan';
+      var isManage = isNumFolder && !!state.catatanNumManageMode && canWrite();
       html +=
         '<div class="folder-head-bar ' + toneClass(curFo.warna) + '">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">' +
             '<button type="button" class="btn btn-sm" data-action="back-catatan-root">&larr; Kembali</button>' +
             '<div>' +
-              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="badge badge-pixel" style="background:#FFF;">FOLDER</span>' + (curFo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') + '<strong style="font-size:15px;">' + esc(curFo.namaFolder) + '</strong></div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span class="badge badge-pixel" style="background:#FFF;">' + (isNumFolder ? 'VERSI NOMOR' : 'FOLDER') + '</span>' +
+                (curFo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') +
+                '<strong style="font-size:15px;">' + esc(curFo.namaFolder) + '</strong>' +
+              '</div>' +
               (curFo.deskripsi ? '<div class="form-hint" style="margin:2px 0 0;color:var(--ink);">' + esc(curFo.deskripsi) + '</div>' : '') +
             '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;" data-write="1">' +
+            (isNumFolder ? '<button type="button" class="btn btn-sm ' + (isManage ? 'btn-primary' : '') + '" data-action="toggle-catatan-num-manage">' + (isManage ? 'Selesai' : 'Atur') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" data-action="edit-folder-catatan" data-id="' + esc(curFo.id) + '">Edit Folder</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-action="del-folder-catatan" data-id="' + esc(curFo.id) + '">Hapus Folder</button>' +
           '</div>' +
         '</div>';
       if (items.length === 0) {
-        html += renderEmptyHtml('FOLDER MASIH KOSONG', 'Klik + Catatan untuk menambahkan catatan atau nomor penting di dalam folder ini.');
+        html += renderEmptyHtml(
+          isNumFolder ? 'DAFTAR NOMOR MASIH KOSONG' : 'FOLDER MASIH KOSONG',
+          isNumFolder ? 'Klik + Nomor untuk menambahkan nama dan nomor penting yang siap disalin 1-klik.' : 'Klik + Catatan untuk menambahkan catatan atau nomor penting di dalam folder ini.'
+        );
+      } else if (isNumFolder) {
+        html += '<div class="note-num-list px-folder-anim">';
+        for (var nj = 0; nj < items.length; nj++) {
+          html += buildCatatanNumberRowHtml(items[nj], isManage);
+        }
+        html += '</div>';
       } else {
         html += '<div class="cards-grid-3 px-folder-anim">';
         for (var j = 0; j < items.length; j++) {
@@ -11037,6 +11240,7 @@
       return;
     }
 
+    if (addBtn) addBtn.textContent = '+ Catatan';
     // Root view: Folder Catatan & Catatan Biasa tampil menyatu dalam 1 grid seragam (persis Materi & PPT)
     var showFolders = !hasQuery && folders.length > 0;
     if (!showFolders && items.length === 0) {
@@ -11049,17 +11253,18 @@
     if (showFolders) {
       for (var fk = 0; fk < folders.length; fk++) {
         var fo = folders[fk];
+        var foIsNum = (fo.tipeFolder === 'nomor');
         html +=
           '<div class="folder-card note-folder-card ' + toneClass(fo.warna) + (fo.isPinned ? ' folder-card-pinned' : '') + '" data-action="open-catatan-folder" data-id="' + esc(fo.id) + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
               '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-                '<span class="badge badge-pixel" style="background:#FFF;">FOLDER</span>' +
-                '<span class="badge" style="background:#FFF;">' + esc(fo.count || 0) + ' CATATAN</span>' +
+                '<span class="badge badge-pixel" style="background:#FFF;">' + (foIsNum ? 'FOLDER NOMOR' : 'FOLDER') + '</span>' +
+                '<span class="badge" style="background:#FFF;">' + esc(fo.count || 0) + (foIsNum ? ' NOMOR' : ' CATATAN') + '</span>' +
               '</div>' +
               (fo.isPinned ? '<span class="badge badge-yellow">PIN</span>' : '') +
             '</div>' +
             '<h3 class="item-title" style="margin:0;">' + esc(fo.namaFolder) + '</h3>' +
-            '<p class="note-card-preview">' + esc(fo.deskripsi || 'Klik untuk membuka isi catatan di dalam folder ini.') + '</p>' +
+            '<p class="note-card-preview">' + esc(fo.deskripsi || (foIsNum ? 'Daftar nomor berbaris ke bawah dengan tombol salin 1-klik.' : 'Klik untuk membuka isi catatan di dalam folder ini.')) + '</p>' +
             '<div class="mono muted" style="font-size:11px;">Klik untuk buka folder &rarr;</div>' +
             '<div class="item-actions">' +
               '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-folder-catatan" data-id="' + esc(fo.id) + '">' + (fo.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
@@ -11080,9 +11285,22 @@
   function openFolderCatatanModal(editItem) {
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
     var isEdit = !!editItem;
+    var curTipe = (isEdit && editItem.tipeFolder === 'nomor') ? 'nomor' : 'biasa';
     var body =
       '<form id="folderCatForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="fcNama">Nama Folder Catatan *</label><input id="fcNama" class="input" required maxlength="60" value="' + esc(isEdit ? editItem.namaFolder : '') + '" placeholder="Contoh: Nomor Telepon / Token Listrik / Kode Penting"></div>' +
+        '<div class="field form-full"><label>Tipe Tampilan Folder</label>' +
+          '<div class="note-type-picker" id="fcTipePicker">' +
+            '<label class="note-type-opt' + (curTipe === 'biasa' ? ' active' : '') + '">' +
+              '<input type="radio" name="fcTipe" value="biasa"' + (curTipe === 'biasa' ? ' checked' : '') + '>' +
+              '<div><strong>Biasa</strong><span>Kartu catatan kotak-kotak untuk teks panjang.</span></div>' +
+            '</label>' +
+            '<label class="note-type-opt' + (curTipe === 'nomor' ? ' active' : '') + '">' +
+              '<input type="radio" name="fcTipe" value="nomor"' + (curTipe === 'nomor' ? ' checked' : '') + '>' +
+              '<div><strong>Versi Nomor</strong><span>Daftar baris ke bawah + kotak Salin 1-klik.</span></div>' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
         '<div class="field"><label for="fcWarna">Warna</label><select id="fcWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'lilac') + '</select></div>' +
         '<div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="fcPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Pin Folder</label></div>' +
         '<div class="field form-full"><label for="fcDesc">Deskripsi (Opsional)</label><input id="fcDesc" class="input" value="' + esc(isEdit ? editItem.deskripsi : '') + '"></div>' +
@@ -11093,6 +11311,16 @@
       '<button type="submit" form="folderCatForm" class="btn btn-lilac btn-sm" id="fcSaveBtn">' + (isEdit ? 'Simpan Folder' : 'Buat Folder') + '</button>';
     openModal(isEdit ? 'EDIT FOLDER CATATAN' : 'FOLDER CATATAN BARU', body, foot, true, function() {
       $('fcCancelBtn').addEventListener('click', closeModal);
+      var picker = $('fcTipePicker');
+      if (picker) {
+        picker.addEventListener('change', function() {
+          var opts = picker.querySelectorAll('.note-type-opt');
+          for (var oi = 0; oi < opts.length; oi++) {
+            var r = opts[oi].querySelector('input[type="radio"]');
+            opts[oi].classList.toggle('active', !!(r && r.checked));
+          }
+        });
+      }
       if ($('fcDelBtn')) {
         $('fcDelBtn').addEventListener('click', function() {
           var b = this;
@@ -11103,6 +11331,7 @@
             if (state.selectedCatatanFolderId === editItem.id) {
               state.selectedCatatanFolderId = '__ALL__';
               state.filters.catatan.folderId = '__ALL__';
+              state.catatanNumManageMode = false;
             }
             invalidateModules(['catatan']);
             showToast(res.message || 'Folder dihapus.', 'ok');
@@ -11113,16 +11342,22 @@
       $('folderCatForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
         var btn = $('fcSaveBtn');
+        var checkedTipe = document.querySelector('input[name="fcTipe"]:checked');
+        var tipeVal = checkedTipe ? checkedTipe.value : 'biasa';
         setBtnBusy(btn, true, 'Menyimpan...');
         gasCall('saveFolderCatatan', [state.token, {
           id: isEdit ? editItem.id : '',
           namaFolder: $('fcNama').value.trim(),
           warna: $('fcWarna').value,
           deskripsi: $('fcDesc').value.trim(),
-          isPinned: $('fcPin').checked
+          isPinned: $('fcPin').checked,
+          tipeFolder: tipeVal
         }], function(res) {
           setBtnBusy(btn, false);
           closeModal();
+          if (isEdit && state.selectedCatatanFolderId === editItem.id) {
+            state.catatanNumManageMode = false;
+          }
           invalidateModules(['catatan']);
           showToast(res.message || 'Folder disimpan!', 'ok');
           loadCatatan(true);
@@ -11134,25 +11369,31 @@
   function openCatatanModal(editItem) {
     var isEdit = !!editItem;
     var curFolder = isEdit ? (editItem.folderId || '') : ((state.selectedCatatanFolderId !== '__ALL__' && state.selectedCatatanFolderId !== '__PLAIN__') ? state.selectedCatatanFolderId : '');
+    var targetFolderObj = curFolder ? (state.records.catatanFolders || {})[curFolder] : null;
+    var isNumTarget = !!(targetFolderObj && targetFolderObj.tipeFolder === 'nomor');
     var fOpts = '<option value="">(Catatan Biasa / Tanpa Folder)</option>';
     var fKeys = Object.keys(state.records.catatanFolders || {});
     for (var fi = 0; fi < fKeys.length; fi++) {
       var fo = state.records.catatanFolders[fKeys[fi]];
-      fOpts += '<option value="' + esc(fo.id) + '"' + (fo.id === curFolder ? ' selected' : '') + '>' + esc(fo.namaFolder) + '</option>';
+      fOpts += '<option value="' + esc(fo.id) + '"' + (fo.id === curFolder ? ' selected' : '') + '>' + esc(fo.namaFolder) + (fo.tipeFolder === 'nomor' ? ' (Versi Nomor)' : '') + '</option>';
     }
+    var isiFieldHtml = isNumTarget
+      ? '<div class="field form-full"><label for="cIsi">Nomor *</label><input id="cIsi" class="input mono" required type="text" value="' + esc(isEdit ? editItem.isi : '') + '" placeholder="Contoh: 081234567890 / 5412 3456 7890"></div>'
+      : '<div class="field form-full"><label for="cIsi">Isi Catatan / Nomor (bisa disalin 1-klik)</label><textarea id="cIsi" class="textarea" style="min-height:130px;">' + esc(isEdit ? editItem.isi : '') + '</textarea></div>';
     var body =
       '<form id="catatanForm"><div class="form-grid">' +
-        '<div class="field form-full"><label for="cJudul">Judul *</label><input id="cJudul" class="input" required value="' + esc(isEdit ? editItem.judul : '') + '" placeholder="Contoh: Nomor Meteran Listrik / No. Bengkel"></div>' +
+        '<div class="field form-full"><label for="cJudul">' + (isNumTarget ? 'Nama / Pemilik Nomor *' : 'Judul *') + '</label><input id="cJudul" class="input" required value="' + esc(isEdit ? editItem.judul : '') + '" placeholder="' + (isNumTarget ? 'Contoh: Mama / Nomor HP AA / PLN Rumah' : 'Contoh: Nomor Meteran Listrik / No. Bengkel') + '"></div>' +
+        (isNumTarget ? isiFieldHtml : '') +
         '<div class="field"><label for="cFolder">Simpan di Folder</label><select id="cFolder" class="select">' + fOpts + '</select></div>' +
-        '<div class="field"><label for="cKat">Kategori</label><input id="cKat" class="input" value="' + esc(isEdit ? editItem.kategori : 'Umum') + '" placeholder="Penting / Kuliah / Nomor"></div>' +
+        '<div class="field"><label for="cKat">' + (isNumTarget ? 'Label / Kategori (Opsional)' : 'Kategori') + '</label><input id="cKat" class="input" value="' + esc(isEdit ? editItem.kategori : (isNumTarget ? '' : 'Umum')) + '" placeholder="' + (isNumTarget ? 'Contoh: Keluarga / Bank / PLN' : 'Penting / Kuliah / Nomor') + '"></div>' +
         '<div class="field"><label for="cWarna">Warna</label><select id="cWarna" class="select">' + colorOptions(isEdit ? editItem.warna : 'yellow') + '</select></div>' +
         '<div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;"><input id="cPin" type="checkbox"' + (isEdit && editItem.isPinned ? ' checked' : '') + '> Sematkan (Pin)</label></div>' +
-        '<div class="field form-full"><label for="cIsi">Isi Catatan / Nomor (bisa disalin 1-klik)</label><textarea id="cIsi" class="textarea" style="min-height:130px;">' + esc(isEdit ? editItem.isi : '') + '</textarea></div>' +
+        (isNumTarget ? '' : isiFieldHtml) +
       '</div></form>';
     var foot =
       '<button type="button" class="btn btn-sm" id="cCancelBtn">Batal</button>' +
-      '<button type="submit" form="catatanForm" class="btn btn-primary btn-sm" id="cSaveBtn">Simpan Catatan</button>';
-    openModal(isEdit ? 'EDIT CATATAN' : 'CATATAN BARU', body, foot, false, function() {
+      '<button type="submit" form="catatanForm" class="btn btn-primary btn-sm" id="cSaveBtn">' + (isNumTarget ? 'Simpan Nomor' : 'Simpan Catatan') + '</button>';
+    openModal(isNumTarget ? (isEdit ? 'EDIT NOMOR' : 'TAMBAH NOMOR') : (isEdit ? 'EDIT CATATAN' : 'CATATAN BARU'), body, foot, false, function() {
       $('cCancelBtn').addEventListener('click', closeModal);
       $('catatanForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
@@ -11170,7 +11411,7 @@
           setBtnBusy(btn, false);
           closeModal();
           invalidateModules(['catatan', 'dashboard']);
-          showToast(res.message || 'Catatan tersimpan!', 'ok');
+          showToast(isNumTarget ? 'Nomor tersimpan!' : (res.message || 'Catatan tersimpan!'), 'ok');
           loadCatatan(true);
         }, function(err) {
           setBtnBusy(btn, false);
@@ -12699,13 +12940,38 @@
         state.selectedCatatanFolderId = id || '__ALL__';
         state.filters.catatan.folderId = state.selectedCatatanFolderId;
         state.filters.catatan.page = 1;
+        state.catatanNumManageMode = false;
         loadCatatan(false);
       }
       else if (action === 'back-catatan-root') {
         state.selectedCatatanFolderId = '__ALL__';
         state.filters.catatan.folderId = '__ALL__';
         state.filters.catatan.page = 1;
+        state.catatanNumManageMode = false;
         loadCatatan(false);
+      }
+      else if (action === 'toggle-catatan-num-manage') {
+        state.catatanNumManageMode = !state.catatanNumManageMode;
+        if (state.lastCatatanRes) {
+          renderCatatan(state.lastCatatanRes.res, state.lastCatatanRes.isRootView, state.lastCatatanRes.hasQuery);
+        }
+      }
+      else if (action === 'copy-catatan-nomor') {
+        var cpNumNote = state.records.catatan[id];
+        if (cpNumNote) {
+          copyTextToClipboard(cpNumNote.isi || cpNumNote.judul, 'Nomor berhasil disalin!');
+          spawnPixelBurst(actEl);
+          actEl.classList.add('copied');
+          var lblEl = actEl.querySelector('.copy-lbl');
+          if (lblEl) {
+            lblEl.textContent = 'Disalin!';
+            if (actEl._copyTimer) clearTimeout(actEl._copyTimer);
+            actEl._copyTimer = setTimeout(function() {
+              actEl.classList.remove('copied');
+              lblEl.textContent = 'Salin';
+            }, 1400);
+          }
+        }
       }
       else if (action === 'pin-folder-catatan') {
         var fPin = state.records.catatanFolders[id];
