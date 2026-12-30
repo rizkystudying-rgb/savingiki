@@ -4408,10 +4408,6 @@
           <span>Playlist Musik</span>
           <span class="nav-music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
-        <button type="button" class="nav-btn" data-nav="downloader">
-          <svg class="px-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2V10M8 10L4.8 6.8M8 10L11.2 6.8" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 11.5V13.5H13.5V11.5" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span>Downloader</span>
-        </button>
         <button type="button" class="nav-btn" data-nav="kumpulanlink">
           <svg class="px-icon" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5H6L7.5 5H14.5V13H1.5V3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 9H9.8M8.5 7.5H10.3C11.1 7.5 11.7 8.2 11.7 9C11.7 9.8 11.1 10.5 10.3 10.5H8.5M7.5 7.5H5.7C4.9 7.5 4.3 8.2 4.3 9C4.3 9.8 4.9 10.5 5.7 10.5H7.5" stroke="currentColor" stroke-width="1.3"/></svg>
           <span>Link &amp; Bookmark</span>
@@ -4771,6 +4767,22 @@
 
           <div id="musicPlayerWrap" class="music-player-box hidden"></div>
 
+          <div id="dlYtSearchBox" class="card tone-aqua px-corner-frame mb-12">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div style="font-family:'Silkscreen',monospace;font-size:11.5px;">CARI LAGU YOUTUBE (+ PLAYLIST / MP3)</div>
+              <a href="https://tools.savingiki.my.id#downloader" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Downloader Lengkap &amp; Riwayat &#8599;</a>
+            </div>
+            <form id="dlSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div style="position:relative;flex:1 1 220px;display:flex;align-items:center;">
+                <input id="dlSearchQuery" class="input" style="width:100%;padding-right:36px;" type="text" placeholder="Ketik judul lagu atau nama penyanyi...">
+                <button type="button" id="btnDlSearchClear" class="hidden" aria-label="Hapus pencarian" title="Hapus pencarian" style="position:absolute;right:6px;width:24px;height:24px;border:1.5px solid var(--ink);border-radius:5px;background:var(--peach);color:var(--ink);font-weight:900;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">&#10005;</button>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" id="btnDlSearch">Cari Lagu</button>
+            </form>
+            <div id="dlSearchResults" class="mini-list" style="margin-top:8px;"></div>
+            <div id="dlResultWrap" style="margin-top:8px;"></div>
+          </div>
+
           <div id="sub-playlist-online">
             <div class="toolbar">
               <input id="playlistSearch" class="input toolbar-search" type="search" placeholder="Cari folder playlist, judul lagu, artis, atau mood...">
@@ -4784,74 +4796,6 @@
               <p class="form-hint" style="margin:0;color:var(--ink);"><strong>100% Offline Tanpa Hosting:</strong> File lagu (.mp3, .m4a, .wav, .ogg) disimpan langsung di <strong>memori browser perangkat ini (IndexedDB)</strong> — bisa diputar kapan saja meski mode pesawat / tanpa kuota (tidak otomatis berpindah ke perangkat lain).</p>
             </div>
             <div id="playlistLocalList" class="mini-list"></div>
-          </div>
-        </section>
-
-        <!-- VIEW: DOWNLOADER HUB (MULTI-PLATFORM BERLOGO & TEMA TERPISAH) -->
-        <section id="view-downloader" class="view-section hidden">
-          <div class="dl-header-bar mb-12" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <div class="subtabs">
-              <button type="button" class="subtab-btn active" data-subtab-group="downloader" data-subtab="convert" id="dlHeaderPlatformBtn">YT TO MP3</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div class="dl-plat-dd" id="dlPlatformPicker">
-                <button type="button" class="dl-plat-trigger" id="dlPlatformTrigger" aria-haspopup="listbox" aria-expanded="false">
-                  <span class="dl-plat-logo" id="dlTriggerLogo"></span>
-                  <span id="dlTriggerLabel">YouTube MP3</span>
-                  <span style="font-size:10px;opacity:0.75;">&#9660;</span>
-                </button>
-                <div class="dl-plat-menu hidden" id="dlPlatformMenu" role="listbox"></div>
-              </div>
-              <a id="dlDevApiLink" href="https://dev.savingiki.my.id" target="_blank" rel="noopener noreferrer" class="btn btn-cream btn-sm hidden">Kelola API di DEV &#8599;</a>
-            </div>
-          </div>
-
-          <div id="sub-downloader-convert">
-            <div id="dlYtSearchBox" class="card tone-aqua px-corner-frame mb-12">
-              <div style="font-family:'Silkscreen',monospace;font-size:11.5px;margin-bottom:6px;">CARI LAGU YOUTUBE (LANGSUNG DOWNLOAD / + PLAYLIST)</div>
-              <form id="dlSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <div style="position:relative;flex:1 1 220px;display:flex;align-items:center;">
-                  <input id="dlSearchQuery" class="input" style="width:100%;padding-right:36px;" type="text" placeholder="Ketik judul lagu atau nama penyanyi...">
-                  <button type="button" id="btnDlSearchClear" class="hidden" aria-label="Hapus pencarian" title="Hapus pencarian" style="position:absolute;right:6px;width:24px;height:24px;border:1.5px solid var(--ink);border-radius:5px;background:var(--peach);color:var(--ink);font-weight:900;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">&#10005;</button>
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm" id="btnDlSearch">Cari Lagu</button>
-              </form>
-              <div id="dlSearchResults" class="mini-list" style="margin-top:8px;"></div>
-            </div>
-
-            <div id="dlMainFormCard" class="card dl-plat-card tone-mint mb-12">
-              <div class="dl-plat-hero">
-                <div class="dl-plat-hero-ico" id="dlHeroLogo"></div>
-                <div style="min-width:0;flex:1;">
-                  <div id="dlHeroTitle" style="font-family:'Silkscreen',monospace;font-size:13px;line-height:1.35;">YOUTUBE TO MP3</div>
-                  <div id="dlHeroSub" class="form-hint" style="margin:2px 0 0;color:var(--ink-soft);">Konversi lagu YouTube ke MP3 &amp; simpan langsung ke Playlist Musik</div>
-                </div>
-              </div>
-              <form id="dlConvertForm">
-                <div class="form-grid">
-                  <div class="field form-full">
-                    <label id="dlInputLabel" for="dlInputUrl">Tempel Link YouTube *</label>
-                    <input id="dlInputUrl" class="input" type="url" required placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/...">
-                  </div>
-                  <div class="field">
-                    <label for="dlApiSelect">Pilih API / Server</label>
-                    <select id="dlApiSelect" class="select"><option value="auto">Otomatis (Fallback Berurutan)</option></select>
-                  </div>
-                  <div class="field" style="display:flex;align-items:flex-end;">
-                    <button type="submit" class="btn btn-primary" id="btnDlConvert" style="width:100%;">Ambil Link MP3</button>
-                  </div>
-                </div>
-              </form>
-              <p id="dlHeroNote" class="form-hint" style="margin:8px 0 0;color:var(--ink-soft);">Hasil <strong>tidak di-download otomatis</strong> — tombol Download (dan <strong>+ Tambah ke Playlist Musik</strong> khusus MP3) selalu muncul setelah proses selesai.</p>
-            </div>
-
-            <div id="dlResultWrap"></div>
-
-            <div class="pl-section-label">
-              <span>RIWAYAT PROSES TERBARU</span>
-              <button type="button" class="btn btn-danger btn-sm hidden" id="btnClearDlHistory" data-write="1" data-action="dl-clear-all-history">Bersihkan Riwayat</button>
-            </div>
-            <div id="dlHistoryList" class="mini-list"></div>
           </div>
         </section>
 
@@ -5015,7 +4959,7 @@
             </span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" data-nav="beranda">Ke Beranda</button>
-              <button type="button" class="btn btn-lilac btn-sm" data-nav="downloader">Buka Downloader</button>
+              <a href="https://tools.savingiki.my.id#downloader" target="_blank" rel="noopener noreferrer" class="btn btn-lilac btn-sm">Downloader di Tools &#8599;</a>
             </div>
           </div>
         </section>
@@ -5102,10 +5046,10 @@
             <svg viewBox="0 0 16 16" fill="none"><path d="M6 12V4L13 2.5V10.5" stroke="#1A1A2E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.5" cy="12" r="2" fill="#FFF" stroke="#1A1A2E" stroke-width="1.5"/><circle cx="11.5" cy="10.5" r="2" fill="#FFF" stroke="#1A1A2E" stroke-width="1.5"/></svg>
             <span>Playlist</span>
           </button>
-          <button type="button" class="more-tile tone-mint" data-nav="downloader">
+          <a class="more-tile tone-mint" href="https://tools.savingiki.my.id#downloader" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
             <svg viewBox="0 0 16 16" fill="none"><path d="M8 2V10M8 10L5 7M8 10L11 7M3 13H13" stroke="#1A1A2E" stroke-width="1.6" stroke-linecap="square"/></svg>
-            <span>Downloader</span>
-          </button>
+            <span>Downloader &#8599;</span>
+          </a>
         </div>
       </div>
 
@@ -7022,6 +6966,10 @@
     if (!hasAccess(nav)) {
       showToast('Halaman ini terkunci untuk PIN Anda. Hubungi owner.', 'error');
       return;
+    }
+    if (nav === 'downloader') {
+      window.open('https://tools.savingiki.my.id#downloader', '_blank', 'noopener');
+      nav = 'playlist';
     }
     state.activeNav = nav;
     $('moreDrawer').classList.add('hidden'); if ($('btnMoreMenu')) $('btnMoreMenu').classList.remove('is-open');
@@ -16557,10 +16505,25 @@
       '</div>';
   }
 
+  function getDlPlaylistFolderList() {
+    var rec = state.records.playlistFolders || {};
+    var keys = Object.keys(rec);
+    if (keys.length > 0) {
+      var arr = [];
+      for (var i = 0; i < keys.length; i++) arr.push(rec[keys[i]]);
+      arr.sort(function(a, b) {
+        if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
+        return String(a.namaFolder || '').toLowerCase().localeCompare(String(b.namaFolder || '').toLowerCase());
+      });
+      return arr;
+    }
+    return (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
+  }
+
   function openDlToPlaylistModal(item) {
     if (!item || !item.downloadUrl) return;
     if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
-    var plFolders = (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
+    var plFolders = getDlPlaylistFolderList();
     var body =
       '<form id="dlToPlForm"><div class="form-grid">' +
         '<div class="field form-full"><label for="dtpJudul">Judul Lagu *</label><input id="dtpJudul" class="input" required value="' + esc(item.judul || 'Lagu Download') + '"></div>' +
@@ -16593,7 +16556,8 @@
           closeModal();
           invalidateModules(['playlist', 'downloader']);
           showToast(res.message || 'Lagu masuk ke Playlist Musik!', 'ok');
-          loadDownloader(true);
+          if (state.activeNav === 'playlist') loadPlaylist(true);
+          else loadDownloader(true);
         }, function(err) {
           setBtnBusy(btn, false);
           showToast(err.message, 'error');
@@ -16739,7 +16703,7 @@
 
   function openSearchToPlaylistModal(sr) {
     if (!sr || !canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
-    var plFolders = (state.cache.downloader && Array.isArray(state.cache.downloader.playlistFolders)) ? state.cache.downloader.playlistFolders : [];
+    var plFolders = getDlPlaylistFolderList();
     var converted = null;
     var body =
       '<div id="stpStatusBox" class="dl-progress-box" style="margin-bottom:10px;"><span class="px-spinner"></span><span>Mengonversi MP3 dari YouTube...</span></div>' +
@@ -16777,7 +16741,8 @@
           closeModal();
           invalidateModules(['playlist', 'downloader']);
           showToast(res.message || 'Lagu berhasil masuk ke Playlist Musik!', 'ok');
-          loadDownloader(true);
+          if (state.activeNav === 'playlist') loadPlaylist(true);
+          else loadDownloader(true);
         }, function(err) {
           setBtnBusy(btn, false);
           showToast(err.message, 'error');
@@ -16785,59 +16750,32 @@
       });
 
       function startConvert() {
-        var allApis = (state.cache.downloader && Array.isArray(state.cache.downloader.apis)) ? state.cache.downloader.apis : [];
-        var cands = [];
-        for (var ai = 0; ai < allApis.length; ai++) {
-          if (allApis[ai] && allApis[ai].status === 'Aktif' && allApis[ai].kategori === 'MP3') cands.push(allApis[ai]);
-        }
         var stBox = $('stpStatusBox');
-        if (cands.length === 0) {
-          if (stBox) { stBox.style.background = 'var(--peach)'; stBox.innerHTML = '<span>Belum ada API MP3 aktif di Kelola API.</span>'; }
-          return;
-        }
-        var errs = [];
-        function tryIdx(idx) {
+        if (stBox) stBox.innerHTML = '<span class="px-spinner"></span><span>Mengonversi MP3 dari YouTube...</span>';
+        gasCall('convertDownloadUrl', [state.token, { url: sr.url, kategori: 'MP3', platform: 'ytmp3', apiId: 'auto' }], function(res) {
           if (!alive) return;
-          if (idx >= cands.length) {
-            if (stBox) {
-              stBox.style.background = 'var(--peach)';
-              stBox.innerHTML = '<span>Semua ' + cands.length + ' server gagal: ' + esc(errs.join(' | ')) + '</span>';
-            }
-            if ($('stpSave')) $('stpSave').textContent = 'Konversi Gagal';
-            return;
+          converted = res;
+          if (stBox) {
+            stBox.style.background = 'var(--mint)';
+            stBox.innerHTML = '<span>&#10003; Siap lewat <strong>' + esc(res.provider || 'API') + '</strong>! Pilih folder lalu klik <strong>Simpan ke Playlist</strong>.</span>';
           }
-          var cur = cands[idx];
-          if (stBox) stBox.innerHTML = '<span class="px-spinner"></span><span>Mencoba server ' + (idx + 1) + '/' + cands.length + ': <strong>' + esc(cur.nama) + '</strong>...</span>';
-          gasCall('convertDownloadUrl', [state.token, { url: sr.url, kategori: 'MP3', apiId: cur.id }], function(res) {
-            if (!alive) return;
-            converted = res;
-            if (stBox) {
-              stBox.style.background = 'var(--mint)';
-              stBox.innerHTML = '<span>&#10003; Siap lewat <strong>' + esc(res.provider || cur.nama) + '</strong>! Pilih folder lalu klik <strong>Simpan ke Playlist</strong>.</span>';
-            }
-            if ($('stpSave')) { $('stpSave').disabled = false; $('stpSave').textContent = 'Simpan ke Playlist'; }
-            if ($('stpManualDl') && safeUrl(res.link)) {
-              $('stpManualDl').href = safeUrl(res.link);
-              $('stpManualDl').classList.remove('hidden');
-            }
-            invalidateModules(['downloader']);
-          }, function(err) {
-            if (!alive) return;
-            errs.push(cur.nama + ': ' + ((err && err.message) || 'gagal'));
-            tryIdx(idx + 1);
-          }, false);
-        }
-        tryIdx(0);
+          if ($('stpSave')) { $('stpSave').disabled = false; $('stpSave').textContent = 'Simpan ke Playlist'; }
+          if ($('stpManualDl') && safeUrl(res.link)) {
+            $('stpManualDl').href = safeUrl(res.link);
+            $('stpManualDl').classList.remove('hidden');
+          }
+          invalidateModules(['downloader']);
+        }, function(err) {
+          if (!alive) return;
+          if (stBox) {
+            stBox.style.background = 'var(--peach)';
+            stBox.innerHTML = '<span>Gagal konversi: ' + esc((err && err.message) || 'coba lagu lain') + '</span>';
+          }
+          if ($('stpSave')) $('stpSave').textContent = 'Konversi Gagal';
+        }, false);
       }
 
-      if (!state.cache.downloader) {
-        gasCall('getDownloaderOverview', [state.token], function(ov) {
-          state.cache.downloader = ov;
-          startConvert();
-        }, function(err) { showToast(err.message, 'error'); }, false);
-      } else {
-        startConvert();
-      }
+      startConvert();
     });
   }
 
@@ -17172,11 +17110,17 @@
       else if (act === 'dl-search-mp3') {
         var sr1 = (state.records.dlSearch || {})[did];
         if (!sr1) return;
-        state.dlPlatformKey = 'ytmp3';
-        state.dlActiveKategori = 'MP3';
-        if ($('dlInputUrl')) $('dlInputUrl').value = sr1.url;
-        if (state.cache.downloader) renderDownloader(state.cache.downloader);
-        runDlSequentialFallback(sr1.url, 'MP3', 'auto');
+        var resW = $('dlResultWrap');
+        if (resW) resW.innerHTML = '<div class="dl-progress-box"><span class="px-spinner"></span><span>Mengonversi MP3: <strong>' + esc(sr1.title) + '</strong>...</span></div>';
+        gasCall('convertDownloadUrl', [state.token, { url: sr1.url, kategori: 'MP3', platform: 'ytmp3', apiId: 'auto' }], function(res) {
+          state.dlLastResult = res;
+          renderDlResultCard();
+          spawnPixelBurst(el);
+          showToast('Berhasil lewat ' + (res.provider || 'API') + '! Klik Download MP3.', 'ok');
+        }, function(err) {
+          if (resW) resW.innerHTML = '<div class="dl-result-card" style="background:var(--peach);"><strong>Gagal konversi MP3:</strong> ' + esc((err && err.message) || 'coba lagi') + '</div>';
+          showToast((err && err.message) || 'Gagal konversi MP3.', 'error');
+        }, false);
       }
       else if (act === 'dl-search-to-pl') {
         var sr2 = (state.records.dlSearch || {})[did];
@@ -17199,6 +17143,7 @@
           spawnPixelBurst(el);
           invalidateModules(['playlist']);
           showToast('Link "' + sr3.title + '" masuk ke Playlist Musik!', 'ok');
+          if (state.activeNav === 'playlist') loadPlaylist(true);
         }, function(err) {
           setBtnBusy(el, false);
           showToast(err.message, 'error');
