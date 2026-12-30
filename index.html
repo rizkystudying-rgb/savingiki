@@ -9303,13 +9303,18 @@
       }
       return { merchant: merc, items: parsed };
     }
-    return { merchant: tx.merchantName || tx.dompetNama || tx.jenis, items: [] };
+    return { merchant: tx.merchantName || '', items: [] };
   }
 
   function openTrxDetailModal(tx) {
     if (!tx) return;
     var parsed = parseTrxDetailItems(tx);
-    var storeTitle = parsed.merchant || tx.dompetNama || tx.jenis;
+    var rawMerc = String(parsed.merchant || '').trim();
+    var rawCat = String(tx.catatan || '').trim();
+    var rawKat = String(tx.kategori || '').trim();
+    var storeTitle = (rawMerc && rawMerc.toLowerCase() !== rawCat.toLowerCase())
+      ? rawMerc
+      : (rawKat || rawMerc || tx.dompetNama || tx.jenis);
     var itemsHtml = '';
     if (parsed.items.length > 0) {
       itemsHtml = '<div class="receipt-paper-items">';
