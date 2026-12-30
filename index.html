@@ -4170,6 +4170,43 @@
   @media (prefers-reduced-motion: reduce) {
     .mtn-gear-svg, .mtn-live-dot, .mtn-overlay, .mtn-box { animation: none !important; }
   }
+  /* Global Search (Ctrl+K / Ikon Cari Topbar) */
+  .gs-group-lbl {
+    font-family: var(--font-pixel);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    margin: 12px 0 6px;
+    letter-spacing: 0.4px;
+  }
+  .gs-group-lbl:first-child { margin-top: 0; }
+  .gs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    background: var(--surface);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .gs-row:hover { background: var(--cream); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .gs-row-main { min-width: 0; flex: 1 1 auto; }
+  .gs-row-title { font-size: 13px; font-weight: 800; color: var(--ink); word-break: break-word; }
+  .gs-row-sub { font-size: 11.5px; color: var(--ink-soft); word-break: break-all; margin-top: 2px; }
+  .gs-kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--surface-alt);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+  }
   .brand-logo rect:nth-of-type(3), .lock-logo rect:nth-of-type(3) { animation-delay: 0.7s; }
   .brand-logo rect:nth-of-type(4), .lock-logo rect:nth-of-type(4) { animation-delay: 1.05s; }
 
@@ -4406,6 +4443,11 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button type="button" class="btn btn-sm" id="btnGlobalSearch" title="Cari semua data (Ctrl+K)" aria-label="Pencarian Global">
+            <svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+            <span class="hide-sm">Cari</span>
+            <span class="gs-kbd hide-sm">Ctrl+K</span>
+          </button>
           <button type="button" class="offline-pill hidden" id="offlineQueueBadge" title="Status Offline &amp; Antrean Sinkronisasi">Offline</button>
           <div class="conn-pill" id="topConnBadge" style="cursor:default;" title="Status koneksi server (pengaturan dikelola di dev.savingiki.my.id)">
             <span id="topConnDot" class="live-dot"></span>
@@ -17909,8 +17951,131 @@
   }
 
   /* =====================================================================
+     GLOBAL SEARCH MODAL (Ctrl+K / Ikon Cari — v8.2)
+     ===================================================================== */
+  var gsTimer = null;
+  var gsHitsMap = {};
+
+  function openGlobalSearchModal() {
+    if (!hasBackend()) {
+      showToast('Pencarian Global aktif saat terhubung ke server.', 'info');
+      return;
+    }
+    var body =
+      '<div class="field mb-12">' +
+        '<input id="gsInput" class="input" type="search" placeholder="Ketik minimal 2 huruf: nomor, PLN, nama tugas, PPT, transaksi, lagu..." autocomplete="off">' +
+      '</div>' +
+      '<div id="gsResults" style="max-height:56vh;overflow-y:auto;">' +
+        '<div class="form-hint" style="text-align:center;padding:18px 8px;">Cari semua isi KotakHub dari 1 kotak ini — tekan <strong>Salin</strong> untuk langsung ambil nomor/link!</div>' +
+      '</div>';
+    var foot = '<button type="button" class="btn btn-sm" id="gsCloseBtn">Tutup (Esc)</button>';
+    openModal('PENCARIAN GLOBAL', body, foot, false, function() {
+      var inp = $('gsInput');
+      var resBox = $('gsResults');
+      $('gsCloseBtn').addEventListener('click', closeModal);
+      if (inp) {
+        setTimeout(function() { try { inp.focus(); } catch (e) {} }, 60);
+        inp.addEventListener('input', function() {
+          var q = inp.value.trim();
+          clearTimeout(gsTimer);
+          if (q.length < 2) {
+            if (resBox) resBox.innerHTML = '<div class="form-hint" style="text-align:center;padding:18px 8px;">Ketik minimal 2 huruf untuk mulai mencari...</div>';
+            return;
+          }
+          if (resBox) resBox.innerHTML = renderLoadingHtml('Mencari "' + q + '"...');
+          gsTimer = setTimeout(function() {
+            gasCall('globalSearch', [state.token, q], function(res) {
+              renderGlobalSearchResults(res);
+            }, function(err) {
+              if (resBox) resBox.innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
+            }, false);
+          }, 260);
+        });
+      }
+      if (resBox) {
+        resBox.addEventListener('click', function(ev) {
+          var cpBtn = ev.target.closest('[data-gs-copy]');
+          if (cpBtn) {
+            ev.stopPropagation();
+            var cKey = cpBtn.getAttribute('data-gs-copy');
+            var cItem = gsHitsMap[cKey];
+            if (cItem && cItem.copyText) {
+              copyTextToClipboard(cItem.copyText, cItem.badge === 'NOMOR' ? 'Nomor berhasil disalin!' : 'Teks / link berhasil disalin!');
+              spawnPixelBurst(cpBtn);
+            }
+            return;
+          }
+          var row = ev.target.closest('[data-gs-key]');
+          if (!row) return;
+          var hit = gsHitsMap[row.getAttribute('data-gs-key')];
+          if (!hit) return;
+          closeModal();
+          if (hit.nav === 'catatan') {
+            if (hit.subtab === 'belanja') {
+              state.selectedBelanjaFolderId = hit.folderId || '';
+              navigateTo('catatan');
+              switchSubtab('catatan', 'belanja');
+            } else {
+              state.selectedCatatanFolderId = hit.folderId || '__ALL__';
+              state.filters.catatan.folderId = state.selectedCatatanFolderId;
+              state.filters.catatan.page = 1;
+              navigateTo('catatan');
+              switchSubtab('catatan', 'notes');
+              loadCatatan(true);
+            }
+          } else {
+            navigateTo(hit.nav);
+            if (hit.subtab) switchSubtab(hit.nav, hit.subtab);
+          }
+        });
+      }
+    });
+  }
+
+  function renderGlobalSearchResults(res) {
+    var box = $('gsResults');
+    if (!box) return;
+    gsHitsMap = {};
+    var groups = (res && Array.isArray(res.groups)) ? res.groups : [];
+    if (!groups.length) {
+      box.innerHTML = renderEmptyHtml('TIDAK DITEMUKAN', 'Coba kata kunci lain.');
+      return;
+    }
+    var html = '';
+    var seq = 0;
+    for (var gi = 0; gi < groups.length; gi++) {
+      var g = groups[gi];
+      html += '<div class="gs-group-lbl">' + esc(g.label) + ' (' + g.items.length + ')</div>';
+      for (var ii = 0; ii < g.items.length; ii++) {
+        var it = g.items[ii];
+        var key = 'G' + (seq++);
+        gsHitsMap[key] = it;
+        html +=
+          '<div class="gs-row" data-gs-key="' + key + '">' +
+            '<div class="gs-row-main">' +
+              '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:2px;">' +
+                '<span class="badge badge-yellow badge-pixel">' + esc(it.badge || g.label) + '</span>' +
+                '<span class="gs-row-title">' + esc(it.title) + '</span>' +
+              '</div>' +
+              (it.subtitle ? '<div class="gs-row-sub">' + esc(it.subtitle) + '</div>' : '') +
+            '</div>' +
+            (it.copyText ? '<button type="button" class="btn btn-blue btn-sm" data-gs-copy="' + key + '" style="flex-shrink:0;">Salin</button>' : '') +
+          '</div>';
+      }
+    }
+    box.innerHTML = html;
+  }
+
+  /* =====================================================================
      INIT
      ===================================================================== */
+  if ($('btnGlobalSearch')) $('btnGlobalSearch').addEventListener('click', openGlobalSearchModal);
+  document.addEventListener('keydown', function(ev) {
+    if ((ev.ctrlKey || ev.metaKey) && String(ev.key || '').toLowerCase() === 'k') {
+      ev.preventDefault();
+      openGlobalSearchModal();
+    }
+  });
   bindAuthEvents();
   bindEvents();
   bindMaintenanceOverlayEvents();
