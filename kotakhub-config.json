@@ -1,6 +1,6 @@
 {
-  "active": true,
-  "webAppUrl": "https://script.google.com/macros/s/AKfycbzlxhW1R-bhpGPiJCoBz_fVGpHnQOF-wlZLsHqTieZL-WKl_DM9hKiWEQps8sow0oQW/exec",
+  "active": false,
+  "webAppUrl": "",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
     "enabled": false,
@@ -11,5 +11,5 @@
     "updatedAt": "2026-12-30 22:39:03",
     "updatedBy": "Admin (Telegram Bot)"
   },
-  "updatedAt": "2026-12-30 22:39:03"
+  "updatedAt": "2026-12-30 23:45:59"
 }
