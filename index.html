@@ -16102,9 +16102,39 @@
     items: [],
     seq: 1,
     dragIdx: -1,
+    batchFilter: 'scan',
     lastPdfUrl: '',
     lastPdfName: ''
   };
+
+  function j2pRebuildPreviewData(item) {
+    if (!item || !item.img) return false;
+    try {
+      var c = j2pRenderCanvas(item, 420);
+      item.previewUrl = c.toDataURL('image/jpeg', 0.8);
+      return true;
+    } catch (err) {
+      showToast('Gagal memproses preview foto: ' + (err && err.message ? err.message : err), 'error');
+      return false;
+    }
+  }
+
+  function j2pSyncBatchFilterUi() {
+    var btns = document.querySelectorAll('[data-action="j2p-all-filter"]');
+    for (var i = 0; i < btns.length; i++) {
+      var isAct = !!j2pState.batchFilter && (btns[i].getAttribute('data-filter') === j2pState.batchFilter);
+      btns[i].classList.toggle('btn-mint', isAct);
+    }
+  }
+
+  function j2pDetectSharedFilter() {
+    if (!j2pState.items.length) return 'scan';
+    var first = j2pState.items[0].filter || 'asli';
+    for (var i = 1; i < j2pState.items.length; i++) {
+      if ((j2pState.items[i].filter || 'asli') !== first) return '';
+    }
+    return first;
+  }
 
   function j2pNormDeg(deg) {
     var d = Math.round(Number(deg) || 0) % 360;
@@ -16222,9 +16252,7 @@
   }
 
   function j2pRefreshItemPreview(item) {
-    if (!item || !item.img) return;
-    var c = j2pRenderCanvas(item, 420);
-    item.previewUrl = c.toDataURL('image/jpeg', 0.8);
+    if (!j2pRebuildPreviewData(item)) return;
     var imgEl = document.querySelector('.j2p-preview-img[data-j2p-id="' + item.id + '"]');
     if (imgEl) imgEl.src = item.previewUrl;
     var degLbl = document.querySelector('.j2p-deg-lbl[data-j2p-id="' + item.id + '"]');
@@ -16310,6 +16338,8 @@
     if (batch) batch.classList.toggle('hidden', items.length === 0);
     if (expCard) expCard.classList.toggle('hidden', items.length === 0);
     if (badge) badge.textContent = items.length + ' FOTO';
+    j2pState.batchFilter = j2pDetectSharedFilter();
+    j2pSyncBatchFilterUi();
 
     if (items.length === 0) {
       wrap.innerHTML = renderEmptyHtml('BELUM ADA FOTO', 'Klik + Pilih Foto / Galeri atau + Ambil Kamera di atas untuk mulai membuat PDF.');
@@ -16326,10 +16356,10 @@
         jumpOpts += '<option value="' + ji + '"' + (ji === i ? ' selected' : '') + '>#' + (ji + 1) + '</option>';
       }
       html +=
-        '<div class="j2p-card" draggable="true" data-j2p-idx="' + i + '" data-j2p-id="' + esc(it.id) + '">' +
+        '<div class="j2p-card" data-j2p-idx="' + i + '" data-j2p-id="' + esc(it.id) + '">' +
           '<div class="j2p-head">' +
             '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
-              '<span class="j2p-num-badge">' + (i + 1) + '</span>' +
+              '<span class="j2p-num-badge" draggable="true" data-j2p-handle="' + i + '" title="Tarik untuk urutkan" style="cursor:grab;">' + (i + 1) + '</span>' +
               '<select class="j2p-jump-sel" data-j2p-jump="' + i + '" title="Pindah ke urutan nomor">' + jumpOpts + '</select>' +
             '</div>' +
             '<div style="display:flex;gap:4px;">' +
@@ -17285,8 +17315,9 @@
       }
     });
     document.addEventListener('dragstart', function(ev) {
-      if (ev.target.closest('input, select, button, a, label')) { ev.preventDefault(); return; }
-      var card = ev.target.closest('.j2p-card');
+      var handle = ev.target && ev.target.closest ? ev.target.closest('[data-j2p-handle]') : null;
+      if (!handle) return;
+      var card = handle.closest('.j2p-card');
       if (!card) return;
       j2pState.dragIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
       card.classList.add('j2p-dragging');
@@ -17516,19 +17547,26 @@
         var flVal = el.getAttribute('data-filter') || 'asli';
         if (!isNaN(flIdx) && j2pState.items[flIdx]) {
           j2pState.items[flIdx].filter = flVal;
+          j2pRebuildPreviewData(j2pState.items[flIdx]);
           j2pRenderGrid();
         }
       }
       else if (act === 'j2p-all-filter') {
         var afVal = el.getAttribute('data-filter') || 'asli';
-        for (var afi = 0; afi < j2pState.items.length; afi++) j2pState.items[afi].filter = afVal;
+        var afLabel = el.textContent || afVal;
+        j2pState.batchFilter = afVal;
+        for (var afi = 0; afi < j2pState.items.length; afi++) {
+          j2pState.items[afi].filter = afVal;
+          j2pRebuildPreviewData(j2pState.items[afi]);
+        }
         j2pRenderGrid();
-        showToast('Filter diterapkan ke semua foto.', 'ok');
+        showToast('Filter "' + afLabel.trim() + '" diterapkan ke semua foto.', 'ok');
       }
       else if (act === 'j2p-all-rot') {
         var arDeg = parseInt(el.getAttribute('data-deg'), 10) || 0;
         for (var ari = 0; ari < j2pState.items.length; ari++) {
           j2pState.items[ari].deg = j2pNormDeg(j2pState.items[ari].deg + arDeg);
+          j2pRebuildPreviewData(j2pState.items[ari]);
         }
         j2pRenderGrid();
       }
