@@ -3278,10 +3278,137 @@
     flex-wrap: wrap;
     margin-top: 8px;
   }
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .dl-res-thumb { width: 100%; }
-    .dl-plat-menu { right: 0; left: auto; min-width: 210px; }
+    .dl-plat-menu {
+      left: 0;
+      right: auto;
+      min-width: min(256px, calc(100vw - 32px));
+      max-width: calc(100vw - 32px);
+    }
   }
+  /* JPG to PDF Scanner Workbench */
+  .j2p-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 960px) { .j2p-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .j2p-grid { grid-template-columns: 1fr; } }
+  .j2p-card {
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  }
+  .j2p-card.j2p-dragging { opacity: 0.5; transform: scale(0.97); }
+  .j2p-card.j2p-drop-over { outline: 3px dashed var(--blue-strong); outline-offset: 2px; }
+  .j2p-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .j2p-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+    border: var(--border);
+    border-radius: 6px;
+    background: var(--yellow);
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .j2p-preview-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: repeating-conic-gradient(#EFECE0 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6px;
+  }
+  .j2p-preview-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.25);
+    background: #FFF;
+  }
+  .j2p-ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .j2p-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .j2p-slider-row input[type="range"] {
+    flex: 1 1 auto;
+    accent-color: var(--ink);
+    cursor: pointer;
+    min-width: 0;
+  }
+  .j2p-filter-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .j2p-filter-btn {
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    background: var(--surface-alt);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 6px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+  }
+  .j2p-filter-btn:hover { background: var(--cream); }
+  .j2p-filter-btn.active { background: var(--mint); box-shadow: 2px 2px 0 var(--ink); }
+  .j2p-jump-sel {
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 5px;
+    cursor: pointer;
+  }
+  .j2p-dropzone {
+    border: 2.5px dashed var(--ink);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 18px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .j2p-dropzone.is-drag { background: var(--cream); border-style: solid; }
   .dl-search-row {
     display: flex;
     align-items: center;
@@ -3518,15 +3645,40 @@
     word-break: break-all;
     user-select: all;
   }
+  .note-num-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .note-num-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    border: var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease;
+  }
+  .note-num-act-btn:hover { background: var(--cream); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .note-num-act-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .note-num-act-btn.is-del { background: var(--peach); }
+  .note-num-act-btn.is-del:hover { background: var(--peach-strong); }
   .note-num-copy-box {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-width: 82px;
+    min-width: 78px;
     height: 40px;
-    padding: 0 12px;
+    padding: 0 11px;
     border: var(--border);
     border-radius: 5px;
     background: var(--surface);
@@ -3605,8 +3757,12 @@
   }
   @media (max-width: 520px) {
     .note-num-row { padding: 11px 12px; }
-    .note-num-val { font-size: 14px; }
-    .note-num-copy-box { min-width: 68px; height: 38px; padding: 0 9px; font-size: 12px; }
+    .note-num-row-top { flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+    .note-num-main { flex: 1 1 100%; }
+    .note-num-right { width: 100%; justify-content: flex-end; }
+    .note-num-val { font-size: 14.5px; }
+    .note-num-copy-box { flex: 1 1 auto; height: 38px; padding: 0 10px; font-size: 12px; }
+    .note-num-act-btn { width: 42px; height: 38px; }
     .note-type-picker { grid-template-columns: 1fr; }
   }
   .pl-folder-grid {
@@ -4568,6 +4724,80 @@
             </div>
             <div id="dlHistoryList" class="mini-list"></div>
           </div>
+
+          <div id="sub-downloader-jpg2pdf" class="hidden">
+            <div class="card tone-yellow mb-12">
+              <div class="dl-plat-hero">
+                <div class="dl-plat-hero-ico" id="j2pHeroLogo"></div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-family:'Silkscreen',monospace;font-size:13px;line-height:1.35;">JPG TO PDF SCANNER</div>
+                  <div class="form-hint" style="margin:2px 0 0;color:var(--ink-soft);">Ubah foto jadi PDF bergaya pindai dokumen — <strong>100% di browser (aman &amp; bisa offline!)</strong></div>
+                </div>
+              </div>
+              <div class="j2p-dropzone" id="j2pDropzone">
+                <div style="font-weight:800;font-size:13px;">Pilih Foto dari Galeri / File atau Ambil dari Kamera</div>
+                <div class="form-hint" style="margin:0;">Bisa pilih banyak foto sekaligus (JPG / PNG / WEBP). Atur urutan, putar 0&deg;&ndash;360&deg;, &amp; terapkan filter pindai sebelum buat PDF.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                  <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                    + Pilih Foto / Galeri
+                    <input type="file" id="j2pFileInput" accept="image/*" multiple class="hidden">
+                  </label>
+                  <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+                    + Ambil Kamera
+                    <input type="file" id="j2pCamInput" accept="image/*" capture="environment" class="hidden">
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div id="j2pBatchBar" class="card card-flat tone-cream mb-12 hidden">
+              <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge badge-pixel badge-yellow" id="j2pCountBadge">0 FOTO</span>
+                  <span class="form-hint" style="margin:0;color:var(--ink);font-weight:700;">Terapkan ke semua:</span>
+                  <button type="button" class="btn btn-sm" data-action="j2p-all-filter" data-filter="asli">Asli</button>
+                  <button type="button" class="btn btn-mint btn-sm" data-action="j2p-all-filter" data-filter="scan">Pindai Jelas</button>
+                  <button type="button" class="btn btn-sm" data-action="j2p-all-filter" data-filter="bw">Hitam Putih</button>
+                  <button type="button" class="btn btn-sm" data-action="j2p-all-filter" data-filter="gray">Abu-abu</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-action="j2p-all-rot" data-deg="-90">Semua -90&deg;</button>
+                  <button type="button" class="btn btn-sm" data-action="j2p-all-rot" data-deg="90">Semua +90&deg;</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="j2p-clear-all">Kosongkan</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="j2pGridWrap" class="mb-12"></div>
+
+            <div id="j2pExportCard" class="card tone-mint hidden">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="j2pFileName">Nama File PDF</label>
+                  <input id="j2pFileName" class="input" type="text" placeholder="Scan-Dokumen">
+                </div>
+                <div class="field">
+                  <label for="j2pPageSize">Ukuran Halaman</label>
+                  <select id="j2pPageSize" class="select">
+                    <option value="a4">A4 Otomatis (Portrait / Landscape)</option>
+                    <option value="fit">Sesuai Ukuran Foto</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="j2pQuality">Kualitas Kompresi JPEG</label>
+                  <select id="j2pQuality" class="select">
+                    <option value="0.88">Tajam (Standar Dokumen)</option>
+                    <option value="0.72">Ringan (Hemat Ukuran File)</option>
+                    <option value="0.95">Maksimal (Sangat Tajam)</option>
+                  </select>
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn btn-primary" id="btnJ2pBuild" style="width:100%;">Buat PDF Sekarang</button>
+                </div>
+              </div>
+              <div id="j2pResultWrap" class="mt-12"></div>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW: CATATAN & PROYEK BELANJA -->
@@ -4783,7 +5013,7 @@
     { key: 'rutinitas', label: 'Rutinitas (Sholat, Olahraga & Puasa)' },
     { key: 'pomodoro', label: 'Fokus Pomodoro' },
     { key: 'playlist', label: 'Playlist Musik' },
-    { key: 'downloader', label: 'Downloader (MP3 / MP4 / PDF)' },
+    { key: 'downloader', label: 'Downloader (MP3 / MP4 / JPG ke PDF)' },
     { key: 'kumpulanlink', label: 'Link & Bookmark' },
     { key: 'catatan', label: 'Catatan & Proyek Belanja' }
   ];
@@ -4797,7 +5027,7 @@
     rutinitas: { title: 'RUTINITAS', sub: 'Jadwal sholat Kemenag, olahraga Sen-Min, serta puasa wajib & harian' },
     pomodoro: { title: 'FOKUS POMODORO', sub: 'Timer belajar fokus dengan laporan produktivitas & grafik mingguan' },
     playlist: { title: 'PLAYLIST MUSIK', sub: 'Putar link YouTube/Spotify & lagu offline (.mp3) langsung tanpa hosting' },
-    downloader: { title: 'DOWNLOADER', sub: 'YT to MP3 (+ simpan ke Playlist) & API manager MP4 / PDF / custom' },
+    downloader: { title: 'DOWNLOADER', sub: 'YT to MP3/MP4, Sosmed, & JPG to PDF Scanner (offline)' },
     kumpulanlink: { title: 'LINK & BOOKMARK', sub: 'Kumpulan link berfolder & bookmark cepat dalam satu tempat' },
     catatan: { title: 'CATATAN & PROYEK', sub: 'Catatan biasa/folder (salin 1-klik) & daftar belanja proyek' },
     pengaturan: { title: 'PENGATURAN', sub: 'Koneksi server Web App, profil, PIN custom, OCR struk, dan database' }
@@ -11137,7 +11367,7 @@
     });
   }
 
-  function buildCatatanNumberRowHtml(c, isManage) {
+  function buildCatatanNumberRowHtml(c) {
     var numVal = String(c.isi || '').trim();
     var showKat = c.kategori && String(c.kategori).toLowerCase() !== 'umum';
     return (
@@ -11151,21 +11381,26 @@
             '</div>' +
             '<div class="note-num-val">' + esc(numVal || '(Nomor belum diisi)') + '</div>' +
           '</div>' +
-          '<button type="button" class="note-num-copy-box" data-action="copy-catatan-nomor" data-id="' + esc(c.id) + '" aria-label="Salin nomor ' + esc(c.judul) + '">' +
-            '<svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
-              '<rect x="5" y="5" width="9" height="9" fill="#FFF" stroke="currentColor" stroke-width="1.6"/>' +
-              '<path d="M11 5V2H2V11H5" stroke="currentColor" stroke-width="1.6"/>' +
-            '</svg>' +
-            '<span class="copy-lbl">Salin</span>' +
-          '</button>' +
+          '<div class="note-num-right">' +
+            '<button type="button" class="note-num-copy-box" data-action="copy-catatan-nomor" data-id="' + esc(c.id) + '" aria-label="Salin nomor ' + esc(c.judul) + '">' +
+              '<svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+                '<rect x="5" y="5" width="9" height="9" fill="#FFF" stroke="currentColor" stroke-width="1.6"/>' +
+                '<path d="M11 5V2H2V11H5" stroke="currentColor" stroke-width="1.6"/>' +
+              '</svg>' +
+              '<span class="copy-lbl">Salin</span>' +
+            '</button>' +
+            '<button type="button" class="note-num-act-btn" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '" title="Edit nomor" aria-label="Edit ' + esc(c.judul) + '">' +
+              '<svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+                '<path d="M11.5 2.5L13.5 4.5L5.5 12.5H3.5V10.5L11.5 2.5Z" fill="#FFF" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+              '</svg>' +
+            '</button>' +
+            '<button type="button" class="note-num-act-btn is-del" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '" title="Hapus nomor" aria-label="Hapus ' + esc(c.judul) + '">' +
+              '<svg class="px-icon px-icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+                '<path d="M3 4.5H13M6 4.5V2.5H10V4.5M5 4.5V13.5H11V4.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+              '</svg>' +
+            '</button>' +
+          '</div>' +
         '</div>' +
-        (isManage ? (
-          '<div class="note-num-tools" data-write="1">' +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="pin-catatan" data-id="' + esc(c.id) + '">' + (c.isPinned ? 'Lepas Pin' : 'Pin') + '</button>' +
-            '<button type="button" class="btn btn-sm" data-write="1" data-action="edit-catatan" data-id="' + esc(c.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" data-write="1" data-action="del-catatan" data-id="' + esc(c.id) + '">Hapus</button>' +
-          '</div>'
-        ) : '') +
       '</div>'
     );
   }
@@ -11197,7 +11432,6 @@
       }
       var isNumFolder = (curFo.tipeFolder === 'nomor');
       if (addBtn) addBtn.textContent = isNumFolder ? '+ Nomor' : '+ Catatan';
-      var isManage = isNumFolder && !!state.catatanNumManageMode && canWrite();
       html +=
         '<div class="folder-head-bar ' + toneClass(curFo.warna) + '">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">' +
@@ -11212,7 +11446,6 @@
             '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;" data-write="1">' +
-            (isNumFolder ? '<button type="button" class="btn btn-sm ' + (isManage ? 'btn-primary' : '') + '" data-action="toggle-catatan-num-manage">' + (isManage ? 'Selesai' : 'Atur') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" data-action="edit-folder-catatan" data-id="' + esc(curFo.id) + '">Edit Folder</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-action="del-folder-catatan" data-id="' + esc(curFo.id) + '">Hapus Folder</button>' +
           '</div>' +
@@ -11225,7 +11458,7 @@
       } else if (isNumFolder) {
         html += '<div class="note-num-list px-folder-anim">';
         for (var nj = 0; nj < items.length; nj++) {
-          html += buildCatatanNumberRowHtml(items[nj], isManage);
+          html += buildCatatanNumberRowHtml(items[nj]);
         }
         html += '</div>';
       } else {
@@ -15815,7 +16048,8 @@
     facebook: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1877F2" stroke="#1A1A2E" stroke-width="1.8"/><path d="M13.4 21v-7.5h2.4l.4-2.8h-2.8V9c0-.8.3-1.4 1.4-1.4h1.5V5.1c-.7-.1-1.5-.2-2.3-.2-2.3 0-3.8 1.4-3.8 3.9v1.9H8v2.8h2.2V21h3.2z" fill="#FFFFFF"/></svg>',
     twitter: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1A1A2E"/><path d="M6.8 6.5h2.8l3.1 4.2 3.5-4.2h1.6l-4.4 5.2 4.7 5.8h-2.8l-3.4-4.5-3.8 4.5H6.5l4.6-5.4-4.3-5.6z" fill="#FFFFFF"/></svg>',
     pinterest: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#E60023" stroke="#1A1A2E" stroke-width="1.8"/><path d="M12.2 6.8c-3.1 0-4.9 2.1-4.9 4.4 0 1.1.6 2.4 1.6 2.8.2.1.3 0 .3-.2l.3-1.1c0-.1 0-.2-.1-.3-.3-.4-.6-1-.6-1.7 0-1.7 1.3-3.1 3.3-3.1 1.8 0 3 1.1 3 2.7 0 2-.9 3.6-2.2 3.6-.7 0-1.2-.6-1.1-1.3.2-.8.6-1.7.6-2.3 0-.5-.3-1-.9-1-.7 0-1.3.7-1.3 1.7 0 .6.2 1 .2 1l-.9 3.8c-.2.9-.1 2.2 0 2.3h.1c.1-.1.9-1.1 1.1-2.1l.4-1.6c.3.5 1 .9 1.8.9 2.4 0 4.1-2.1 4.1-4.9 0-2.6-2.2-4.6-4.9-4.6z" fill="#FFFFFF"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#FFE066" stroke="#1A1A2E" stroke-width="1.8"/><path d="M9.8 14.2a3.2 3.2 0 0 0 4.5 0l2.1-2.1a3.2 3.2 0 0 0-4.5-4.5l-1 1M14.2 9.8a3.2 3.2 0 0 0-4.5 0l-2.1 2.1a3.2 3.2 0 0 0 4.5 4.5l1-1" stroke="#1A1A2E" stroke-width="2" stroke-linecap="round"/></svg>'
+    link: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#FFE066" stroke="#1A1A2E" stroke-width="1.8"/><path d="M9.8 14.2a3.2 3.2 0 0 0 4.5 0l2.1-2.1a3.2 3.2 0 0 0-4.5-4.5l-1 1M14.2 9.8a3.2 3.2 0 0 0-4.5 0l-2.1 2.1a3.2 3.2 0 0 0 4.5 4.5l1-1" stroke="#1A1A2E" stroke-width="2" stroke-linecap="round"/></svg>',
+    jpg2pdf: '<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#FFE066" stroke="#1A1A2E" stroke-width="1.8"/><rect x="6" y="6" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="1.5"/><circle cx="9.6" cy="9.6" r="1.4" fill="#FF8787"/><path d="M6.8 16L10.3 12.2L13 14.8L15 12.8L17.2 16H6.8Z" fill="#8CE99A" stroke="#1A1A2E" stroke-width="1.1" stroke-linejoin="round"/></svg>'
   };
 
   var DL_PLATFORMS = [
@@ -15826,7 +16060,8 @@
     { key: 'facebook', kat: 'FACEBOOK', label: 'Facebook', shortTab: 'FACEBOOK', sub: 'Watch & Reels', heroTitle: 'FACEBOOK DOWNLOADER', heroSub: 'Tempel link video atau Reels Facebook — otomatis memakai Izuka AIO v2', inputLabel: 'Tempel Link Facebook *', placeholder: 'https://www.facebook.com/watch/... atau https://fb.watch/...', btnText: 'Ambil Video FB', btnCls: 'btn-primary', tone: 'tone-blue', logo: 'facebook', showSearch: false, note: 'Hasil tidak di-download otomatis — klik kualitas yang ingin kamu simpan.' },
     { key: 'twitter', kat: 'TWITTER', label: 'X / Twitter', shortTab: 'X / TWITTER', sub: 'Video & Gambar', heroTitle: 'X / TWITTER DOWNLOADER', heroSub: 'Tempel link postingan x.com atau twitter.com — memakai Izuka AIO v2', inputLabel: 'Tempel Link X / Twitter *', placeholder: 'https://x.com/user/status/...', btnText: 'Ambil Media X', btnCls: 'btn-mint', tone: 'tone-cream', logo: 'twitter', showSearch: false, note: 'Mendukung video dan gambar dari postingan publik X / Twitter.' },
     { key: 'pinterest', kat: 'PINTEREST', label: 'Pinterest', shortTab: 'PINTEREST', sub: 'Pin Foto & Video', heroTitle: 'PINTEREST DOWNLOADER', heroSub: 'Tempel link pin.it atau pinterest.com — memakai Izuka AIO v2', inputLabel: 'Tempel Link Pinterest *', placeholder: 'https://pin.it/... atau https://id.pinterest.com/pin/...', btnText: 'Ambil Media Pin', btnCls: 'btn-primary', tone: 'tone-rose', logo: 'pinterest', showSearch: false, note: 'Preview gambar/pin muncul otomatis jika API menyediakan thumbnail.' },
-    { key: 'aio', kat: 'AIO', label: 'Lainnya (AIO)', shortTab: 'AIO / LAINNYA', sub: 'Semua Link Sosmed', heroTitle: 'ALL-IN-ONE DOWNLOADER', heroSub: 'Untuk platform lain yang didukung Izuka AIO v2', inputLabel: 'Tempel Link Sosmed Lainnya *', placeholder: 'https://...', btnText: 'Ambil Link', btnCls: 'btn-mint', tone: 'tone-lilac', logo: 'link', showSearch: false, note: 'Bisa ditambah provider baru kapan saja lewat <strong>dev.savingiki.my.id</strong>.' }
+    { key: 'aio', kat: 'AIO', label: 'Lainnya (AIO)', shortTab: 'AIO / LAINNYA', sub: 'Semua Link Sosmed', heroTitle: 'ALL-IN-ONE DOWNLOADER', heroSub: 'Untuk platform lain yang didukung Izuka AIO v2', inputLabel: 'Tempel Link Sosmed Lainnya *', placeholder: 'https://...', btnText: 'Ambil Link', btnCls: 'btn-mint', tone: 'tone-lilac', logo: 'link', showSearch: false, note: 'Bisa ditambah provider baru kapan saja lewat <strong>dev.savingiki.my.id</strong>.' },
+    { key: 'jpg2pdf', kat: 'JPG2PDF', label: 'JPG to PDF', shortTab: 'JPG TO PDF', sub: 'Scan Foto → PDF Offline', heroTitle: 'JPG TO PDF SCANNER', heroSub: 'Scan dokumen, putar 360°, & susun urutan foto jadi PDF', inputLabel: '', placeholder: '', btnText: 'Buat PDF', btnCls: 'btn-primary', tone: 'tone-yellow', logo: 'jpg2pdf', showSearch: false, note: '' }
   ];
 
   function getDlPlatformMeta(keyOrKat) {
@@ -15858,6 +16093,435 @@
   function extractDlYtThumb(url) {
     var m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
     return (m && m[1]) ? ('https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg') : '';
+  }
+
+  /* =====================================================================
+     MODUL JPG TO PDF SCANNER (100% LOKAL / OFFLINE DI BROWSER — TANPA CDN)
+     ===================================================================== */
+  var j2pState = {
+    items: [],
+    seq: 1,
+    dragIdx: -1,
+    lastPdfUrl: '',
+    lastPdfName: ''
+  };
+
+  function j2pNormDeg(deg) {
+    var d = Math.round(Number(deg) || 0) % 360;
+    return d < 0 ? d + 360 : d;
+  }
+
+  function j2pApplyFilterToCtx(ctx, w, h, filter, brightness, contrast) {
+    var flt = String(filter || 'asli');
+    var br = Number(brightness) || 0;
+    var ct = Number(contrast) || 0;
+    if (flt === 'asli' && br === 0 && ct === 0) return;
+
+    var imgData = ctx.getImageData(0, 0, w, h);
+    var d = imgData.data;
+    var len = d.length;
+
+    // Auto white-point untuk mode Pindai Jelas (mencerahkan kertas ala Google Drive)
+    var wp = 255;
+    if (flt === 'scan') {
+      var hist = new Uint32Array(256);
+      var step = Math.max(4, Math.floor((len / 4) / 25000) * 4);
+      var total = 0;
+      for (var hi = 0; hi < len; hi += step) {
+        var lum0 = (0.299 * d[hi] + 0.587 * d[hi + 1] + 0.114 * d[hi + 2]) | 0;
+        hist[lum0 > 255 ? 255 : lum0]++;
+        total++;
+      }
+      var acc = 0;
+      var target = Math.floor(total * 0.88);
+      for (var bv = 0; bv < 256; bv++) {
+        acc += hist[bv];
+        if (acc >= target) { wp = bv; break; }
+      }
+      if (wp < 150) wp = 150;
+      if (wp > 250) wp = 250;
+    }
+
+    var bp = flt === 'scan' ? 28 : 0;
+    var span = Math.max(1, wp - bp);
+    var effContrast = ct + (flt === 'scan' ? 18 : (flt === 'gray' ? 12 : 0));
+    var cFactor = (259 * (effContrast + 255)) / (255 * (259 - effContrast));
+
+    for (var i = 0; i < len; i += 4) {
+      var r = d[i];
+      var g = d[i + 1];
+      var b = d[i + 2];
+
+      if (flt === 'bw') {
+        var gy = 0.299 * r + 0.587 * g + 0.114 * b + br;
+        gy = cFactor * (gy - 128) + 128;
+        var v = gy > 142 ? 255 : (gy < 102 ? 0 : (gy - 102) * 6.375);
+        if (v < 0) v = 0; else if (v > 255) v = 255;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v;
+        continue;
+      }
+
+      if (flt === 'gray') {
+        var gr = 0.299 * r + 0.587 * g + 0.114 * b + br;
+        gr = cFactor * (gr - 128) + 128;
+        if (gr < 0) gr = 0; else if (gr > 255) gr = 255;
+        d[i] = gr; d[i + 1] = gr; d[i + 2] = gr;
+        continue;
+      }
+
+      if (flt === 'scan') {
+        r = ((r - bp) * 255) / span;
+        g = ((g - bp) * 255) / span;
+        b = ((b - bp) * 255) / span;
+        // Sedikit dongkrak keputihan area terang agar latar kertas bersih
+        var lm = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (lm > 195) {
+          var boost = (lm - 195) * 0.6;
+          r += boost; g += boost; b += boost;
+        }
+      }
+
+      r = cFactor * (r + br - 128) + 128;
+      g = cFactor * (g + br - 128) + 128;
+      b = cFactor * (b + br - 128) + 128;
+      d[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
+      d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+      d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function j2pRenderCanvas(item, maxDim) {
+    var img = item.img;
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var scale = Math.min(1, maxDim / Math.max(iw, ih));
+    var sw = Math.max(1, Math.round(iw * scale));
+    var sh = Math.max(1, Math.round(ih * scale));
+
+    var rad = j2pNormDeg(item.deg) * Math.PI / 180;
+    var cos = Math.abs(Math.cos(rad));
+    var sin = Math.abs(Math.sin(rad));
+    var cw = Math.max(1, Math.round(sw * cos + sh * sin));
+    var ch = Math.max(1, Math.round(sw * sin + sh * cos));
+
+    var canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.save();
+    ctx.translate(cw / 2, ch / 2);
+    ctx.rotate(rad);
+    ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+    ctx.restore();
+
+    j2pApplyFilterToCtx(ctx, cw, ch, item.filter, item.brightness, item.contrast);
+    return canvas;
+  }
+
+  function j2pRefreshItemPreview(item) {
+    if (!item || !item.img) return;
+    var c = j2pRenderCanvas(item, 420);
+    item.previewUrl = c.toDataURL('image/jpeg', 0.8);
+    var imgEl = document.querySelector('.j2p-preview-img[data-j2p-id="' + item.id + '"]');
+    if (imgEl) imgEl.src = item.previewUrl;
+    var degLbl = document.querySelector('.j2p-deg-lbl[data-j2p-id="' + item.id + '"]');
+    if (degLbl) degLbl.textContent = j2pNormDeg(item.deg) + '°';
+    var degSlider = document.querySelector('.j2p-deg-slider[data-j2p-id="' + item.id + '"]');
+    if (degSlider && Number(degSlider.value) !== j2pNormDeg(item.deg)) degSlider.value = String(j2pNormDeg(item.deg));
+  }
+
+  function j2pAddFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var validFiles = [];
+    for (var vi = 0; vi < files.length; vi++) {
+      if (files[vi] && /^image\//i.test(files[vi].type || '')) validFiles.push(files[vi]);
+    }
+    if (!validFiles.length) {
+      showToast('Pilih file gambar (JPG, PNG, atau WEBP).', 'error');
+      return;
+    }
+    var slots = new Array(validFiles.length);
+    var pending = validFiles.length;
+    function finishBatch() {
+      var added = 0;
+      for (var si = 0; si < slots.length; si++) {
+        if (slots[si]) { j2pState.items.push(slots[si]); added++; }
+      }
+      if (added > 0) {
+        showToast(added + ' foto ditambahkan (otomatis mode Pindai Jelas).', 'ok');
+        j2pRenderGrid();
+      }
+    }
+    for (var i = 0; i < validFiles.length; i++) {
+      (function(file, slotIdx) {
+        var objUrl = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function() {
+          var item = {
+            id: 'J2P' + (j2pState.seq++),
+            name: String(file.name || 'foto.jpg'),
+            objUrl: objUrl,
+            img: img,
+            deg: 0,
+            filter: 'scan',
+            brightness: 0,
+            contrast: 0,
+            previewUrl: ''
+          };
+          var c = j2pRenderCanvas(item, 420);
+          item.previewUrl = c.toDataURL('image/jpeg', 0.8);
+          slots[slotIdx] = item;
+          pending--;
+          if (pending === 0) finishBatch();
+        };
+        img.onerror = function() {
+          URL.revokeObjectURL(objUrl);
+          pending--;
+          showToast('Gagal membaca file: ' + (file.name || 'foto'), 'error');
+          if (pending === 0) finishBatch();
+        };
+        img.src = objUrl;
+      })(validFiles[i], i);
+    }
+  }
+
+  function j2pMoveItem(fromIdx, toIdx) {
+    var arr = j2pState.items;
+    if (fromIdx < 0 || fromIdx >= arr.length) return;
+    if (toIdx < 0) toIdx = 0;
+    if (toIdx >= arr.length) toIdx = arr.length - 1;
+    if (fromIdx === toIdx) return;
+    var mv = arr.splice(fromIdx, 1)[0];
+    arr.splice(toIdx, 0, mv);
+    j2pRenderGrid();
+  }
+
+  function j2pRenderGrid() {
+    var wrap = $('j2pGridWrap');
+    var batch = $('j2pBatchBar');
+    var expCard = $('j2pExportCard');
+    var badge = $('j2pCountBadge');
+    if (!wrap) return;
+    var items = j2pState.items;
+    if (batch) batch.classList.toggle('hidden', items.length === 0);
+    if (expCard) expCard.classList.toggle('hidden', items.length === 0);
+    if (badge) badge.textContent = items.length + ' FOTO';
+
+    if (items.length === 0) {
+      wrap.innerHTML = renderEmptyHtml('BELUM ADA FOTO', 'Klik + Pilih Foto / Galeri atau + Ambil Kamera di atas untuk mulai membuat PDF.');
+      if ($('j2pResultWrap')) $('j2pResultWrap').innerHTML = '';
+      return;
+    }
+
+    var html = '<div class="j2p-grid">';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var deg = j2pNormDeg(it.deg);
+      var jumpOpts = '';
+      for (var ji = 0; ji < items.length; ji++) {
+        jumpOpts += '<option value="' + ji + '"' + (ji === i ? ' selected' : '') + '>#' + (ji + 1) + '</option>';
+      }
+      html +=
+        '<div class="j2p-card" draggable="true" data-j2p-idx="' + i + '" data-j2p-id="' + esc(it.id) + '">' +
+          '<div class="j2p-head">' +
+            '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+              '<span class="j2p-num-badge">' + (i + 1) + '</span>' +
+              '<select class="j2p-jump-sel" data-j2p-jump="' + i + '" title="Pindah ke urutan nomor">' + jumpOpts + '</select>' +
+            '</div>' +
+            '<div style="display:flex;gap:4px;">' +
+              '<button type="button" class="btn btn-sm btn-icon" data-action="j2p-move-left" data-idx="' + i + '"' + (i === 0 ? ' disabled' : '') + ' title="Geser ke kiri">&larr;</button>' +
+              '<button type="button" class="btn btn-sm btn-icon" data-action="j2p-move-right" data-idx="' + i + '"' + (i === items.length - 1 ? ' disabled' : '') + ' title="Geser ke kanan">&rarr;</button>' +
+              '<button type="button" class="btn btn-danger btn-sm btn-icon" data-action="j2p-remove" data-idx="' + i + '" title="Hapus foto">&#10005;</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="j2p-preview-wrap">' +
+            '<img class="j2p-preview-img" data-j2p-id="' + esc(it.id) + '" src="' + it.previewUrl + '" alt="Halaman ' + (i + 1) + '">' +
+          '</div>' +
+          '<div class="j2p-ctrl-row" style="justify-content:space-between;">' +
+            '<span class="form-hint" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52%;">' + esc(it.name) + '</span>' +
+            '<div style="display:flex;gap:4px;">' +
+              '<button type="button" class="btn btn-sm" style="padding:4px 8px;font-size:11px;" data-action="j2p-rot" data-idx="' + i + '" data-deg="-90">-90&deg;</button>' +
+              '<button type="button" class="btn btn-sm" style="padding:4px 8px;font-size:11px;" data-action="j2p-rot" data-idx="' + i + '" data-deg="90">+90&deg;</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="j2p-slider-row">' +
+            '<span>Putar</span>' +
+            '<input type="range" class="j2p-deg-slider" data-j2p-id="' + esc(it.id) + '" data-j2p-idx="' + i + '" min="0" max="360" step="1" value="' + deg + '">' +
+            '<span class="mono j2p-deg-lbl" data-j2p-id="' + esc(it.id) + '" style="min-width:34px;text-align:right;">' + deg + '&deg;</span>' +
+          '</div>' +
+          '<div class="j2p-filter-pills">' +
+            '<button type="button" class="j2p-filter-btn' + (it.filter === 'asli' ? ' active' : '') + '" data-action="j2p-filter" data-idx="' + i + '" data-filter="asli">Asli</button>' +
+            '<button type="button" class="j2p-filter-btn' + (it.filter === 'scan' ? ' active' : '') + '" data-action="j2p-filter" data-idx="' + i + '" data-filter="scan">Pindai Jelas</button>' +
+            '<button type="button" class="j2p-filter-btn' + (it.filter === 'bw' ? ' active' : '') + '" data-action="j2p-filter" data-idx="' + i + '" data-filter="bw">Hitam Putih</button>' +
+            '<button type="button" class="j2p-filter-btn' + (it.filter === 'gray' ? ' active' : '') + '" data-action="j2p-filter" data-idx="' + i + '" data-filter="gray">Abu-abu</button>' +
+          '</div>' +
+          '<div class="j2p-slider-row">' +
+            '<span>Cerah</span>' +
+            '<input type="range" class="j2p-br-slider" data-j2p-idx="' + i + '" min="-60" max="60" step="2" value="' + it.brightness + '">' +
+            '<span>Kontras</span>' +
+            '<input type="range" class="j2p-ct-slider" data-j2p-idx="' + i + '" min="-40" max="80" step="2" value="' + it.contrast + '">' +
+          '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    wrap.innerHTML = html;
+  }
+
+  function j2pStrToBytes(str) {
+    var out = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  function j2pPad10(num) {
+    var s = String(num);
+    while (s.length < 10) s = '0' + s;
+    return s;
+  }
+
+  function j2pBuildPdfBlobFromJpegs(pages, pageMode) {
+    var chunks = [];
+    var offset = 0;
+    var offsets = [0];
+
+    function pushBytes(u8) {
+      chunks.push(u8);
+      offset += u8.length;
+    }
+    function pushStr(s) {
+      pushBytes(j2pStrToBytes(s));
+    }
+
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+    var pageObjNums = [];
+    var nextObj = 3; // 1 = Catalog, 2 = Pages
+
+    // Reserve objek 1 & 2 di akhir xref tapi tulis urut: Catalog (1), Pages (2), lalu tiap halaman (img, content, page)
+    var bodyObjs = [];
+    for (var i = 0; i < pages.length; i++) {
+      var pg = pages[i];
+      var pw, ph, drawW, drawH, tx, ty;
+      if (pageMode === 'fit') {
+        var norm = Math.min(842 / Math.max(pg.w, pg.h), 1);
+        pw = Math.max(100, +(pg.w * norm).toFixed(2));
+        ph = Math.max(100, +(pg.h * norm).toFixed(2));
+        drawW = pw; drawH = ph; tx = 0; ty = 0;
+      } else {
+        var isLand = pg.w > pg.h;
+        pw = isLand ? 841.89 : 595.28;
+        ph = isLand ? 595.28 : 841.89;
+        var margin = 16;
+        var maxW = pw - margin * 2;
+        var maxH = ph - margin * 2;
+        var sc = Math.min(maxW / pg.w, maxH / pg.h);
+        drawW = +(pg.w * sc).toFixed(2);
+        drawH = +(pg.h * sc).toFixed(2);
+        tx = +((pw - drawW) / 2).toFixed(2);
+        ty = +((ph - drawH) / 2).toFixed(2);
+      }
+
+      var imgNum = nextObj++;
+      var cntNum = nextObj++;
+      var pageNum = nextObj++;
+      pageObjNums.push(pageNum);
+
+      bodyObjs.push({ num: imgNum, kind: 'img', w: pg.w, h: pg.h, bytes: pg.jpegBytes });
+      bodyObjs.push({ num: cntNum, kind: 'cnt', stream: 'q ' + drawW + ' 0 0 ' + drawH + ' ' + tx + ' ' + ty + ' cm /Im0 Do Q\n' });
+      bodyObjs.push({ num: pageNum, kind: 'page', pw: pw, ph: ph, imgNum: imgNum, cntNum: cntNum });
+    }
+
+    offsets[1] = offset;
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    offsets[2] = offset;
+    var kidsStr = pageObjNums.map(function(n) { return n + ' 0 R'; }).join(' ');
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [' + kidsStr + '] /Count ' + pageObjNums.length + ' >>\nendobj\n');
+
+    for (var bi = 0; bi < bodyObjs.length; bi++) {
+      var bo = bodyObjs[bi];
+      offsets[bo.num] = offset;
+      if (bo.kind === 'img') {
+        pushStr(bo.num + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + bo.w + ' /Height ' + bo.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bo.bytes.length + ' >>\nstream\n');
+        pushBytes(bo.bytes);
+        pushStr('\nendstream\nendobj\n');
+      } else if (bo.kind === 'cnt') {
+        var csBytes = j2pStrToBytes(bo.stream);
+        pushStr(bo.num + ' 0 obj\n<< /Length ' + csBytes.length + ' >>\nstream\n');
+        pushBytes(csBytes);
+        pushStr('endstream\nendobj\n');
+      } else {
+        pushStr(bo.num + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + bo.pw + ' ' + bo.ph + '] /Resources << /XObject << /Im0 ' + bo.imgNum + ' 0 R >> >> /Contents ' + bo.cntNum + ' 0 R >>\nendobj\n');
+      }
+    }
+
+    var xrefStart = offset;
+    pushStr('xref\n0 ' + nextObj + '\n0000000000 65535 f \n');
+    for (var xi = 1; xi < nextObj; xi++) {
+      pushStr(j2pPad10(offsets[xi] || 0) + ' 00000 n \n');
+    }
+    pushStr('trailer\n<< /Size ' + nextObj + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  function j2pBuildAndShowPdf() {
+    if (!j2pState.items.length) {
+      showToast('Tambahkan minimal 1 foto terlebih dahulu.', 'error');
+      return;
+    }
+    var btn = $('btnJ2pBuild');
+    var resWrap = $('j2pResultWrap');
+    var pageMode = $('j2pPageSize') ? $('j2pPageSize').value : 'a4';
+    var quality = parseFloat($('j2pQuality') ? $('j2pQuality').value : '0.88') || 0.88;
+    var rawName = ($('j2pFileName') ? $('j2pFileName').value.trim() : '') || 'Scan-Dokumen';
+    var fileName = rawName.replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim();
+    if (fileName.toLowerCase().slice(-4) !== '.pdf') fileName += '.pdf';
+
+    setBtnBusy(btn, true, 'Menyusun PDF...');
+    setTimeout(function() {
+      try {
+        var pages = [];
+        for (var i = 0; i < j2pState.items.length; i++) {
+          var c = j2pRenderCanvas(j2pState.items[i], 2000);
+          var dataUrl = c.toDataURL('image/jpeg', quality);
+          var b64 = dataUrl.split(',')[1] || '';
+          var bin = atob(b64);
+          var u8 = new Uint8Array(bin.length);
+          for (var k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+          pages.push({ w: c.width, h: c.height, jpegBytes: u8 });
+        }
+        var blob = j2pBuildPdfBlobFromJpegs(pages, pageMode);
+        if (j2pState.lastPdfUrl) URL.revokeObjectURL(j2pState.lastPdfUrl);
+        j2pState.lastPdfUrl = URL.createObjectURL(blob);
+        j2pState.lastPdfName = fileName;
+        var kb = blob.size / 1024;
+        var sizeTxt = kb >= 1024 ? (kb / 1024).toFixed(2) + ' MB' : Math.round(kb) + ' KB';
+
+        if (resWrap) {
+          resWrap.innerHTML =
+            '<div class="card card-flat tone-yellow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+              '<div>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">' +
+                  '<span class="badge badge-pixel badge-mint">PDF SIAP DIUNDUH</span>' +
+                  '<span class="badge">' + pages.length + ' Halaman</span>' +
+                  '<span class="badge mono">' + esc(sizeTxt) + '</span>' +
+                '</div>' +
+                '<div style="font-weight:800;font-size:13.5px;word-break:break-word;">' + esc(fileName) + '</div>' +
+              '</div>' +
+              '<a class="btn btn-primary" href="' + esc(j2pState.lastPdfUrl) + '" download="' + esc(fileName) + '">&#11015; Download PDF</a>' +
+            '</div>';
+        }
+        showToast('PDF siap diunduh (' + pages.length + ' halaman, ' + sizeTxt + ').', 'ok');
+      } catch (err) {
+        showToast('Gagal membuat PDF: ' + (err && err.message ? err.message : err), 'error');
+      }
+      setBtnBusy(btn, false);
+    }, 30);
   }
 
   function loadDownloader(force) {
@@ -15911,7 +16575,7 @@
     }
     for (var ci = 0; ci < cats.length; ci++) {
       var ck = String(cats[ci] || '').toUpperCase();
-      if (!ck || builtKeys[ck]) continue;
+      if (!ck || ck === 'PDF' || builtKeys[ck]) continue;
       var cMeta = getDlPlatformMeta(ck);
       menuHtml +=
         '<button type="button" class="dl-plat-opt' + (cMeta.key === pm.key ? ' active' : '') + '" data-action="dl-pick-platform" data-plat="' + esc(cMeta.key) + '">' +
@@ -15923,6 +16587,21 @@
     if ($('dlTriggerLogo')) $('dlTriggerLogo').innerHTML = DL_LOGOS[pm.logo] || DL_LOGOS.link;
     if ($('dlTriggerLabel')) $('dlTriggerLabel').textContent = pm.label;
     if ($('dlHeaderPlatformBtn')) $('dlHeaderPlatformBtn').textContent = pm.shortTab;
+
+    // Mode khusus JPG to PDF (100% lokal di browser, sembunyikan form downloader API)
+    var isJ2p = (pm.key === 'jpg2pdf');
+    if ($('sub-downloader-convert')) $('sub-downloader-convert').classList.toggle('hidden', isJ2p);
+    if ($('sub-downloader-jpg2pdf')) $('sub-downloader-jpg2pdf').classList.toggle('hidden', !isJ2p);
+    if (isJ2p) {
+      if ($('j2pHeroLogo')) $('j2pHeroLogo').innerHTML = DL_LOGOS.jpg2pdf;
+      if ($('j2pFileName') && !$('j2pFileName').value) {
+        var dtNow = new Date();
+        var ds = String(dtNow.getFullYear()) + String(dtNow.getMonth() + 1).padStart(2, '0') + String(dtNow.getDate()).padStart(2, '0');
+        $('j2pFileName').value = 'Scan-Dokumen-' + ds;
+      }
+      j2pRenderGrid();
+      return;
+    }
 
     // Tema, logo, teks & kotak cari sesuai platform
     if ($('dlYtSearchBox')) $('dlYtSearchBox').classList.toggle('hidden', !pm.showSearch);
@@ -16550,6 +17229,94 @@
         }, false);
       });
     }
+    if ($('btnJ2pBuild')) {
+      $('btnJ2pBuild').addEventListener('click', j2pBuildAndShowPdf);
+    }
+    if ($('j2pFileInput')) {
+      $('j2pFileInput').addEventListener('change', function() {
+        j2pAddFiles(this.files);
+        this.value = '';
+      });
+    }
+    if ($('j2pCamInput')) {
+      $('j2pCamInput').addEventListener('change', function() {
+        j2pAddFiles(this.files);
+        this.value = '';
+      });
+    }
+    if ($('j2pDropzone')) {
+      var dz = $('j2pDropzone');
+      dz.addEventListener('dragover', function(ev) { ev.preventDefault(); dz.classList.add('is-drag'); });
+      dz.addEventListener('dragleave', function() { dz.classList.remove('is-drag'); });
+      dz.addEventListener('drop', function(ev) {
+        ev.preventDefault();
+        dz.classList.remove('is-drag');
+        if (ev.dataTransfer && ev.dataTransfer.files) j2pAddFiles(ev.dataTransfer.files);
+      });
+    }
+    document.addEventListener('change', function(ev) {
+      var jSel = ev.target.closest('[data-j2p-jump]');
+      if (!jSel) return;
+      var fIdx = parseInt(jSel.getAttribute('data-j2p-jump'), 10);
+      var tIdx = parseInt(jSel.value, 10);
+      if (!isNaN(fIdx) && !isNaN(tIdx)) j2pMoveItem(fIdx, tIdx);
+    });
+    document.addEventListener('input', function(ev) {
+      var tg = ev.target;
+      if (!tg) return;
+      if (tg.classList.contains('j2p-deg-slider')) {
+        var idx = parseInt(tg.getAttribute('data-j2p-idx'), 10);
+        if (!isNaN(idx) && j2pState.items[idx]) {
+          j2pState.items[idx].deg = j2pNormDeg(tg.value);
+          j2pRefreshItemPreview(j2pState.items[idx]);
+        }
+      } else if (tg.classList.contains('j2p-br-slider')) {
+        var bIdx = parseInt(tg.getAttribute('data-j2p-idx'), 10);
+        if (!isNaN(bIdx) && j2pState.items[bIdx]) {
+          j2pState.items[bIdx].brightness = parseInt(tg.value, 10) || 0;
+          j2pRefreshItemPreview(j2pState.items[bIdx]);
+        }
+      } else if (tg.classList.contains('j2p-ct-slider')) {
+        var cIdx = parseInt(tg.getAttribute('data-j2p-idx'), 10);
+        if (!isNaN(cIdx) && j2pState.items[cIdx]) {
+          j2pState.items[cIdx].contrast = parseInt(tg.value, 10) || 0;
+          j2pRefreshItemPreview(j2pState.items[cIdx]);
+        }
+      }
+    });
+    document.addEventListener('dragstart', function(ev) {
+      if (ev.target.closest('input, select, button, a, label')) { ev.preventDefault(); return; }
+      var card = ev.target.closest('.j2p-card');
+      if (!card) return;
+      j2pState.dragIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
+      card.classList.add('j2p-dragging');
+    });
+    document.addEventListener('dragend', function(ev) {
+      var card = ev.target.closest('.j2p-card');
+      if (card) card.classList.remove('j2p-dragging');
+      j2pState.dragIdx = -1;
+      var overs = document.querySelectorAll('.j2p-drop-over');
+      for (var oi = 0; oi < overs.length; oi++) overs[oi].classList.remove('j2p-drop-over');
+    });
+    document.addEventListener('dragover', function(ev) {
+      var card = ev.target.closest('.j2p-card');
+      if (!card || j2pState.dragIdx < 0) return;
+      ev.preventDefault();
+      card.classList.add('j2p-drop-over');
+    });
+    document.addEventListener('dragleave', function(ev) {
+      var card = ev.target.closest('.j2p-card');
+      if (card) card.classList.remove('j2p-drop-over');
+    });
+    document.addEventListener('drop', function(ev) {
+      var card = ev.target.closest('.j2p-card');
+      if (!card || j2pState.dragIdx < 0) return;
+      ev.preventDefault();
+      card.classList.remove('j2p-drop-over');
+      var toIdx = parseInt(card.getAttribute('data-j2p-idx'), 10);
+      if (!isNaN(toIdx) && toIdx !== j2pState.dragIdx) j2pMoveItem(j2pState.dragIdx, toIdx);
+      j2pState.dragIdx = -1;
+    });
     if ($('dlPlatformTrigger')) {
       $('dlPlatformTrigger').addEventListener('click', function(ev) {
         ev.stopPropagation();
@@ -16719,6 +17486,60 @@
         if ($('dlPlatformTrigger')) $('dlPlatformTrigger').setAttribute('aria-expanded', 'false');
         spawnPixelBurst(el);
         renderDownloader(state.cache.downloader || { kategoriOptions: [], apis: [], riwayat: [] });
+      }
+      else if (act === 'j2p-remove') {
+        var rIdx = parseInt(el.getAttribute('data-idx'), 10);
+        if (!isNaN(rIdx) && j2pState.items[rIdx]) {
+          if (j2pState.items[rIdx].objUrl) URL.revokeObjectURL(j2pState.items[rIdx].objUrl);
+          j2pState.items.splice(rIdx, 1);
+          j2pRenderGrid();
+        }
+      }
+      else if (act === 'j2p-move-left') {
+        var lIdx = parseInt(el.getAttribute('data-idx'), 10);
+        if (!isNaN(lIdx)) j2pMoveItem(lIdx, lIdx - 1);
+      }
+      else if (act === 'j2p-move-right') {
+        var rgIdx = parseInt(el.getAttribute('data-idx'), 10);
+        if (!isNaN(rgIdx)) j2pMoveItem(rgIdx, rgIdx + 1);
+      }
+      else if (act === 'j2p-rot') {
+        var rtIdx = parseInt(el.getAttribute('data-idx'), 10);
+        var rtDeg = parseInt(el.getAttribute('data-deg'), 10) || 0;
+        if (!isNaN(rtIdx) && j2pState.items[rtIdx]) {
+          j2pState.items[rtIdx].deg = j2pNormDeg(j2pState.items[rtIdx].deg + rtDeg);
+          j2pRefreshItemPreview(j2pState.items[rtIdx]);
+        }
+      }
+      else if (act === 'j2p-filter') {
+        var flIdx = parseInt(el.getAttribute('data-idx'), 10);
+        var flVal = el.getAttribute('data-filter') || 'asli';
+        if (!isNaN(flIdx) && j2pState.items[flIdx]) {
+          j2pState.items[flIdx].filter = flVal;
+          j2pRenderGrid();
+        }
+      }
+      else if (act === 'j2p-all-filter') {
+        var afVal = el.getAttribute('data-filter') || 'asli';
+        for (var afi = 0; afi < j2pState.items.length; afi++) j2pState.items[afi].filter = afVal;
+        j2pRenderGrid();
+        showToast('Filter diterapkan ke semua foto.', 'ok');
+      }
+      else if (act === 'j2p-all-rot') {
+        var arDeg = parseInt(el.getAttribute('data-deg'), 10) || 0;
+        for (var ari = 0; ari < j2pState.items.length; ari++) {
+          j2pState.items[ari].deg = j2pNormDeg(j2pState.items[ari].deg + arDeg);
+        }
+        j2pRenderGrid();
+      }
+      else if (act === 'j2p-clear-all') {
+        for (var cli = 0; cli < j2pState.items.length; cli++) {
+          if (j2pState.items[cli].objUrl) URL.revokeObjectURL(j2pState.items[cli].objUrl);
+        }
+        j2pState.items = [];
+        if (j2pState.lastPdfUrl) { URL.revokeObjectURL(j2pState.lastPdfUrl); j2pState.lastPdfUrl = ''; }
+        j2pRenderGrid();
+        showToast('Daftar foto dikosongkan.', 'info');
       }
       else if (act === 'dl-pick-cat') {
         state.dlPlatformKey = (el.getAttribute('data-cat') || 'MP3').toLowerCase() === 'mp3' ? 'ytmp3' : (el.getAttribute('data-cat') || 'ytmp3');
