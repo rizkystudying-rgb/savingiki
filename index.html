@@ -4573,6 +4573,7 @@
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="target">TARGET</button>
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="budget">BUDGET</button>
               <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="tagihan">TAGIHAN</button>
+              <button type="button" class="subtab-btn" data-subtab-group="tabungan" data-subtab="utang">UTANG/PIUTANG</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" data-write="1">
               <button type="button" class="btn btn-primary btn-sm" data-action="open-receipt-modal">Scan Struk</button>
@@ -4581,6 +4582,7 @@
               <button type="button" class="btn btn-lilac btn-sm" data-action="open-target-modal">+ Target</button>
               <button type="button" class="btn btn-yellow btn-sm" data-action="open-budget-modal">+ Budget</button>
               <button type="button" class="btn btn-peach btn-sm" data-action="open-tagihan-modal">+ Tagihan</button>
+              <button type="button" class="btn btn-sm" data-action="open-utang-modal">+ Utang/Piutang</button>
             </div>
           </div>
 
@@ -4632,6 +4634,29 @@
           <!-- Sub: Tagihan Bulanan -->
           <div id="sub-tabungan-tagihan" class="mt-16 hidden">
             <div id="tagihanContent"></div>
+          </div>
+
+          <!-- Sub: Utang & Piutang -->
+          <div id="sub-tabungan-utang" class="mt-16 hidden">
+            <div class="card card-flat tone-cream mb-12">
+              <p class="form-hint" style="color:var(--ink);font-weight:700;">
+                Sinkron otomatis dengan <strong>Bot Telegram #2 &amp; WhatsApp</strong>. Secara default tidak memotong saldo dompet maupun budget — centang opsi <strong>Catat ke Arus Kas</strong> saat tambah atau pelunasan jika ingin saldo dompet ikut berubah (bertanda <em>Di Luar Budget</em>).
+              </p>
+            </div>
+            <div class="toolbar">
+              <input id="hpSearch" class="input toolbar-search" type="search" placeholder="Cari nama orang, catatan, ID...">
+              <select id="hpStatusFilter" class="select toolbar-filter">
+                <option value="Aktif">Aktif (Belum Lunas)</option>
+                <option value="Lunas">Sudah Lunas</option>
+                <option value="">Semua Status</option>
+              </select>
+              <select id="hpJenisFilter" class="select toolbar-filter">
+                <option value="">Utang &amp; Piutang</option>
+                <option value="Utang">Utang (Saya Pinjam)</option>
+                <option value="Piutang">Piutang (Orang Pinjam)</option>
+              </select>
+            </div>
+            <div id="utangContent"></div>
           </div>
         </section>
 
@@ -7033,7 +7058,9 @@
       $('sub-tabungan-target').classList.toggle('hidden', tab !== 'target');
       $('sub-tabungan-budget').classList.toggle('hidden', tab !== 'budget');
       $('sub-tabungan-tagihan').classList.toggle('hidden', tab !== 'tagihan');
+      $('sub-tabungan-utang').classList.toggle('hidden', tab !== 'utang');
       if (tab === 'tagihan') loadTagihan(false);
+      else if (tab === 'utang') loadHutang(false);
     } else if (group === 'rutinitas') {
       $('sub-rutinitas-sholat').classList.toggle('hidden', tab !== 'sholat');
       $('sub-rutinitas-olahraga').classList.toggle('hidden', tab !== 'olahraga');
@@ -11838,6 +11865,209 @@
     }, state.isManualRefresh);
   }
 
+  /* =====================================================================
+     MODUL 4C: UTANG & PIUTANG (SUB-TAB DI TABUNGAN — SINKRON BOT TG/WA)
+     ===================================================================== */
+  function hpFilterKey() {
+    var st = $('hpStatusFilter') ? $('hpStatusFilter').value : 'Aktif';
+    var jn = $('hpJenisFilter') ? $('hpJenisFilter').value : '';
+    var q = $('hpSearch') ? $('hpSearch').value.trim().toLowerCase() : '';
+    return st + '|' + jn + '|' + q;
+  }
+
+  function loadHutang(force) {
+    var box = $('utangContent');
+    if (!box) return;
+    if (!state.cache.hutang) state.cache.hutang = {};
+    if (!state.records.hutang) state.records.hutang = {};
+    var key = hpFilterKey();
+    if (!force && state.cache.hutang[key]) {
+      renderHutang(state.cache.hutang[key]);
+      return;
+    }
+    if (!hasBackend()) {
+      box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Daftar Utang & Piutang aktif saat terhubung ke server.');
+      return;
+    }
+    if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat Utang & Piutang...');
+    var params = {
+      status: $('hpStatusFilter') ? $('hpStatusFilter').value : 'Aktif',
+      jenis: $('hpJenisFilter') ? $('hpJenisFilter').value : '',
+      search: $('hpSearch') ? $('hpSearch').value.trim() : ''
+    };
+    gasCall('listHutangPiutang', [state.token, params], function(res) {
+      state.cache.hutang[key] = res;
+      renderHutang(res);
+    }, function(err) {
+      if (!state.cache.hutang[key]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT UTANG/PIUTANG', err.message);
+    }, state.isManualRefresh);
+  }
+
+  function renderHutang(res) {
+    var box = $('utangContent');
+    if (!box) return;
+    var sum = (res && res.summary) || {};
+    var items = (res && res.items) || [];
+    state.records.hutang = {};
+
+    var html =
+      '<div class="stats-grid mb-16">' +
+        '<div class="stat-card tone-peach"><div class="stat-top"><span class="stat-label">Total Utang Aktif</span><span class="badge badge-pixel">UTANG</span></div><div class="stat-value">' + esc(formatMoney(sum.totalUtangAktif || 0)) + '</div><div class="stat-sub">Saya pinjam (belum lunas)</div></div>' +
+        '<div class="stat-card tone-mint"><div class="stat-top"><span class="stat-label">Total Piutang Aktif</span><span class="badge badge-pixel">PIUTANG</span></div><div class="stat-value">' + esc(formatMoney(sum.totalPiutangAktif || 0)) + '</div><div class="stat-sub">Orang pinjam ke saya</div></div>' +
+        '<div class="stat-card tone-blue"><div class="stat-top"><span class="stat-label">Sudah Lunas</span><span class="badge badge-pixel">DONE</span></div><div class="stat-value">' + esc(formatMoney(sum.totalLunas || 0)) + '</div><div class="stat-sub">' + esc(sum.countLunas || 0) + ' catatan lunas &bull; ' + esc(sum.countAktif || 0) + ' aktif</div></div>' +
+      '</div>';
+
+    if (items.length === 0) {
+      html += renderEmptyHtml('TIDAK ADA CATATAN', 'Belum ada data Utang / Piutang yang cocok. Klik + Utang/Piutang atau ketik "utang budi 50k" di Telegram/WA.');
+      box.innerHTML = html;
+      return;
+    }
+
+    html += '<div class="cards-grid-3">';
+    for (var i = 0; i < items.length; i++) {
+      var hp = items[i];
+      state.records.hutang[hp.id] = hp;
+      var isLunas = hp.status === 'Lunas';
+      var isPiu = hp.jenis === 'Piutang';
+      var cardTone = isLunas ? 'tone-cream' : (isPiu ? 'tone-mint' : 'tone-peach');
+      html +=
+        '<article class="item-card ' + cardTone + '"' + (isLunas ? ' style="opacity:0.78;"' : '') + '>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span class="badge ' + (isPiu ? 'badge-mint' : 'badge-peach') + ' badge-pixel">' + esc(hp.jenis.toUpperCase()) + '</span>' +
+            '<span class="badge ' + (isLunas ? 'badge-blue' : 'badge-yellow') + ' badge-pixel">' + esc(isLunas ? 'LUNAS' : 'AKTIF') + '</span>' +
+          '</div>' +
+          '<h3 class="item-title" style="margin:0;">' + esc(hp.nama) + '</h3>' +
+          '<div class="stat-value">' + esc(formatMoney(hp.nominal)) + '</div>' +
+          '<div class="form-hint mono" style="color:var(--ink-soft);">' + esc(hp.id) + (hp.tanggalBuat ? (' &bull; ' + esc(hp.tanggalBuat)) : '') + (hp.jatuhTempo ? (' &bull; JT: ' + esc(hp.jatuhTempo)) : '') + '</div>' +
+          (isLunas && hp.tanggalLunas ? '<div class="form-hint" style="color:#0B7A3E;font-weight:700;">Lunas: ' + esc(hp.tanggalLunas) + '</div>' : '') +
+          (hp.catatan ? '<p class="item-desc" style="color:var(--ink-soft);">' + esc(hp.catatan) + '</p>' : '') +
+          '<div class="item-actions" data-write="1">' +
+            (isLunas
+              ? '<button type="button" class="btn btn-sm" data-action="reopen-utang" data-id="' + esc(hp.id) + '">Buka Lagi</button>'
+              : '<button type="button" class="btn btn-mint btn-sm" data-action="lunas-utang" data-id="' + esc(hp.id) + '">Tandai Lunas</button>') +
+            '<button type="button" class="btn btn-sm" data-action="edit-utang" data-id="' + esc(hp.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-action="del-utang" data-id="' + esc(hp.id) + '">Hapus</button>' +
+          '</div>' +
+        '</article>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function hpWalletSelectHtml(selId) {
+    var list = state.latestWallets || [];
+    var html = '<select id="' + esc(selId) + '" class="select">';
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].status === 'Arsip') continue;
+      html += '<option value="' + esc(list[i].id) + '">' + esc(list[i].namaDompet) + ' (' + esc(formatMoney(list[i].saldoSaatIni || 0)) + ')</option>';
+      added++;
+    }
+    if (added === 0) html += '<option value="">Belum ada dompet aktif</option>';
+    html += '</select>';
+    return html;
+  }
+
+  function openHutangModal(editItem) {
+    if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
+    var isEdit = !!editItem;
+    var body =
+      '<form id="hpForm"><div class="form-grid">' +
+        '<div class="field"><label for="hpJenis">Jenis *</label><select id="hpJenis" class="select">' +
+          '<option value="Utang"' + (isEdit && editItem.jenis === 'Utang' ? ' selected' : '') + '>Utang (Saya Pinjam)</option>' +
+          '<option value="Piutang"' + (isEdit && editItem.jenis === 'Piutang' ? ' selected' : '') + '>Piutang (Orang Pinjam)</option>' +
+        '</select></div>' +
+        '<div class="field"><label for="hpNominal">Nominal (Rp) *</label><input id="hpNominal" class="input mono" type="number" min="1" required value="' + esc(isEdit ? editItem.nominal : '') + '" placeholder="50000"></div>' +
+        '<div class="field form-full"><label for="hpNama">Nama Orang / Pihak *</label><input id="hpNama" class="input" required maxlength="60" value="' + esc(isEdit ? editItem.nama : '') + '" placeholder="Contoh: Budi / Ani"></div>' +
+        '<div class="field"><label for="hpJT">Jatuh Tempo (Opsional)</label><input id="hpJT" class="input" type="date" value="' + esc(isEdit ? editItem.jatuhTempo : '') + '"></div>' +
+        '<div class="field"><label for="hpCat">Catatan</label><input id="hpCat" class="input" maxlength="100" value="' + esc(isEdit ? editItem.catatan : '') + '" placeholder="Contoh: Talangin makan / kopi"></div>' +
+        (!isEdit
+          ? '<div class="field form-full"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="hpLinkWallet"><span>Catat juga ke saldo dompet / Arus Kas (<em>Di Luar Budget</em>)</span></label>' +
+            '<div id="hpWalletWrap" class="hidden mt-8">' + hpWalletSelectHtml('hpWalletSel') + '</div></div>'
+          : '') +
+      '</div></form>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="hpCancelBtn">Batal</button>' +
+      '<button type="submit" form="hpForm" class="btn btn-mint btn-sm" id="hpSaveBtn">Simpan</button>';
+    openModal(isEdit ? 'EDIT UTANG / PIUTANG' : 'TAMBAH UTANG / PIUTANG', body, foot, false, function() {
+      $('hpCancelBtn').addEventListener('click', closeModal);
+      if ($('hpLinkWallet')) {
+        $('hpLinkWallet').addEventListener('change', function() {
+          $('hpWalletWrap').classList.toggle('hidden', !this.checked);
+        });
+      }
+      $('hpForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var btn = $('hpSaveBtn');
+        setBtnBusy(btn, true, 'Menyimpan...');
+        var useWallet = !isEdit && $('hpLinkWallet') && $('hpLinkWallet').checked;
+        gasCall('saveHutangPiutang', [state.token, {
+          id: isEdit ? editItem.id : '',
+          jenis: $('hpJenis').value,
+          nama: $('hpNama').value.trim(),
+          nominal: Number($('hpNominal').value || 0),
+          jatuhTempo: $('hpJT').value,
+          catatan: $('hpCat').value.trim(),
+          walletId: (useWallet && $('hpWalletSel')) ? $('hpWalletSel').value : ''
+        }], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          state.cache.hutang = {};
+          invalidateModules(['finance', 'dashboard']);
+          showToast(res.message || 'Catatan tersimpan!', 'ok');
+          loadHutang(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function openHutangLunasModal(hp) {
+    if (!canWrite() || !hp) return;
+    var actHint = hp.jenis === 'Utang'
+      ? 'Jika dicentang, akan dicatat sebagai Pengeluaran pelunasan (Di Luar Budget).'
+      : 'Jika dicentang, akan dicatat sebagai Pemasukan pelunasan (Di Luar Budget).';
+    var body =
+      '<div class="mb-12">Tandai <strong>' + esc(hp.jenis) + '</strong> kepada/dari <strong>' + esc(hp.nama) + '</strong> sebesar <strong>' + esc(formatMoney(hp.nominal)) + '</strong> sebagai <strong>LUNAS</strong>?</div>' +
+      '<div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="hpPayLinkWallet"><span>Catat pelunasan ke dompet / Arus Kas</span></label>' +
+      '<div class="form-hint mt-4">' + esc(actHint) + '</div>' +
+      '<div id="hpPayWalletWrap" class="hidden mt-8">' + hpWalletSelectHtml('hpPayWalletSel') + '</div></div>';
+    var foot =
+      '<button type="button" class="btn btn-sm" id="hpPayCancel">Batal</button>' +
+      '<button type="button" class="btn btn-mint btn-sm" id="hpPayOk">Ya, Tandai Lunas</button>';
+    openModal('TANDAI LUNAS', body, foot, false, function() {
+      $('hpPayCancel').addEventListener('click', closeModal);
+      $('hpPayLinkWallet').addEventListener('change', function() {
+        $('hpPayWalletWrap').classList.toggle('hidden', !this.checked);
+      });
+      $('hpPayOk').addEventListener('click', function() {
+        var btn = this;
+        setBtnBusy(btn, true, 'Menyimpan...');
+        var wId = ($('hpPayLinkWallet').checked && $('hpPayWalletSel')) ? $('hpPayWalletSel').value : '';
+        gasCall('toggleHutangStatus', [state.token, hp.id, 'Lunas', wId], function(res) {
+          setBtnBusy(btn, false);
+          closeModal();
+          state.cache.hutang = {};
+          invalidateModules(['finance', 'dashboard']);
+          showToast(res.message || 'Ditandai LUNAS!', 'ok');
+          loadHutang(true);
+        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+      });
+    });
+  }
+
+  function bindHutangFiltersOnce() {
+    if (window._khHpBound) return;
+    window._khHpBound = true;
+    var timer = null;
+    if ($('hpStatusFilter')) $('hpStatusFilter').addEventListener('change', function() { loadHutang(false); });
+    if ($('hpJenisFilter')) $('hpJenisFilter').addEventListener('change', function() { loadHutang(false); });
+    if ($('hpSearch')) $('hpSearch').addEventListener('input', function() {
+      clearTimeout(timer);
+      timer = setTimeout(function() { loadHutang(false); }, 250);
+    });
+  }
+  bindHutangFiltersOnce();
+
   function renderTagihan(res) {
     var box = $('tagihanContent');
     var sum = res.summary || {};
@@ -13199,6 +13429,30 @@
       }
       else if (action === 'open-tagihan-modal') openTagihanModal();
       else if (action === 'edit-tagihan') openTagihanModal(state.records.tagihan[id]);
+      else if (action === 'open-utang-modal') openHutangModal();
+      else if (action === 'edit-utang') openHutangModal(state.records.hutang && state.records.hutang[id]);
+      else if (action === 'lunas-utang') openHutangLunasModal(state.records.hutang && state.records.hutang[id]);
+      else if (action === 'reopen-utang') {
+        if (!canWrite()) return;
+        gasCall('toggleHutangStatus', [state.token, id, 'Aktif', ''], function(res) {
+          state.cache.hutang = {};
+          showToast(res.message || 'Dibuka kembali menjadi Aktif.', 'info');
+          loadHutang(true);
+        }, function(err) { showToast(err.message, 'error'); });
+      }
+      else if (action === 'del-utang') {
+        var hpD = state.records.hutang && state.records.hutang[id];
+        if (!hpD) return;
+        openConfirmModal('HAPUS CATATAN', 'Hapus ' + hpD.jenis + ' "' + hpD.nama + '" (' + formatMoney(hpD.nominal) + ')?', '', 'Hapus', function(btn) {
+          gasCall('deleteHutangPiutang', [state.token, id], function(res) {
+            setBtnBusy(btn, false);
+            closeModal();
+            state.cache.hutang = {};
+            showToast(res.message || 'Catatan dihapus.', 'ok');
+            loadHutang(true);
+          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+        });
+      }
       else if (action === 'sync-drive') {
         if (!canWrite()) { showToast('Mode Lihat Saja.', 'error'); return; }
         setBtnBusy(actEl, true, 'Sinkron...');
