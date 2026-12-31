@@ -7,9 +7,9 @@
     "title": "Sedang Update Fitur Baru",
     "message": "KotakHub sedang diperbarui ke versi terbaru untuk pengalaman yang lebih nyaman. Mohon tunggu sebentar ya!",
     "etaIso": "2026-12-31T15:20",
-    "allowAdminBypass": true,
-    "updatedAt": "2026-12-31 13:20:15",
+    "allowAdminBypass": false,
+    "updatedAt": "2026-12-31 13:20:24",
     "updatedBy": "Admin (Telegram Bot)"
   },
-  "updatedAt": "2026-12-31 13:20:15"
+  "updatedAt": "2026-12-31 13:20:24"
 }
