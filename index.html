@@ -12733,82 +12733,6 @@
       });
   }
 
-  function openPinLogModal(pinId, pinLabel) {
-    var activeTab = 'online';
-    var cachedRes = null;
-    var body =
-      '<div class="subtab-bar" style="margin-bottom:10px;">' +
-        '<button type="button" class="subtab-btn active" id="plogTabOnline">ONLINE SEKARANG (0)</button>' +
-        '<button type="button" class="subtab-btn" id="plogTabOffline">ARSIP OFFLINE (0)</button>' +
-      '</div>' +
-      '<div id="pinLogBody">' + renderLoadingHtml('Memuat riwayat akses...') + '</div>';
-    var foot =
-      '<button type="button" class="btn btn-blue btn-sm" id="pinLogRefresh">Refresh</button>' +
-      '<button type="button" class="btn btn-sm" id="pinLogClose">Tutup</button>';
-    function renderTab() {
-      var box = $('pinLogBody');
-      if (!box || !cachedRes) return;
-      var onList = cachedRes.onlineItems || [];
-      var offList = cachedRes.offlineItems || [];
-      if ($('plogTabOnline')) {
-        $('plogTabOnline').textContent = 'ONLINE SEKARANG (' + onList.length + ')';
-        $('plogTabOnline').classList.toggle('active', activeTab === 'online');
-      }
-      if ($('plogTabOffline')) {
-        $('plogTabOffline').textContent = 'ARSIP OFFLINE (' + offList.length + ')';
-        $('plogTabOffline').classList.toggle('active', activeTab === 'offline');
-      }
-      var list = (activeTab === 'online') ? onList : offList;
-      if (list.length === 0) {
-        box.innerHTML = activeTab === 'online'
-          ? renderEmptyHtml('TIDAK ADA YANG ONLINE', 'Saat ini belum ada perangkat yang sedang aktif menggunakan PIN ini. Cek tab Arsip Offline untuk riwayat sebelumnya.')
-          : renderEmptyHtml('ARSIP OFFLINE KOSONG', 'Belum ada riwayat sesi yang selesai/offline untuk PIN ini.');
-        return;
-      }
-      var html = '<div class="mini-list">';
-      for (var i = 0; i < list.length; i++) {
-        var l = list[i];
-        var badge = l.isOnline
-          ? '<span class="badge badge-mint badge-pixel"><span class="live-dot" style="margin-right:4px;"></span>ONLINE</span>'
-          : (l.status === 'Logout' ? '<span class="badge badge-peach">LOGOUT</span>' : '<span class="badge badge-cream">OFFLINE</span>');
-        var geoParts = [];
-        if (l.ipAddress) geoParts.push('IP: ' + esc(l.ipAddress));
-        if (l.lokasi) geoParts.push('Lokasi: ' + esc(l.lokasi));
-        html +=
-          '<div class="mini-item" style="flex-direction:column;gap:4px;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">' +
-              '<strong>' + esc(l.deviceInfo) + '</strong>' + badge +
-            '</div>' +
-            '<div class="mono muted" style="font-size:11px;">' +
-              'Masuk: ' + esc(l.loginTime || '-') +
-              (l.lastSeen ? (' &bull; Aktif: ' + esc(l.lastSeen)) : '') +
-              (l.logoutTime ? (' &bull; Keluar: ' + esc(l.logoutTime)) : '') +
-            '</div>' +
-            (geoParts.length > 0 ? ('<div class="mono" style="font-size:11px;color:var(--ink-soft);">' + geoParts.join(' &bull; ') + '</div>') : '') +
-          '</div>';
-      }
-      html += '</div>';
-      box.innerHTML = html;
-    }
-    function fetchLogs() {
-      var box = $('pinLogBody');
-      if (box) box.innerHTML = renderLoadingHtml('Memuat riwayat akses...');
-      gasCall('listLogAksesPin', [state.token, pinId], function(res) {
-        cachedRes = res || { onlineItems: [], offlineItems: [] };
-        renderTab();
-      }, function(err) {
-        if ($('pinLogBody')) $('pinLogBody').innerHTML = '<div class="error-pill">' + esc(err.message) + '</div>';
-      }, false);
-    }
-    openModal('RIWAYAT AKSES — ' + (pinLabel || pinId), body, foot, true, function() {
-      $('pinLogClose').addEventListener('click', closeModal);
-      $('pinLogRefresh').addEventListener('click', fetchLogs);
-      $('plogTabOnline').addEventListener('click', function() { activeTab = 'online'; renderTab(); });
-      $('plogTabOffline').addEventListener('click', function() { activeTab = 'offline'; renderTab(); });
-      fetchLogs();
-    });
-  }
-
   function renderAksesPin(res) {
     if (!$('aksesPinList')) return;
     var items = (res && res.items) || [];
@@ -12821,7 +12745,7 @@
       '<div class="item-card tone-yellow mb-12">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
           '<div><strong>PIN Admin (Pemilik)</strong>' + (adm.onlineDevices && adm.onlineDevices.length ? ('<div class="form-hint" style="margin:2px 0 0;color:var(--ink-soft);">Aktif di: ' + esc(adm.onlineDevices.join(', ')) + '</div>') : '') + '</div>' +
-          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' + admBadge + '<button type="button" class="btn btn-sm" data-action="view-pin-log" data-id="ADMIN" data-label="PIN Admin">Riwayat (' + esc(adm.totalLogs || 0) + ')</button></div>' +
+          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' + admBadge + '</div>' +
         '</div>' +
       '</div>';
 
@@ -12856,7 +12780,6 @@
           '<div class="form-hint">Halaman terbuka:</div>' +
           '<div class="tag-row">' + (chips || '<span class="muted">-</span>') + '</div>' +
           '<div class="item-actions">' +
-            '<button type="button" class="btn btn-blue btn-sm" data-action="view-pin-log" data-id="' + esc(p.id) + '" data-label="' + esc(p.label) + '">Riwayat (' + esc(p.totalLogs || 0) + ')</button>' +
             '<button type="button" class="btn btn-sm" data-action="edit-pin" data-id="' + esc(p.id) + '">Edit</button>' +
             '<button type="button" class="btn btn-danger btn-sm" data-action="del-pin" data-id="' + esc(p.id) + '">Hapus</button>' +
           '</div>' +
@@ -17082,7 +17005,6 @@
           if (bl) { showToast('"' + trC.judul + '" tersimpan offline di perangkat ini!', 'ok'); loadPlaylistView(false); }
         });
       }
-      else if (act === 'view-pin-log') openPinLogModal(did, el.getAttribute('data-label') || did);
       else if (act === 'pick-local-audio') { if ($('localAudioInput')) $('localAudioInput').click(); }
       else if (act === 'play-online-music') playOnlineMusicTrack(state.records.playlist[did]);
       else if (act === 'pin-playlist') {
