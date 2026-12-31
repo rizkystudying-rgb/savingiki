@@ -1,6 +1,6 @@
 {
   "active": true,
-  "webAppUrl": "https://script.google.com/macros/s/AKfycbwwkPM5zea-mBxWkXqUMpHK65g_bwpc2HC8fmlD4dZGdCrqN0b_fiLm8OI37E6jxS9x/exec",
+  "webAppUrl": "https://script.google.com/macros/s/AKfycbxZ0DJA2j8RVNjF-ISQ78uKQaSRV7ovWfhRuuQFwhBoNAcHt55TntxjrIKH8f4sB2I/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
     "enabled": false,
@@ -11,5 +11,5 @@
     "updatedAt": "2026-12-30 22:39:03",
     "updatedBy": "Admin (Telegram Bot)"
   },
-  "updatedAt": "2026-12-31 09:06:29"
+  "updatedAt": "2026-12-31 09:24:25"
 }
