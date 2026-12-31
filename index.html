@@ -6641,8 +6641,9 @@
       else if (m === 'materi') { state.cache.materi = {}; state.cache.materiGroups = {}; }
       else if (m === 'tugas') state.cache.tugas = {};
       else if (m === 'jadwal') state.cache.jadwal = null;
-      else if (m === 'finance') { state.cache.finance = {}; state.cache.tagihan = {}; }
+      else if (m === 'finance') { state.cache.finance = {}; state.cache.tagihan = {}; state.cache.hutang = {}; }
       else if (m === 'tagihan') state.cache.tagihan = {};
+      else if (m === 'hutang') state.cache.hutang = {};
       else if (m === 'xauusd') state.cache.xauusd = {};
       else if (m === 'sholat') state.cache.sholat = {};
       else if (m === 'olahraga') state.cache.olahraga = {};
@@ -6660,7 +6661,7 @@
   }
 
   function clearAllCache() {
-    invalidateModules(['dashboard', 'materi', 'tugas', 'jadwal', 'finance', 'tagihan', 'xauusd', 'sholat', 'olahraga', 'puasa', 'pomodoro', 'playlist', 'downloader', 'kumpulanlink', 'belanja', 'catatan', 'bookmark', 'settings', 'aksesPin']);
+    invalidateModules(['dashboard', 'materi', 'tugas', 'jadwal', 'finance', 'tagihan', 'hutang', 'xauusd', 'sholat', 'olahraga', 'puasa', 'pomodoro', 'playlist', 'downloader', 'kumpulanlink', 'belanja', 'catatan', 'bookmark', 'settings', 'aksesPin']);
   }
 
   /* =====================================================================
@@ -11866,8 +11867,13 @@
   }
 
   /* =====================================================================
-     MODUL 4C: UTANG & PIUTANG (SUB-TAB DI TABUNGAN — SINKRON BOT TG/WA)
+     MODUL 4C: UTANG & PIUTANG (REAL-TIME AUTO-SYNC + INSTANT OPTIMISTIC UI)
      ===================================================================== */
+  var _hpLastFetchAt = {};
+  var _hpLastHash = '';
+  var _hpInFlight = false;
+  var _hpAutoTimer = null;
+
   function hpFilterKey() {
     var st = $('hpStatusFilter') ? $('hpStatusFilter').value : 'Aktif';
     var jn = $('hpJenisFilter') ? $('hpJenisFilter').value : '';
@@ -11875,32 +11881,135 @@
     return st + '|' + jn + '|' + q;
   }
 
-  function loadHutang(force) {
+  function hpIsPaneVisible() {
+    var v = $('view-tabungan');
+    var p = $('sub-tabungan-utang');
+    return !!(v && !v.classList.contains('hidden') && p && !p.classList.contains('hidden'));
+  }
+
+  function hpRecomputeSummary(baseSum, oldItem, newItem) {
+    var s = {
+      totalUtangAktif: Number((baseSum && baseSum.totalUtangAktif) || 0),
+      totalPiutangAktif: Number((baseSum && baseSum.totalPiutangAktif) || 0),
+      countAktif: Number((baseSum && baseSum.countAktif) || 0),
+      countLunas: Number((baseSum && baseSum.countLunas) || 0),
+      totalLunas: Number((baseSum && baseSum.totalLunas) || 0)
+    };
+    if (oldItem) {
+      if (oldItem.status === 'Lunas') {
+        s.countLunas = Math.max(0, s.countLunas - 1);
+        s.totalLunas = Math.max(0, s.totalLunas - Number(oldItem.nominal || 0));
+      } else {
+        s.countAktif = Math.max(0, s.countAktif - 1);
+        if (oldItem.jenis === 'Piutang') s.totalPiutangAktif = Math.max(0, s.totalPiutangAktif - Number(oldItem.nominal || 0));
+        else s.totalUtangAktif = Math.max(0, s.totalUtangAktif - Number(oldItem.nominal || 0));
+      }
+    }
+    if (newItem) {
+      if (newItem.status === 'Lunas') {
+        s.countLunas++;
+        s.totalLunas += Number(newItem.nominal || 0);
+      } else {
+        s.countAktif++;
+        if (newItem.jenis === 'Piutang') s.totalPiutangAktif += Number(newItem.nominal || 0);
+        else s.totalUtangAktif += Number(newItem.nominal || 0);
+      }
+    }
+    return s;
+  }
+
+  function hpMatchesCurrentFilter(item) {
+    var st = $('hpStatusFilter') ? $('hpStatusFilter').value : 'Aktif';
+    var jn = $('hpJenisFilter') ? $('hpJenisFilter').value : '';
+    var q = $('hpSearch') ? $('hpSearch').value.trim().toLowerCase() : '';
+    if (st && item.status !== st) return false;
+    if (jn && item.jenis !== jn) return false;
+    if (q) {
+      var hay = (item.id + ' ' + item.nama + ' ' + (item.catatan || '') + ' ' + item.jenis).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function hpCloneCacheSnapshot() {
+    var key = hpFilterKey();
+    var cur = state.cache.hutang && state.cache.hutang[key];
+    return cur ? JSON.parse(JSON.stringify(cur)) : null;
+  }
+
+  function hpApplyOptimistic(mode, oldItem, newItem) {
+    if (!state.cache.hutang) state.cache.hutang = {};
+    var key = hpFilterKey();
+    var cur = state.cache.hutang[key] || { ok: true, items: [], summary: { totalUtangAktif: 0, totalPiutangAktif: 0, countAktif: 0, countLunas: 0, totalLunas: 0 } };
+    var list = (cur.items || []).slice();
+    if (mode === 'add' && newItem) {
+      if (hpMatchesCurrentFilter(newItem)) list.unshift(newItem);
+    } else if (mode === 'update' && oldItem && newItem) {
+      var idx = -1;
+      for (var i = 0; i < list.length; i++) if (list[i].id === oldItem.id) { idx = i; break; }
+      if (hpMatchesCurrentFilter(newItem)) {
+        if (idx !== -1) list[idx] = newItem;
+        else list.unshift(newItem);
+      } else if (idx !== -1) {
+        list.splice(idx, 1);
+      }
+    } else if (mode === 'delete' && oldItem) {
+      for (var j = list.length - 1; j >= 0; j--) if (list[j].id === oldItem.id) list.splice(j, 1);
+    }
+    var nextRes = { ok: true, items: list, summary: hpRecomputeSummary(cur.summary, oldItem, newItem) };
+    state.cache.hutang[key] = nextRes;
+    _hpLastHash = JSON.stringify(nextRes);
+    renderHutang(nextRes);
+  }
+
+  function hpRefreshFinanceRealtime() {
+    invalidateModules(['finance', 'dashboard']);
+    loadFinance(true);
+  }
+
+  function loadHutang(force, optSilent) {
     var box = $('utangContent');
     if (!box) return;
     if (!state.cache.hutang) state.cache.hutang = {};
     if (!state.records.hutang) state.records.hutang = {};
     var key = hpFilterKey();
-    if (!force && state.cache.hutang[key]) {
-      renderHutang(state.cache.hutang[key]);
-      return;
+    var cached = state.cache.hutang[key];
+
+    // Stale-While-Revalidate: tampilkan cache SEKETIKA (0ms), lalu tetap sinkron di belakang!
+    if (cached && !optSilent) {
+      renderHutang(cached);
     }
     if (!hasBackend()) {
-      box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Daftar Utang & Piutang aktif saat terhubung ke server.');
+      if (!cached) box.innerHTML = renderEmptyHtml('MODE PRATINJAU OFFLINE', 'Daftar Utang & Piutang aktif saat terhubung ke server.');
       return;
     }
-    if (shouldShowLoadingUi() && !box.innerHTML.trim()) box.innerHTML = renderLoadingHtml('Memuat Utang & Piutang...');
+    var age = Date.now() - (_hpLastFetchAt[key] || 0);
+    if (!force && cached && age < 4000) return;
+    if (_hpInFlight && optSilent) return;
+
+    if (!cached && !optSilent && shouldShowLoadingUi() && !box.innerHTML.trim()) {
+      box.innerHTML = renderLoadingHtml('Memuat Utang & Piutang...');
+    }
     var params = {
       status: $('hpStatusFilter') ? $('hpStatusFilter').value : 'Aktif',
       jenis: $('hpJenisFilter') ? $('hpJenisFilter').value : '',
       search: $('hpSearch') ? $('hpSearch').value.trim() : ''
     };
+    _hpInFlight = true;
     gasCall('listHutangPiutang', [state.token, params], function(res) {
+      _hpInFlight = false;
+      _hpLastFetchAt[key] = Date.now();
       state.cache.hutang[key] = res;
-      renderHutang(res);
+      var h = JSON.stringify(res || {});
+      // Render hanya jika data berubah atau belum pernah dirender (nol kedip!)
+      if (!optSilent || h !== _hpLastHash) {
+        _hpLastHash = h;
+        if (hpFilterKey() === key) renderHutang(res);
+      }
     }, function(err) {
-      if (!state.cache.hutang[key]) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT UTANG/PIUTANG', err.message);
-    }, state.isManualRefresh);
+      _hpInFlight = false;
+      if (!cached && !optSilent) box.innerHTML = renderEmptyHtml('GAGAL MEMUAT UTANG/PIUTANG', err.message);
+    }, !optSilent && state.isManualRefresh);
   }
 
   function renderHutang(res) {
@@ -11998,25 +12107,58 @@
       }
       $('hpForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
-        var btn = $('hpSaveBtn');
-        setBtnBusy(btn, true, 'Menyimpan...');
         var useWallet = !isEdit && $('hpLinkWallet') && $('hpLinkWallet').checked;
-        gasCall('saveHutangPiutang', [state.token, {
+        var wId = (useWallet && $('hpWalletSel')) ? $('hpWalletSel').value : '';
+        var payload = {
           id: isEdit ? editItem.id : '',
           jenis: $('hpJenis').value,
           nama: $('hpNama').value.trim(),
           nominal: Number($('hpNominal').value || 0),
           jatuhTempo: $('hpJT').value,
           catatan: $('hpCat').value.trim(),
-          walletId: (useWallet && $('hpWalletSel')) ? $('hpWalletSel').value : ''
-        }], function(res) {
-          setBtnBusy(btn, false);
-          closeModal();
+          walletId: wId
+        };
+        if (!payload.nama || payload.nominal <= 0) { showToast('Nama & nominal wajib diisi.', 'error'); return; }
+
+        // Instant Optimistic UI (0ms — tutup modal & tampilkan perubahan seketika!)
+        var snapshot = hpCloneCacheSnapshot();
+        var keyNow = hpFilterKey();
+        var tempId = isEdit ? editItem.id : ('TMP-' + Date.now());
+        var optimisticItem = {
+          id: tempId,
+          jenis: payload.jenis,
+          nama: payload.nama,
+          nominal: payload.nominal,
+          jatuhTempo: payload.jatuhTempo,
+          catatan: payload.catatan,
+          status: isEdit ? editItem.status : 'Aktif',
+          tanggalBuat: isEdit ? editItem.tanggalBuat : todayIso(),
+          tanggalLunas: isEdit ? editItem.tanggalLunas : ''
+        };
+        closeModal();
+        hpApplyOptimistic(isEdit ? 'update' : 'add', isEdit ? editItem : null, optimisticItem);
+
+        gasCall('saveHutangPiutang', [state.token, payload], function(res) {
+          // Ganti ID sementara dengan ID asli dari server & sinkron saldo jika centang dompet
+          if (!isEdit && res && res.id && state.cache.hutang && state.cache.hutang[keyNow]) {
+            var arr = state.cache.hutang[keyNow].items || [];
+            for (var i = 0; i < arr.length; i++) {
+              if (arr[i].id === tempId) { arr[i].id = res.id; break; }
+            }
+            if (hpFilterKey() === keyNow) renderHutang(state.cache.hutang[keyNow]);
+          }
+          _hpLastFetchAt = {};
           state.cache.hutang = {};
-          invalidateModules(['finance', 'dashboard']);
           showToast(res.message || 'Catatan tersimpan!', 'ok');
-          loadHutang(true);
-        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+          if (wId) hpRefreshFinanceRealtime();
+          loadHutang(true, true);
+        }, function(err) {
+          if (snapshot) {
+            state.cache.hutang[keyNow] = snapshot;
+            if (hpFilterKey() === keyNow) renderHutang(snapshot);
+          }
+          showToast(err.message, 'error');
+        });
       });
     });
   }
@@ -12040,17 +12182,29 @@
         $('hpPayWalletWrap').classList.toggle('hidden', !this.checked);
       });
       $('hpPayOk').addEventListener('click', function() {
-        var btn = this;
-        setBtnBusy(btn, true, 'Menyimpan...');
         var wId = ($('hpPayLinkWallet').checked && $('hpPayWalletSel')) ? $('hpPayWalletSel').value : '';
+        var snapshot = hpCloneCacheSnapshot();
+        var keyNow = hpFilterKey();
+        var updated = JSON.parse(JSON.stringify(hp));
+        updated.status = 'Lunas';
+        updated.tanggalLunas = todayIso();
+        // Instant Optimistic UI (0ms!)
+        closeModal();
+        hpApplyOptimistic('update', hp, updated);
+
         gasCall('toggleHutangStatus', [state.token, hp.id, 'Lunas', wId], function(res) {
-          setBtnBusy(btn, false);
-          closeModal();
+          _hpLastFetchAt = {};
           state.cache.hutang = {};
-          invalidateModules(['finance', 'dashboard']);
           showToast(res.message || 'Ditandai LUNAS!', 'ok');
-          loadHutang(true);
-        }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+          if (wId) hpRefreshFinanceRealtime();
+          loadHutang(true, true);
+        }, function(err) {
+          if (snapshot) {
+            state.cache.hutang[keyNow] = snapshot;
+            if (hpFilterKey() === keyNow) renderHutang(snapshot);
+          }
+          showToast(err.message, 'error');
+        });
       });
     });
   }
@@ -12059,11 +12213,24 @@
     if (window._khHpBound) return;
     window._khHpBound = true;
     var timer = null;
-    if ($('hpStatusFilter')) $('hpStatusFilter').addEventListener('change', function() { loadHutang(false); });
-    if ($('hpJenisFilter')) $('hpJenisFilter').addEventListener('change', function() { loadHutang(false); });
+    if ($('hpStatusFilter')) $('hpStatusFilter').addEventListener('change', function() { loadHutang(true); });
+    if ($('hpJenisFilter')) $('hpJenisFilter').addEventListener('change', function() { loadHutang(true); });
     if ($('hpSearch')) $('hpSearch').addEventListener('input', function() {
       clearTimeout(timer);
-      timer = setTimeout(function() { loadHutang(false); }, 250);
+      timer = setTimeout(function() { loadHutang(true); }, 250);
+    });
+    // Auto-sync real-time setiap 12 detik & saat tab kembali aktif (dari Telegram/WA!)
+    if (_hpAutoTimer) clearInterval(_hpAutoTimer);
+    _hpAutoTimer = setInterval(function() {
+      if (state.token && document.visibilityState === 'visible' && hpIsPaneVisible() && $('modalBackdrop').classList.contains('hidden')) {
+        loadHutang(true, true);
+      }
+    }, 12000);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible' && state.token && hpIsPaneVisible()) loadHutang(true, true);
+    });
+    window.addEventListener('focus', function() {
+      if (state.token && hpIsPaneVisible()) loadHutang(true, true);
     });
   }
   bindHutangFiltersOnce();
@@ -13434,23 +13601,48 @@
       else if (action === 'lunas-utang') openHutangLunasModal(state.records.hutang && state.records.hutang[id]);
       else if (action === 'reopen-utang') {
         if (!canWrite()) return;
+        var hpRo = state.records.hutang && state.records.hutang[id];
+        if (!hpRo) return;
+        var roSnap = hpCloneCacheSnapshot();
+        var roKey = hpFilterKey();
+        var roUpd = JSON.parse(JSON.stringify(hpRo));
+        roUpd.status = 'Aktif';
+        roUpd.tanggalLunas = '';
+        hpApplyOptimistic('update', hpRo, roUpd);
         gasCall('toggleHutangStatus', [state.token, id, 'Aktif', ''], function(res) {
+          _hpLastFetchAt = {};
           state.cache.hutang = {};
           showToast(res.message || 'Dibuka kembali menjadi Aktif.', 'info');
-          loadHutang(true);
-        }, function(err) { showToast(err.message, 'error'); });
+          loadHutang(true, true);
+        }, function(err) {
+          if (roSnap) {
+            state.cache.hutang[roKey] = roSnap;
+            if (hpFilterKey() === roKey) renderHutang(roSnap);
+          }
+          showToast(err.message, 'error');
+        });
       }
       else if (action === 'del-utang') {
         var hpD = state.records.hutang && state.records.hutang[id];
         if (!hpD) return;
         openConfirmModal('HAPUS CATATAN', 'Hapus ' + hpD.jenis + ' "' + hpD.nama + '" (' + formatMoney(hpD.nominal) + ')?', '', 'Hapus', function(btn) {
+          var dSnap = hpCloneCacheSnapshot();
+          var dKey = hpFilterKey();
+          setBtnBusy(btn, false);
+          closeModal();
+          hpApplyOptimistic('delete', hpD, null);
           gasCall('deleteHutangPiutang', [state.token, id], function(res) {
-            setBtnBusy(btn, false);
-            closeModal();
+            _hpLastFetchAt = {};
             state.cache.hutang = {};
             showToast(res.message || 'Catatan dihapus.', 'ok');
-            loadHutang(true);
-          }, function(err) { setBtnBusy(btn, false); showToast(err.message, 'error'); });
+            loadHutang(true, true);
+          }, function(err) {
+            if (dSnap) {
+              state.cache.hutang[dKey] = dSnap;
+              if (hpFilterKey() === dKey) renderHutang(dSnap);
+            }
+            showToast(err.message, 'error');
+          });
         });
       }
       else if (action === 'sync-drive') {
@@ -14864,7 +15056,7 @@
      ===================================================================== */
   var OFFLINE_READ_APIS = [
     'getDashboardData', 'listMateri', 'listMateriGroups', 'listTugas', 'listJadwal',
-    'getFinanceOverview', 'getTagihanOverview', 'getTradingOverview', 'getSholatOverview',
+    'getFinanceOverview', 'getTagihanOverview', 'listHutangPiutang', 'getTradingOverview', 'getSholatOverview',
     'getOlahragaOverview', 'getPuasaOverview', 'getPomodoroOverview',
     'listLinkFolders', 'listLinkItems', 'listBookmark', 'listCatatan',
     'listFolderCatatan', 'listFolderBelanja', 'listItemBelanja', 'listPlaylist'
