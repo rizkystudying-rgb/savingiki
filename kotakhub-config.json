@@ -3,13 +3,13 @@
   "webAppUrl": "https://script.google.com/macros/s/AKfycbyKv4fv9MkuCVlw2MdhW4jyb955jaUAvd45Hr8vTzSucwS-ScKCACBcePWsY-I5frO6/exec",
   "repo": "rizkystudying-rgb/savingiki",
   "maintenance": {
-    "enabled": false,
+    "enabled": true,
     "title": "Sedang Update Fitur Baru",
     "message": "KotakHub sedang diperbarui ke versi terbaru untuk pengalaman yang lebih nyaman. Mohon tunggu sebentar ya!",
-    "etaIso": "",
+    "etaIso": "2026-12-31T15:20",
     "allowAdminBypass": true,
-    "updatedAt": "2026-12-31 13:20:10",
+    "updatedAt": "2026-12-31 13:20:15",
     "updatedBy": "Admin (Telegram Bot)"
   },
-  "updatedAt": "2026-12-31 13:20:10"
+  "updatedAt": "2026-12-31 13:20:15"
 }
