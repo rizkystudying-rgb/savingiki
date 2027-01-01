@@ -17432,61 +17432,77 @@
       $('driveAudioInput').addEventListener('change', function() {
         var f = this.files && this.files[0];
         if (!f) return;
-        if (f.size > MAX_UPLOAD_BYTES) {
-          showToast('Maksimal 10 MB per lagu untuk sinkron antar HP.', 'error');
+        if (f.size > 20 * 1024 * 1024) {
+          showToast('Maksimal 20 MB per lagu untuk sinkron antar HP.', 'error');
           this.value = '';
           return;
         }
         var inp = this;
         var defTitle = f.name.replace(/\.[a-z0-9]+$/i, '');
-        showToast('Mengunggah "' + defTitle + '" ke Google Drive...', 'info');
-        var rd = new FileReader();
-        rd.onload = function() {
-          gasCall('uploadPlaylistAudio', [state.token, {
-            judul: defTitle,
-            artis: '',
-            kategori: '',
-            folderIds: (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? [state.selectedPlaylistFolderId] : [],
-            fileName: f.name,
-            mimeType: f.type || 'audio/mpeg',
-            base64Data: String(rd.result || ''),
-            isPinned: false
-          }], function(res) {
-            inp.value = '';
-            // Langsung cache di HP pengirim juga!
-            if (res && res.fileId) {
-              openPwaDb(function(db) {
-                if (!db) { invalidateModules(['playlist']); loadPlaylistView(true); return; }
-                try {
-                  var tx = db.transaction('audio', 'readwrite');
-                  tx.objectStore('audio').put({
-                    id: 'DRV-' + res.fileId,
-                    name: defTitle,
-                    mime: f.type || 'audio/mpeg',
-                    sizeMb: (f.size / (1024 * 1024)).toFixed(1),
-                    blob: f
-                  });
-                  tx.oncomplete = function() {
-                    if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
-                    state.driveAudioCachedMap[res.fileId] = true;
+        var fIds = (state.selectedPlaylistFolderId && state.selectedPlaylistFolderId !== '__ALL__') ? [state.selectedPlaylistFolderId] : [];
+        showToast('Mengunggah "' + defTitle + '" ke Supabase Storage...', 'info');
+        gasCall('createPlaylistUploadUrl', [state.token, {
+          fileName: f.name,
+          mimeType: f.type || 'audio/mpeg'
+        }], function(sig) {
+          fetch(sig.signedUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': sig.mimeType || f.type || 'audio/mpeg' },
+            body: f
+          }).then(function(upResp) {
+            if (!upResp.ok) throw new Error('Upload gagal (HTTP ' + upResp.status + ')');
+            gasCall('finalizePlaylistAudio', [state.token, {
+              judul: defTitle,
+              artis: '',
+              kategori: 'MP3',
+              folderIds: fIds,
+              publicUrl: sig.publicUrl,
+              isPinned: false
+            }], function(res) {
+              inp.value = '';
+              var audioKey = (res && (res.url || res.fileId)) || '';
+              if (audioKey) {
+                openPwaDb(function(db) {
+                  if (!db) { invalidateModules(['playlist']); loadPlaylistView(true); return; }
+                  try {
+                    var tx = db.transaction('audio', 'readwrite');
+                    tx.objectStore('audio').put({
+                      id: 'DRV-' + audioKey,
+                      name: defTitle,
+                      mime: f.type || 'audio/mpeg',
+                      sizeMb: (f.size / (1024 * 1024)).toFixed(1),
+                      blob: f
+                    });
+                    tx.oncomplete = function() {
+                      if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+                      state.driveAudioCachedMap[audioKey] = true;
+                      invalidateModules(['playlist']);
+                      loadPlaylistView(true);
+                    };
+                    tx.onerror = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
+                    tx.onabort = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
+                  } catch (e) {
                     invalidateModules(['playlist']);
                     loadPlaylistView(true);
-                  };
-                  tx.onerror = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
-                  tx.onabort = function() { invalidateModules(['playlist']); loadPlaylistView(true); };
-                } catch (e) {
-                  invalidateModules(['playlist']);
-                  loadPlaylistView(true);
-                }
-              });
-            }
-            showToast((res && res.message) || 'Lagu tersimpan & sinkron semua HP!', 'ok');
-          }, function(err) {
+                  }
+                });
+              } else {
+                invalidateModules(['playlist']);
+                loadPlaylistView(true);
+              }
+              showToast((res && res.message) || 'Lagu tersimpan & sinkron semua HP!', 'ok');
+            }, function(err2) {
+              inp.value = '';
+              showToast((err2 && err2.message) || 'Gagal menyimpan data lagu.', 'error');
+            });
+          }).catch(function(upErr) {
             inp.value = '';
-            showToast(err.message, 'error');
+            showToast('Upload gagal: ' + (upErr.message || String(upErr)), 'error');
           });
-        };
-        rd.readAsDataURL(f);
+        }, function(err) {
+          inp.value = '';
+          showToast((err && err.message) || 'Gagal menyiapkan upload audio.', 'error');
+        });
       });
     }
     if ($('localAudioInput')) {
