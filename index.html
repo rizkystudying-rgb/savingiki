@@ -15552,8 +15552,16 @@
   function buildPlaylistTrackRowHtml(it, cachedSet, showFolderBadge, activeFolderId) {
     var active = (state.nowPlayingKey === it.id);
     var isDrive = (it.sumber === 'DriveAudio');
-    var isCached = isDrive && !!cachedSet[it.url];
-    var srcBadge = isDrive ? (isCached ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>' : '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>') : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>';
+    var isOnlineMp3 = (it.sumber === 'AudioOnline' || it.sumber === 'Downloader' || /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(it.url || '')));
+    var isCacheable = isDrive || isOnlineMp3;
+    var isCached = isCacheable && !!cachedSet[it.url];
+    var srcBadge = isCached
+      ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>'
+      : (isDrive
+          ? '<span class="badge badge-blue badge-pixel">MP3 DRIVE</span>'
+          : (isOnlineMp3
+              ? '<span class="badge badge-blue badge-pixel">MP3 ONLINE</span>'
+              : '<span class="badge badge-yellow badge-pixel">' + esc(it.sumber) + '</span>'));
     var fBadgeHtml = '';
     if (showFolderBadge) {
       var fNames = Array.isArray(it.folderNamas) ? it.folderNamas : (it.folderNama ? String(it.folderNama).split(',') : []);
@@ -15576,7 +15584,7 @@
         '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-mint btn-sm" data-action="play-online-music" data-id="' + esc(it.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
-          (isDrive && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
+          (isCacheable && !isCached ? '<button type="button" class="btn btn-blue btn-sm" data-action="cache-drive-audio" data-id="' + esc(it.id) + '">Simpan Offline</button>' : '') +
           (!isDrive ? '<a class="btn btn-sm" href="' + esc(safeUrl(it.url) || '#') + '" target="_blank" rel="noopener noreferrer">Buka ↗</a>' : '') +
           (activeFolderId ? '<button type="button" class="btn btn-peach btn-sm" data-write="1" data-action="remove-from-playlist-folder" data-id="' + esc(it.id) + '" data-folder="' + esc(activeFolderId) + '">Keluarkan</button>' : '') +
           '<button type="button" class="btn btn-lilac btn-sm" data-write="1" data-action="assign-playlist-folder" data-id="' + esc(it.id) + '">Atur Playlist</button>' +
@@ -16796,24 +16804,81 @@
         var list = rq.result || [];
         state.localTracks = list;
         if (list.length === 0) {
-          box.innerHTML = renderEmptyHtml('BELUM ADA LAGU OFFLINE', 'Klik + Upload Lagu Offline untuk menyimpan file .mp3 / .m4a / .wav langsung di perangkat ini (tanpa kuota & tanpa hosting!).');
+          box.innerHTML = renderEmptyHtml('BELUM ADA LAGU OFFLINE', 'Klik tombol Simpan Offline di masing-masing lagu atau + Upload Lagu Offline untuk menyimpan file langsung di perangkat ini (tanpa kuota!).');
           return;
         }
-        var html = '';
+        // Sinkronisasi otomatis folder Offline mengikuti folder di tab LINK ONLINE!
+        var folders = (state.lastPlaylistRes && Array.isArray(state.lastPlaylistRes.folderOptions)) ? state.lastPlaylistRes.folderOptions : [];
+        var allOnline = Array.isArray(state.allPlaylistItems) ? state.allPlaylistItems : [];
+        var onlineByUrl = {};
+        for (var oi = 0; oi < allOnline.length; oi++) {
+          if (allOnline[oi] && allOnline[oi].url) onlineByUrl[allOnline[oi].url] = allOnline[oi];
+        }
+        var folderGroups = {};
+        var folderOrder = [];
+        for (var fi = 0; fi < folders.length; fi++) {
+          folderGroups[folders[fi].id] = { nama: folders[fi].namaFolder, tracks: [] };
+          folderOrder.push(folders[fi].id);
+        }
+        var outsideOnline = [];
+        var localOnly = [];
         for (var i = 0; i < list.length; i++) {
           var tr = list[i];
+          var isDrv = String(tr.id || '').indexOf('DRV-') === 0;
+          var urlKey = isDrv ? String(tr.id).slice(4) : '';
+          var matchOnline = urlKey ? onlineByUrl[urlKey] : null;
+          if (matchOnline) {
+            var fids = getTrackFolderIds(matchOnline);
+            if (fids.length > 0) {
+              var placed = false;
+              for (var k = 0; k < fids.length; k++) {
+                if (folderGroups[fids[k]]) { folderGroups[fids[k]].tracks.push(tr); placed = true; }
+              }
+              if (!placed) outsideOnline.push(tr);
+            } else {
+              outsideOnline.push(tr);
+            }
+          } else {
+            localOnly.push(tr);
+          }
+        }
+        function buildLocalRow(tr) {
           var active = (state.nowPlayingType === 'local' && state.nowPlayingKey === tr.id);
-          html +=
+          return (
             '<div class="music-track-row' + (active ? ' is-playing' : '') + '">' +
               '<div style="min-width:0;flex:1 1 180px;">' +
-                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;"><span class="badge badge-mint badge-pixel">OFFLINE</span><span class="badge mono">' + esc(tr.sizeMb) + ' MB</span></div>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;"><span class="badge badge-mint badge-pixel">OFFLINE</span><span class="badge mono">' + esc(tr.sizeMb || '?') + ' MB</span></div>' +
                 '<div style="font-weight:800;font-size:13.5px;">' + esc(tr.name) + '</div>' +
               '</div>' +
               '<div style="display:flex;gap:6px;">' +
                 '<button type="button" class="btn btn-mint btn-sm" data-action="play-local-music" data-id="' + esc(tr.id) + '">' + (active ? 'Diputar' : 'Putar') + '</button>' +
                 '<button type="button" class="btn btn-danger btn-sm" data-action="del-local-music" data-id="' + esc(tr.id) + '">Hapus</button>' +
               '</div>' +
-            '</div>';
+            '</div>'
+          );
+        }
+        var html = '';
+        for (var gi = 0; gi < folderOrder.length; gi++) {
+          var g = folderGroups[folderOrder[gi]];
+          if (!g || g.tracks.length === 0) continue;
+          html += '<div class="card card-flat mb-12" style="padding:10px;">';
+          html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">';
+          html += '<span class="badge badge-lilac badge-pixel">FOLDER OFFLINE</span>';
+          html += '<strong style="font-size:14px;">' + esc(g.nama) + '</strong>';
+          html += '<span class="badge">' + g.tracks.length + ' lagu</span>';
+          html += '</div>';
+          for (var ti = 0; ti < g.tracks.length; ti++) html += buildLocalRow(g.tracks[ti]);
+          html += '</div>';
+        }
+        if (outsideOnline.length > 0) {
+          html += '<div class="card card-flat mb-12" style="padding:10px;"><div style="font-weight:800;font-size:12px;margin-bottom:8px;opacity:0.75;">OFFLINE (DI LUAR FOLDER)</div>';
+          for (var oi2 = 0; oi2 < outsideOnline.length; oi2++) html += buildLocalRow(outsideOnline[oi2]);
+          html += '</div>';
+        }
+        if (localOnly.length > 0) {
+          html += '<div class="card card-flat mb-12" style="padding:10px;"><div style="font-weight:800;font-size:12px;margin-bottom:8px;opacity:0.75;">LAGU LOKAL PERANGKAT INI</div>';
+          for (var li = 0; li < localOnly.length; li++) html += buildLocalRow(localOnly[li]);
+          html += '</div>';
         }
         box.innerHTML = html;
       };
@@ -17732,9 +17797,17 @@
         var trC = state.records.playlist[did];
         if (!trC) return;
         setBtnBusy(el, true, 'Menyimpan...');
-        downloadAndCacheDriveAudio(trC.url, trC.judul, function(bl) {
+        downloadAndCacheDriveAudio(trC.url, trC.judul, function(bl, errMsg) {
           setBtnBusy(el, false);
-          if (bl) { showToast('"' + trC.judul + '" tersimpan offline di perangkat ini!', 'ok'); loadPlaylistView(false); }
+          if (bl) {
+            if (!state.driveAudioCachedMap) state.driveAudioCachedMap = {};
+            state.driveAudioCachedMap[trC.url] = true;
+            showToast('"' + trC.judul + '" tersimpan offline di perangkat ini!', 'ok');
+            reRenderPlaylistFromState();
+            loadLocalAudioTracks();
+          } else {
+            showToast(errMsg || 'Gagal menyimpan offline.', 'error');
+          }
         });
       }
       else if (act === 'pick-local-audio') { if ($('localAudioInput')) $('localAudioInput').click(); }
