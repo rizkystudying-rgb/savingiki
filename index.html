@@ -15932,6 +15932,27 @@
     }
 
     var ytId = extractYtVideoId(tr.url);
+    var isSocialPage = /(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|tiktok\.com|instagram\.com)/i.test(String(tr.url || ''));
+    var isDirectStream = !ytId && /^https?:\/\//i.test(String(tr.url || '')) && (
+      tr.sumber === 'Downloader' ||
+      /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(tr.url || '')) ||
+      String(tr.url || '').indexOf('supabase.co/storage') !== -1 ||
+      (!isSocialPage && /audio|mp3|stream|googlevideo/i.test(String(tr.url || '')))
+    );
+    if (isDirectStream) {
+      spState.source = 'local';
+      var aS = spEnsureAudioEl();
+      if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} spState.audioUrl = ''; }
+      aS.src = tr.url;
+      aS.playbackRate = spState.speed;
+      aS.play().catch(function() { showToast('Tekan Play untuk memulai.', 'info'); });
+      spState.playing = true;
+      spUpdateMediaSession(tr);
+      spRenderPlayerCard();
+      spRenderMiniBar();
+      loadPlaylistView(false);
+      return;
+    }
     if (ytId) {
       spState.source = 'yt';
       spState.playing = true;
@@ -16345,7 +16366,7 @@
         '</div>' +
         '<div class="sp-meta">' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">' +
-            '<span class="badge badge-pixel ' + (tr.isLocal ? 'badge-mint' : 'badge-peach') + '">' + (tr.isLocal ? 'OFFLINE' : 'YOUTUBE AUDIO') + '</span>' +
+            '<span class="badge badge-pixel ' + (tr.isLocal ? 'badge-mint' : (tr.sumber === 'Downloader' ? 'badge-blue' : 'badge-peach')) + '">' + (tr.isLocal ? 'OFFLINE' : (tr.sumber === 'Downloader' ? 'STREAM MP3' : 'YOUTUBE AUDIO')) + '</span>' +
             '<span class="badge" style="background:#1E293B;color:#FFE066;border-color:#475569;">' + (spState.index + 1) + ' / ' + spState.queue.length + '</span>' +
           '</div>' +
           '<div class="sp-title">' + esc(tr.judul) + '</div>' +
