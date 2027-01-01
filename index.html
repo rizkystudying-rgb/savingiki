@@ -15553,7 +15553,7 @@
     var active = (state.nowPlayingKey === it.id);
     var isDrive = (it.sumber === 'DriveAudio');
     var isOnlineMp3 = (it.sumber === 'AudioOnline' || it.sumber === 'Downloader' || /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(it.url || '')));
-    var isCacheable = isDrive || isOnlineMp3;
+    var isCacheable = !!String(it.url || '').trim();
     var isCached = isCacheable && !!cachedSet[it.url];
     var srcBadge = isCached
       ? '<span class="badge badge-mint badge-pixel">OFFLINE SIAP</span>'
@@ -15940,6 +15940,30 @@
     }
 
     var ytId = extractYtVideoId(tr.url);
+    // Jika lagu (termasuk YouTube!) sudah disimpan Offline di perangkat ini, putar versi Offline dulu (0 kuota & bebas iklan)!
+    if (tr.url && state.driveAudioCachedMap && state.driveAudioCachedMap[tr.url]) {
+      getDriveAudioFromCache(tr.url, function(cachedBlob) {
+        if (cachedBlob) {
+          tr.isLocal = true;
+          spState.source = 'local';
+          var aC = spEnsureAudioEl();
+          if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} }
+          spState.audioUrl = URL.createObjectURL(cachedBlob);
+          aC.src = spState.audioUrl;
+          aC.playbackRate = spState.speed;
+          aC.play().catch(function() { showToast('Tekan Play untuk memulai.', 'info'); });
+          spState.playing = true;
+          spUpdateMediaSession(tr);
+          spRenderPlayerCard();
+          spRenderMiniBar();
+          loadPlaylistView(false);
+          return;
+        }
+        if (state.driveAudioCachedMap) delete state.driveAudioCachedMap[tr.url];
+        spPlayIndex(spState.index);
+      });
+      return;
+    }
     var isSocialPage = /(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|tiktok\.com|instagram\.com)/i.test(String(tr.url || ''));
     var isDirectStream = !ytId && /^https?:\/\//i.test(String(tr.url || '')) && (
       tr.sumber === 'Downloader' ||
@@ -16252,9 +16276,7 @@
     var missing = 0;
     var totalDrive = 0;
     var isStreamableItem = function(x) {
-      if (!x) return false;
-      if (x.sumber === 'DriveAudio' || x.sumber === 'AudioOnline' || x.sumber === 'Downloader') return true;
-      return /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(x.url || ''));
+      return !!(x && String(x.url || '').trim());
     };
     for (var i = 0; i < all.length; i++) {
       if (isStreamableItem(all[i])) {
@@ -16289,7 +16311,7 @@
       var todo = [];
       for (var i = 0; i < all.length; i++) {
         var ai = all[i];
-        var canCache = ai && (ai.sumber === 'DriveAudio' || ai.sumber === 'AudioOnline' || ai.sumber === 'Downloader' || /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(ai.url || '')));
+        var canCache = !!(ai && String(ai.url || '').trim());
         if (canCache && !cached[ai.url]) todo.push(ai);
       }
       if (todo.length === 0) {
