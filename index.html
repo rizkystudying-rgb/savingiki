@@ -11041,6 +11041,28 @@
     }, showLoad || state.isManualRefresh);
   }
 
+  // Auto-sync ringan (6 detik) untuk Sholat, Puasa & Olahraga agar input dari HP/Tele/WA
+  // langsung muncul di kalender Web tanpa perlu tekan Refresh manual!
+  (function initRutinitasAutoSync() {
+    var _rutSyncBusy = false;
+    setInterval(function() {
+      if (_rutSyncBusy) return;
+      if (document.visibilityState !== 'visible') return;
+      if (!state.token || !hasBackend()) return;
+      if (state.activeNav !== 'rutinitas') return;
+      var modalEl = $('modalBackdrop');
+      if (modalEl && !modalEl.classList.contains('hidden')) return;
+      var sub = (state.subtabs && state.subtabs.rutinitas) || 'sholat';
+      _rutSyncBusy = true;
+      try {
+        if (sub === 'sholat') loadSholat(true);
+        else if (sub === 'olahraga') loadOlahraga(true);
+        else if (sub === 'puasa') loadPuasa(true);
+      } catch (e) {}
+      setTimeout(function() { _rutSyncBusy = false; }, 1200);
+    }, 6000);
+  })();
+
   function puasaWajibStatusMeta(st) {
     if (st === 'puasa') return { cls: 'pw-puasa', label: 'Puasa' };
     if (st === 'bolong') return { cls: 'pw-bolong', label: 'Bolong' };
