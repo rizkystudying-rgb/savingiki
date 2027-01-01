@@ -15935,22 +15935,32 @@
     var isSocialPage = /(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|tiktok\.com|instagram\.com)/i.test(String(tr.url || ''));
     var isDirectStream = !ytId && /^https?:\/\//i.test(String(tr.url || '')) && (
       tr.sumber === 'Downloader' ||
+      tr.sumber === 'AudioOnline' ||
       /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(tr.url || '')) ||
       String(tr.url || '').indexOf('supabase.co/storage') !== -1 ||
       (!isSocialPage && /audio|mp3|stream|googlevideo/i.test(String(tr.url || '')))
     );
     if (isDirectStream) {
-      spState.source = 'local';
-      var aS = spEnsureAudioEl();
-      if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} spState.audioUrl = ''; }
-      aS.src = tr.url;
-      aS.playbackRate = spState.speed;
-      aS.play().catch(function() { showToast('Tekan Play untuk memulai.', 'info'); });
-      spState.playing = true;
-      spUpdateMediaSession(tr);
-      spRenderPlayerCard();
-      spRenderMiniBar();
-      loadPlaylistView(false);
+      getDriveAudioFromCache(tr.url, function(cachedBlob) {
+        spState.source = 'local';
+        var aS = spEnsureAudioEl();
+        if (spState.audioUrl) { try { URL.revokeObjectURL(spState.audioUrl); } catch (e) {} spState.audioUrl = ''; }
+        if (cachedBlob) {
+          tr.isLocal = true;
+          spState.audioUrl = URL.createObjectURL(cachedBlob);
+          aS.src = spState.audioUrl;
+        } else {
+          tr.isLocal = false;
+          aS.src = tr.url;
+        }
+        aS.playbackRate = spState.speed;
+        aS.play().catch(function() { showToast('Tekan Play untuk memulai.', 'info'); });
+        spState.playing = true;
+        spUpdateMediaSession(tr);
+        spRenderPlayerCard();
+        spRenderMiniBar();
+        loadPlaylistView(false);
+      });
       return;
     }
     if (ytId) {
@@ -16233,8 +16243,13 @@
     var cached = state.driveAudioCachedMap || {};
     var missing = 0;
     var totalDrive = 0;
+    var isStreamableItem = function(x) {
+      if (!x) return false;
+      if (x.sumber === 'DriveAudio' || x.sumber === 'AudioOnline' || x.sumber === 'Downloader') return true;
+      return /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(x.url || ''));
+    };
     for (var i = 0; i < all.length; i++) {
-      if (all[i].sumber === 'DriveAudio') {
+      if (isStreamableItem(all[i])) {
         totalDrive++;
         if (!cached[all[i].url]) missing++;
       }
@@ -16265,7 +16280,9 @@
       var cached = state.driveAudioCachedMap || {};
       var todo = [];
       for (var i = 0; i < all.length; i++) {
-        if (all[i].sumber === 'DriveAudio' && !cached[all[i].url]) todo.push(all[i]);
+        var ai = all[i];
+        var canCache = ai && (ai.sumber === 'DriveAudio' || ai.sumber === 'AudioOnline' || ai.sumber === 'Downloader' || /\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)/i.test(String(ai.url || '')));
+        if (canCache && !cached[ai.url]) todo.push(ai);
       }
       if (todo.length === 0) {
         updateCacheAllDriveBtn();
@@ -16366,7 +16383,7 @@
         '</div>' +
         '<div class="sp-meta">' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">' +
-            '<span class="badge badge-pixel ' + (tr.isLocal ? 'badge-mint' : (tr.sumber === 'Downloader' ? 'badge-blue' : 'badge-peach')) + '">' + (tr.isLocal ? 'OFFLINE' : (tr.sumber === 'Downloader' ? 'STREAM MP3' : 'YOUTUBE AUDIO')) + '</span>' +
+            '<span class="badge badge-pixel ' + (tr.isLocal ? 'badge-mint' : ((tr.sumber === 'Downloader' || tr.sumber === 'AudioOnline') ? 'badge-blue' : 'badge-peach')) + '">' + (tr.isLocal ? 'OFFLINE' : ((tr.sumber === 'Downloader' || tr.sumber === 'AudioOnline') ? 'ONLINE MP3' : 'YOUTUBE AUDIO')) + '</span>' +
             '<span class="badge" style="background:#1E293B;color:#FFE066;border-color:#475569;">' + (spState.index + 1) + ' / ' + spState.queue.length + '</span>' +
           '</div>' +
           '<div class="sp-title">' + esc(tr.judul) + '</div>' +
