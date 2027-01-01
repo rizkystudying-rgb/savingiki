@@ -5659,8 +5659,8 @@
     if (/\/dev(\b|\?|#|$)/i.test(u)) {
       return { ok: false, error: 'Gunakan link Web App produksi yang berakhiran /exec (bukan /dev) agar tidak diblokir CORS browser.' };
     }
-    if (u.indexOf('script.google.com') === -1 && u.indexOf('script.googleusercontent.com') === -1) {
-      return { ok: false, error: 'URL harus berasal dari Google Apps Script (https://script.google.com/macros/s/.../exec).' };
+    if (u.indexOf('script.google.com') === -1 && u.indexOf('script.googleusercontent.com') === -1 && !/\.vercel\.app(\/|$)/i.test(u)) {
+      return { ok: false, error: 'URL harus berasal dari Google Apps Script (/exec) atau Vercel API (https://...vercel.app/api/rpc).' };
     }
     return { ok: true, url: u };
   }
